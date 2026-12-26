@@ -192,7 +192,7 @@ describe('Tavla oyun motoru', () => {
     expect(declined.resigned).toBe(true)
     expect(getBackgammonResult(declined)).toMatchObject({ type: 'single', points: 4 })
   })
-  it('küpün yeni sahibi tekrar katlama teklif edemez', () => {
+  it('küp sahibi yeniden katlayabilir, karşı taraf katlayamaz', () => {
     const accepted = respondToBackgammonDouble(offerBackgammonDouble(createBackgammonState()), true)
     expect(() => offerBackgammonDouble({ ...accepted, currentPlayer: 'white' })).toThrow()
     expect(offerBackgammonDouble({ ...accepted, currentPlayer: 'black' }).pendingDoubleBy).toBe('black')

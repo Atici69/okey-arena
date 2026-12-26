@@ -24,7 +24,7 @@ describe('101 bot strategy', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('uses a real okey as a wildcard when it completes a 101 opening', () => {
+  it('uses a real okey as a wildcard in the opening search', () => {
     const hand = [
       tile('red', 10, 'r10'), tile('red', 11, 'r11'), tile('red', 12, 'r12'),
       tile('blue', 10, 'b10'), tile('blue', 11, 'b11'), tile('blue', 12, 'b12'),
@@ -32,9 +32,10 @@ describe('101 bot strategy', () => {
       tile('yellow', 13, 'real-okey'),
     ]
     const opening = findBotOpening101(hand, okey, indicator)
-    expect(opening).toBeNull()
+    expect(opening).not.toBeNull()
+    expect(opening!.points).toBeGreaterThanOrEqual(101)
+    expect(opening!.melds.flat().some((item) => item.id === 'real-okey')).toBe(true)
   })
-
 
   it('uses a real okey as a wildcard to complete a run and reach 101', () => {
     const realOkey = tile('yellow', 13, 'real-okey')

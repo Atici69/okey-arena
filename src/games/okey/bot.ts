@@ -15,15 +15,13 @@ function representedTile(tile: Tile, indicator?: Tile): Tile {
 }
 
 /** Estimates the value of retaining a tile, including the fake-joker face. */
-export function tilePotential(tile: Tile, hand: Tile[], okey: Tile, indicator?: Tile): number {
+export function tilePotential(tile: Tile, hand: Tile[], okey: Tile, _indicator?: Tile): number {
   if (isRealOkey(tile, okey)) return 100
-  if (tile.isFakeJoker && !indicator) return 8
 
   const face = representedTile(tile, okey)
   let score = tile.isFakeJoker ? 1 : 0
   for (const rawOther of hand) {
     if (rawOther.id === tile.id || isRealOkey(rawOther, okey)) continue
-    if (rawOther.isFakeJoker && !indicator) continue
     const other = representedTile(rawOther, okey)
 
     if (other.color === face.color) {

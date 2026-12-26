@@ -213,7 +213,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
   }
 
   const chooseSource = (from: number | 'bar') => {
-    if ((botMode && current === 'black') || state.dice.length === 0 || state.winner) return
+    if ((botMode && current === 'black') || (onlineMode && seat !== current) || state.dice.length === 0 || state.winner) return
     const choices = legalMoves.filter((move) => move.from === from)
     if (choices.length === 0) {
       setMessage('Bu pul için geçerli hamle yok.')
@@ -286,12 +286,12 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
     <div className="content bg-game">
       <button className="text-button" onClick={onExit}>← Oyunlara dön</button>
       <div className="bg-game-heading">
-        <div><div className="eyebrow">OKEY ARENA · TAVLA</div><h1>Tavla masası</h1><p>{message}</p><div className="bg-mode-controls"><button className={onlineMode ? 'active' : ''} onClick={() => { setOnlineMode(false); setBotMode(false); }}>Çevrimiçi masa</button><button className={botMode ? 'active' : ''} onClick={() => { setBotMode(true); resetMatch(); setMessage('Beyaz sensin. Siyah bilgisayar rakibi.') }}>Bilgisayara karşı</button><button className={!botMode ? 'active' : ''} onClick={() => { setBotMode(false); resetMatch(); setMessage('Yerel iki oyunculu oyun başladı.') }}>İki oyuncu</button>{botMode && <select aria-label="Bot seviyesi" value={difficulty} onChange={(event) => setDifficulty(event.target.value as BackgammonDifficulty)}><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select>}</div></div>
+        <div><div className="eyebrow">OKEY ARENA · TAVLA</div><h1>Tavla masası</h1><p>{message}</p><div className="bg-mode-controls"><button className={onlineMode ? 'active' : ''} onClick={() => { setOnlineMode(true); setBotMode(false); setMessage('Yeni masa oluştur veya bir masa koduyla katıl.'); }}>Çevrimiçi masa</button><button className={botMode ? 'active' : ''} onClick={() => { if (onlineMode) leaveOnlineRoom(); setBotMode(true); resetMatch(); setMessage('Beyaz sensin. Siyah bilgisayar rakibi.') }}>Bilgisayara karşı</button><button className={!botMode ? 'active' : ''} onClick={() => { if (onlineMode) leaveOnlineRoom(); setBotMode(false); resetMatch(); setMessage('Yerel iki oyunculu oyun başladı.') }}>İki oyuncu</button>{botMode && <select aria-label="Bot seviyesi" value={difficulty} onChange={(event) => setDifficulty(event.target.value as BackgammonDifficulty)}><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select>}</div></div>
         <div className="bg-turn-pill"><i className={current === 'white' ? 'white-dot' : 'black-dot'} />{current === 'white' ? 'Beyaz' : 'Siyah'} sırası · Maç {matchScore.white}–{matchScore.black} · Küp ×{state.cube.value}</div>
       </div>
       <section className="bg-online-panel">
         <div className="bg-online-title"><strong>Çevrimiçi Tavla</strong><span>{connectionStatus}</span></div>
-        {!onlineMode ? <div className="bg-online-actions"><button onClick={createOnlineRoom}>Yeni masa oluştur</button><input aria-label="Masa kodu" maxLength={8} placeholder="8 karakterli masa kodu" value={roomCodeInput} onChange={(event) => setRoomCodeInput(event.target.value.toUpperCase())} /><button onClick={joinOnlineRoom}>Masaya katıl</button></div> : <div className="bg-online-room"><span>Masa kodu: <b>{roomId}</b></span><span>Sen: <b>{seat === 'white' ? 'Beyaz' : 'Siyah'}</b></span><button onClick={() => navigator.clipboard?.writeText(roomId)}>Kodu kopyala</button><button onClick={leaveOnlineRoom}>Masadan ayrıl</button></div>}
+        {!onlineMode ? <div className="bg-online-actions"><button onClick={createOnlineRoom} disabled={Boolean(roomId)}>Yeni masa oluştur</button><input aria-label="Masa kodu" maxLength={8} placeholder="8 karakterli masa kodu" value={roomCodeInput} disabled={Boolean(roomId)} onChange={(event) => setRoomCodeInput(event.target.value.toUpperCase())} /><button onClick={joinOnlineRoom} disabled={Boolean(roomId)}>Masaya katıl</button></div> : <div className="bg-online-room"><span>Masa kodu: <b>{roomId}</b></span><span>Sen: <b>{seat === 'white' ? 'Beyaz' : 'Siyah'}</b></span><button onClick={() => navigator.clipboard?.writeText(roomId)}>Kodu kopyala</button><button onClick={leaveOnlineRoom}>Masadan ayrıl</button></div>}
       </section>
       <section className="bg-board-shell">
         <div className="bg-board">
@@ -307,9 +307,9 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
             </div>
             <div className="bg-dice-area">
               <div className="bg-dice">{state.dice.length ? state.dice.map((die, index) => <b key={index}>{die}</b>) : <span>ZAR</span>}</div>
-              <div className="bg-actions"><button onClick={offerDouble} disabled={state.dice.length > 0 || Boolean(state.winner) || Boolean(state.pendingDoubleBy) || state.cube.value >= 64 || (state.cube.owner !== null && state.cube.owner !== current) || (botMode && current === 'black')}>Katla</button>
-                <button onClick={roll} disabled={state.dice.length > 0 || Boolean(state.winner) || Boolean(state.pendingDoubleBy)}>Zar at</button>
-                <button onClick={endTurn} disabled={Boolean(state.winner) || state.dice.length === 0 || legalMoves.length > 0}>Turu bitir</button>
+              <div className="bg-actions"><button onClick={offerDouble} disabled={(onlineMode && seat !== current) || state.dice.length > 0 || Boolean(state.winner) || Boolean(state.pendingDoubleBy) || state.cube.value >= 64 || (state.cube.owner !== null && state.cube.owner !== current) || (botMode && current === 'black')}>Katla</button>
+                <button onClick={roll} disabled={(onlineMode && seat !== current) || state.dice.length > 0 || Boolean(state.winner) || Boolean(state.pendingDoubleBy)}>Zar at</button>
+                <button onClick={endTurn} disabled={(onlineMode && seat !== current) || Boolean(state.winner) || state.dice.length === 0 || legalMoves.length > 0}>Turu bitir</button>
               </div>
             </div>
             <div className="bg-bar-area bg-off-area">
@@ -321,7 +321,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
         </div>
       </section>
       <div className="bg-legend"><span><i className="bg-checker checker-white" /> Beyaz: {state.points.reduce((sum, point) => sum + (point.owner === 'white' ? point.count : 0), 0)} pul</span><span><i className="bg-checker checker-black" /> Siyah: {state.points.reduce((sum, point) => sum + (point.owner === 'black' ? point.count : 0), 0)} pul</span></div>
-      {state.pendingDoubleBy && <div className="bg-result"><strong>{state.pendingDoubleBy === "white" ? "Beyaz" : "Siyah"} katlama teklif etti.</strong><span>Küp {state.cube.value} → {state.cube.value * 2} puan</span><button onClick={() => answerDouble(true)}>Kabul et</button><button onClick={() => answerDouble(false)}>Reddet</button></div>}
+      {state.pendingDoubleBy && <div className="bg-result"><strong>{state.pendingDoubleBy === "white" ? "Beyaz" : "Siyah"} katlama teklif etti.</strong><span>Küp {state.cube.value} → {state.cube.value * 2} puan</span><button disabled={onlineMode && seat === state.pendingDoubleBy} onClick={() => answerDouble(true)}>Kabul et</button><button disabled={onlineMode && seat === state.pendingDoubleBy} onClick={() => answerDouble(false)}>Reddet</button></div>}
       {result && <div className="bg-result"><strong>{result.winner === 'white' ? 'Beyaz' : 'Siyah'} kazandı!</strong><span>{state.resigned ? 'Katlama reddedildi' : result.type === 'single' ? 'Tek oyun' : result.type === 'gammon' ? 'Mars' : 'Katmerli mars'} · {result.points} puan</span>{matchWinner ? <><strong>{matchWinner === 'white' ? 'Beyaz' : 'Siyah'} maçı kazandı!</strong><button onClick={resetMatch}>Yeni maç</button></> : <button onClick={startNextGame}>Sonraki oyun</button>}</div>}
       <p className="table-note">{onlineMode ? 'Hamleler sunucuda doğrulanır ve masadaki iki oyuncuya eşzamanlı iletilir.' : botMode ? 'Bilgisayar rakibi seçilen seviyede yasal hamleler yapar.' : 'Bu sürüm aynı cihazda iki oyunculu yerel demodur.'}</p>
     </div>

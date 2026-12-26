@@ -101,3 +101,17 @@ export function isSameNumberGroup(tiles: Tile[]): boolean {
   return tiles.every((tile) => tile.number === number) &&
     new Set(tiles.map((tile) => tile.color)).size === tiles.length
 }
+
+export interface DealtRound {
+  hands: PlayerHand[]
+  wall: Tile[]
+}
+
+export function dealRound(round: OkeyRound, playerIds: string[], firstPlayerId: string): DealtRound {
+  const hands = dealHands(round, playerIds, firstPlayerId)
+  const dealtIds = new Set(hands.flatMap((hand) => hand.tiles.map((tile) => tile.id)))
+  return {
+    hands,
+    wall: round.tiles.filter((tile) => !dealtIds.has(tile.id)),
+  }
+}

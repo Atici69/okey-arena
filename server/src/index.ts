@@ -1,0 +1,184 @@
+import { createServer } from 'node:http'
+import { randomBytes, randomUUID } from 'node:crypto'
+import { Server } from 'socket.io'
+import {
+  applyBackgammonMove,
+  createBackgammonState,
+  finishBackgammonTurn,
+  offerBackgammonDouble,
+  respondToBackgammonDouble,
+  rollBackgammonDice,
+  type BackgammonMove,
+  type BackgammonPlayer,
+  type BackgammonState,
+} from '../../src/games/tavla/engine'
+
+type Seat = { socketId: string; token: string; disconnectedAt: number | null }
+type Room = {
+  id: string
+  state: BackgammonState
+  seats: Record<BackgammonPlayer, Seat | null>
+  createdAt: number
+}
+type Ack = (value: Record<string, unknown>) => void
+
+const rooms = new Map<string, Room>()
+const httpServer = createServer()
+const io = new Server(httpServer, {
+  cors: { origin: process.env.CLIENT_ORIGIN?.split(',') ?? ['http://localhost:5173'] },
+  pingInterval: 25_000,
+  pingTimeout: 20_000,
+})
+
+function seatOf(room: Room, socketId: string): BackgammonPlayer | null {
+  if (room.seats.white?.socketId === socketId) return 'white'
+  if (room.seats.black?.socketId === socketId) return 'black'
+  return null
+}
+function publicRoom(room: Room) {
+  return {
+    roomId: room.id,
+    state: room.state,
+    players: {
+      white: Boolean(room.seats.white && room.seats.white.disconnectedAt === null),
+      black: Boolean(room.seats.black && room.seats.black.disconnectedAt === null),
+    },
+  }
+}
+function broadcast(room: Room) {
+  io.to(room.id).emit('room:state', publicRoom(room))
+}
+function ackError(ack: Ack | undefined, message: string) {
+  ack?.({ ok: false, error: message })
+}
+function attachSeat(room: Room, player: BackgammonPlayer, socketId: string) {
+  const token = randomBytes(24).toString('base64url')
+  room.seats[player] = { socketId, token, disconnectedAt: null }
+  return token
+}
+
+io.on('connection', (socket) => {
+  socket.on('room:create', (_payload: unknown, ack?: Ack) => {
+    const id = randomBytes(4).toString('hex').toUpperCase()
+    const room: Room = {
+      id,
+      state: createBackgammonState(),
+      seats: { white: null, black: null },
+      createdAt: Date.now(),
+    }
+    const token = attachSeat(room, 'white', socket.id)
+    rooms.set(id, room)
+    void socket.join(id)
+    ack?.({ ok: true, ...publicRoom(room), player: 'white', seatToken: token })
+  })
+
+  socket.on('room:join', (payload: { roomId?: string }, ack?: Ack) => {
+    const room = rooms.get(payload?.roomId?.toUpperCase() ?? '')
+    if (!room) return ackError(ack, 'Masa bulunamadı.')
+    if (room.seats.black) return ackError(ack, 'Masa dolu.')
+    const token = attachSeat(room, 'black', socket.id)
+    void socket.join(room.id)
+    ack?.({ ok: true, ...publicRoom(room), player: 'black', seatToken: token })
+    broadcast(room)
+  })
+
+  socket.on('room:reconnect', (payload: { roomId?: string; seatToken?: string }, ack?: Ack) => {
+    const room = rooms.get(payload?.roomId?.toUpperCase() ?? '')
+    if (!room || !payload?.seatToken) return ackError(ack, 'Masa veya koltuk anahtarı bulunamadı.')
+    const player = (['white', 'black'] as const).find((side) => room.seats[side]?.token === payload.seatToken)
+    if (!player) return ackError(ack, 'Koltuk anahtarı geçersiz.')
+    const seat = room.seats[player]!
+    if (seat.disconnectedAt === null && seat.socketId !== socket.id) return ackError(ack, 'Bu oyuncu zaten bağlı.')
+    seat.socketId = socket.id
+    seat.disconnectedAt = null
+    void socket.join(room.id)
+    ack?.({ ok: true, ...publicRoom(room), player })
+    broadcast(room)
+  })
+
+  socket.on('game:roll', (_payload: unknown, ack?: Ack) => {
+    const room = [...rooms.values()].find((item) => seatOf(item, socket.id))
+    if (!room) return ackError(ack, 'Aktif masa bulunamadı.')
+    const player = seatOf(room, socket.id)!
+    if (player !== room.state.currentPlayer) return ackError(ack, 'Sıra sizde değil.')
+    try {
+      room.state = rollBackgammonDice(room.state)
+      broadcast(room)
+      ack?.({ ok: true, state: room.state })
+    } catch (error) { ackError(ack, error instanceof Error ? error.message : 'Zar atılamadı.') }
+  })
+
+  socket.on('game:move', (payload: { move?: BackgammonMove }, ack?: Ack) => {
+    const room = [...rooms.values()].find((item) => seatOf(item, socket.id))
+    if (!room) return ackError(ack, 'Aktif masa bulunamadı.')
+    if (seatOf(room, socket.id) !== room.state.currentPlayer) return ackError(ack, 'Sıra sizde değil.')
+    try {
+      if (!payload?.move) throw new Error('Hamle eksik.')
+      room.state = applyBackgammonMove(room.state, payload.move)
+      broadcast(room)
+      ack?.({ ok: true, state: room.state })
+    } catch (error) { ackError(ack, error instanceof Error ? error.message : 'Hamle reddedildi.') }
+  })
+
+  socket.on('game:turn-end', (_payload: unknown, ack?: Ack) => {
+    const room = [...rooms.values()].find((item) => seatOf(item, socket.id))
+    if (!room) return ackError(ack, 'Aktif masa bulunamadı.')
+    if (seatOf(room, socket.id) !== room.state.currentPlayer) return ackError(ack, 'Sıra sizde değil.')
+    try {
+      room.state = finishBackgammonTurn(room.state)
+      broadcast(room)
+      ack?.({ ok: true, state: room.state })
+    } catch (error) { ackError(ack, error instanceof Error ? error.message : 'Tur bitirilemedi.') }
+  })
+
+  socket.on('game:double-offer', (_payload: unknown, ack?: Ack) => {
+    const room = [...rooms.values()].find((item) => seatOf(item, socket.id))
+    if (!room) return ackError(ack, 'Aktif masa bulunamadı.')
+    if (seatOf(room, socket.id) !== room.state.currentPlayer) return ackError(ack, 'Sıra sizde değil.')
+    try {
+      room.state = offerBackgammonDouble(room.state)
+      broadcast(room)
+      ack?.({ ok: true, state: room.state })
+    } catch (error) { ackError(ack, error instanceof Error ? error.message : 'Katlama yapılamadı.') }
+  })
+
+  socket.on('game:double-response', (payload: { accept?: boolean }, ack?: Ack) => {
+    const room = [...rooms.values()].find((item) => seatOf(item, socket.id))
+    if (!room) return ackError(ack, 'Aktif masa bulunamadı.')
+    const player = seatOf(room, socket.id)!
+    if (!room.state.pendingDoubleBy || player === room.state.pendingDoubleBy) return ackError(ack, 'Yanıtlanacak teklif yok.')
+    try {
+      room.state = respondToBackgammonDouble(room.state, payload?.accept === true)
+      broadcast(room)
+      ack?.({ ok: true, state: room.state })
+    } catch (error) { ackError(ack, error instanceof Error ? error.message : 'Teklif yanıtlanamadı.') }
+  })
+
+  socket.on('disconnect', () => {
+    for (const room of rooms.values()) {
+      const player = seatOf(room, socket.id)
+      if (!player) continue
+      room.seats[player]!.disconnectedAt = Date.now()
+      broadcast(room)
+    }
+  })
+})
+
+setInterval(() => {
+  const now = Date.now()
+  for (const [id, room] of rooms) {
+    const expired = (['white', 'black'] as const).some((player) => {
+      const seat = room.seats[player]
+      return seat?.disconnectedAt !== null && seat !== null && now - seat.disconnectedAt > 120_000
+    })
+    if (expired || now - room.createdAt > 6 * 60 * 60 * 1000) {
+      io.to(id).emit('room:closed', { reason: 'Masa süresi sona erdi.' })
+      rooms.delete(id)
+    }
+  }
+}, 30_000).unref()
+
+const port = Number(process.env.PORT ?? 3001)
+httpServer.listen(port, () => {
+  process.stdout.write(`Okey Arena game server listening on :${port}\\n`)
+})

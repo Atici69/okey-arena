@@ -143,6 +143,35 @@ export function findPairs101(tiles: Tile[], okey: Tile, requiredTileId?: string)
   }
 
   const pairs: Tile[][] = []
+  if (requiredTileId) {
+    const requiredWildcardIndex = wildcards.findIndex((tile) => tile.id === requiredTileId)
+    if (requiredWildcardIndex >= 0) {
+      const [required] = wildcards.splice(requiredWildcardIndex, 1)
+      const partnerGroup = [...groups.values()].find((group) => group.length % 2 === 1)
+        ?? [...groups.values()].find((group) => group.length > 0)
+      if (!partnerGroup) return null
+      const partnerIndex = partnerGroup.length % 2 === 1 ? partnerGroup.length - 1 : 0
+      const [partner] = partnerGroup.splice(partnerIndex, 1)
+      pairs.push([required, partner])
+    } else {
+      let requiredTile: Tile | undefined
+      let partner: Tile | undefined
+      for (const group of groups.values()) {
+        const requiredIndex = group.findIndex((tile) => tile.id === requiredTileId)
+        if (requiredIndex < 0) continue
+        requiredTile = group.splice(requiredIndex, 1)[0]
+        if (group.length > 0) {
+          partner = group.shift()
+        } else if (wildcards.length > 0) {
+          partner = wildcards.shift()
+        }
+        break
+      }
+      if (!requiredTile || !partner) return null
+      pairs.push([requiredTile, partner])
+    }
+  }
+
   const singles: Tile[] = []
   for (const group of groups.values()) {
     for (let index = 0; index + 1 < group.length; index += 2) {
@@ -151,28 +180,12 @@ export function findPairs101(tiles: Tile[], okey: Tile, requiredTileId?: string)
     if (group.length % 2 === 1) singles.push(group[group.length - 1])
   }
 
-  if (requiredTileId) {
-    const requiredWildcardIndex = wildcards.findIndex((tile) => tile.id === requiredTileId)
-    if (requiredWildcardIndex > 0) wildcards.unshift(wildcards.splice(requiredWildcardIndex, 1)[0])
-  }
-
-  if (requiredTileId && singles.some((tile) => tile.id === requiredTileId) && wildcards.length > 0) {
-    const requiredIndex = singles.findIndex((tile) => tile.id === requiredTileId)
-    const [required] = singles.splice(requiredIndex, 1)
-    const wildcard = wildcards.shift()!
-    pairs.push([wildcard, required])
-  }
-
   for (const wildcard of wildcards) {
     if (singles.length === 0) break
-    const requiredIndex = requiredTileId
-      ? singles.findIndex((tile) => tile.id === requiredTileId)
-      : -1
-    const [partner] = singles.splice(requiredIndex >= 0 ? requiredIndex : 0, 1)
+    const [partner] = singles.splice(0, 1)
     pairs.push([wildcard, partner])
   }
 
-  if (requiredTileId && !pairs.some((pair) => pair.some((tile) => tile.id === requiredTileId))) return null
   return pairs
 }
 

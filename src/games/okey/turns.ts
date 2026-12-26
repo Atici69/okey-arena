@@ -34,10 +34,10 @@ export function calculateOkeyRoundResult(
   playerIds: string[],
   winnerId: string,
   winningTile: Tile,
-  okey: Tile,
+  okey?: Tile,
 ): OkeyRoundResult {
   if (!playerIds.includes(winnerId)) throw new Error('Kazanan oyuncu masada bulunmalıdır.')
-  const finishType = !winningTile.isFakeJoker &&
+  const finishType = okey && !winningTile.isFakeJoker &&
     winningTile.color === okey.color && winningTile.number === okey.number
     ? 'okey'
     : 'normal'
@@ -118,7 +118,6 @@ export function discardFromHand(
   const [discarded] = hand.tiles.splice(tileIndex, 1)
   next.discard.push(discarded)
   if (winning) {
-    if (!okey) throw new Error('Bitiş puanlaması için okey taşı gereklidir.')
     next.finished = true
     next.winnerId = playerId
     next.result = calculateOkeyRoundResult(next.playerIds, playerId, discarded, okey)

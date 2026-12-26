@@ -25,13 +25,6 @@
 .okey-round-result{padding:14px 16px;margin:0 0 15px;border:1px solid #d2b87866;border-radius:12px;background:#1d3025;color:#e8e2ce}.okey-round-result>div:first-child{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}.okey-round-result>div:first-child strong{font-size:10px;letter-spacing:1.5px;color:#ddc68d}.okey-round-result>div:first-child span{font-size:11px;color:#dce5d7}.okey-round-result>small{font-size:8px;letter-spacing:1px;color:#a9b9a6}.okey-round-scores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.okey-round-scores>div{display:flex;justify-content:space-between;gap:6px;padding:8px;border-radius:7px;background:#14251d}.okey-round-scores span{font-size:9px;color:#a9b9a6}.okey-round-scores b{font-size:9px;color:#e8d7aa}@media(max-width:700px){.okey-round-scores{grid-template-columns:repeat(2,minmax(0,1fr))}.okey-round-result>div:first-child{align-items:flex-start;flex-direction:column}}
 
 
-/* Tavla bot match controls */
-.bg-mode-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
-.bg-mode-controls button,.bg-mode-controls select{border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 13px;background:rgba(255,255,255,.07);color:inherit;font:inherit}
-.bg-mode-controls button.active{background:#34378c;border-color:#777be0;color:#fff}
-.bg-mode-controls select option{color:#171717}
-
-
 .okey-difficulty-control{display:flex;align-items:center;gap:8px;color:#dce9e2;font-size:10px;font-weight:800;letter-spacing:.08em}
 .okey-difficulty-control select{border:1px solid rgba(255,255,255,.2);border-radius:9px;background:#153c31;color:#fff;padding:8px 10px;font:inherit;letter-spacing:0;cursor:pointer}
 @media(max-width:640px){.okey-difficulty-control{font-size:9px;gap:5px}.okey-difficulty-control select{padding:7px 6px;max-width:82px}}

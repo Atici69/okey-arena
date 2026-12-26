@@ -7,7 +7,6 @@ import {
   getLegalNextMoves,
   rollBackgammonDice,
   type BackgammonMove,
-  type BackgammonPlayer,
   type BackgammonState,
 } from './engine'
 

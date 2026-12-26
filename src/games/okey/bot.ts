@@ -19,12 +19,12 @@ export function tilePotential(tile: Tile, hand: Tile[], okey: Tile, indicator?: 
   if (isRealOkey(tile, okey)) return 100
   if (tile.isFakeJoker && !indicator) return 8
 
-  const face = representedTile(tile, indicator)
+  const face = representedTile(tile, okey)
   let score = tile.isFakeJoker ? 1 : 0
   for (const rawOther of hand) {
     if (rawOther.id === tile.id || isRealOkey(rawOther, okey)) continue
     if (rawOther.isFakeJoker && !indicator) continue
-    const other = representedTile(rawOther, indicator)
+    const other = representedTile(rawOther, okey)
 
     if (other.color === face.color) {
       const distance = Math.abs(other.number - face.number)
@@ -43,7 +43,7 @@ function hardTilePotential(tile: Tile, hand: Tile[], okey: Tile, indicator?: Til
   let strategicValue = 0
   for (const other of hand) {
     if (other.id === tile.id || isRealOkey(other, okey)) continue
-    const otherFace = representedTile(other, indicator)
+    const otherFace = representedTile(other, okey)
     if (otherFace.color === face.color && Math.abs(otherFace.number - face.number) === 1) {
       strategicValue += 3
     }

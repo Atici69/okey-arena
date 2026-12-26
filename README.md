@@ -288,7 +288,7 @@ Sonraki aşama:
 
 ## Şu anki durum
 
-**Çalışan yerel prototip aşaması.** Klasik Okey için taş seti, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. Dört kişilik yerel demo masası botları otomatik oynatır. Bu sürüm henüz çevrimiçi çok oyunculu değildir; puanlama, gelişmiş bot seviyeleri ve tam oyun akışı geliştirme aşamasındadır.
+**Çalışan yerel prototip aşaması.** Klasik Okey için taş seti, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. Dört kişilik yerel demo masası botları otomatik oynatır; hem insan hem bot için kazanan tespiti ve oyun bitiş kilidi vardır. Bot, elinde bitirebileceği 14 taş varsa kazandıran taşı öncelikli atar. Bu sürüm henüz çevrimiçi çok oyunculu değildir; puanlama, gelişmiş bot seviyeleri ve tam oyun akışı geliştirme aşamasındadır.
 
 **Son doğrulama:** GitHub Actions üzerinde TypeScript derlemesi ve Vitest otomatik testleri çalıştırılmaktadır. Her yeni değişiklik, başarılı CI sonucu görülmeden tamamlandı sayılmaz.
 

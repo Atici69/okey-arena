@@ -45,6 +45,38 @@ describe('101 Okey masa akışı', () => {
     expect(next.wall).toHaveLength(19)
   })
 
+
+  it('masaya işlenemeyecek atılmış taşı almayı reddeder', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.44)
+    const discarded = tile('yellow', 2, 'discarded-unusable')
+    state.currentPlayerIndex = 1
+    state.hasDrawn = false
+    state.discard = [discarded]
+    state.players[1].opened = true
+    state.players[1].tableMelds = [[
+      tile('red', 10, 'table-r10'),
+      tile('red', 11, 'table-r11'),
+      tile('red', 12, 'table-r12'),
+    ]]
+    expect(() => draw101FromDiscard(state, 'b')).toThrow('aynı turda kullan')
+  })
+
+  it('masadaki pere aynı turda işlenebilecek atılmış taşı alır', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.45)
+    const discarded = tile('red', 13, 'discarded-usable')
+    state.currentPlayerIndex = 1
+    state.hasDrawn = false
+    state.discard = [discarded]
+    state.players[1].opened = true
+    state.players[1].tableMelds = [[
+      tile('red', 10, 'table-r10'),
+      tile('red', 11, 'table-r11'),
+      tile('red', 12, 'table-r12'),
+    ]]
+    const next = draw101FromDiscard(state, 'b')
+    expect(next.players[1].tiles.some((item) => item.id === discarded.id)).toBe(true)
+  })
+
   it('geçerli 101 açılışını oyuncunun elinden masaya taşır', () => {
     const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.33)
     const melds = [

@@ -200,18 +200,18 @@ Sonraki aşama:
 - [ ] CI, kod kalitesi ve test altyapısı
 
 ### Aşama 1 — Klasik Okey MVP
-- [ ] Taş modeli ve 106 taşlık takım
-- [ ] Gösterge/okey belirleme
-- [ ] Dağıtım, sıra, çekme ve atma
-- [ ] El kontrolü ve bitiş doğrulaması
+- [x] Taş modeli ve 106 taşlık takım
+- [x] Gösterge/okey belirleme
+- [x] Dağıtım, sıra, çekme ve atma (yerel oyun motoru)
+- [x] El kontrolü ve bitiş doğrulaması (14 taşlık bitiş kontrolü)
 - [ ] Sonuç ve puan hesaplama
-- [ ] Dört kişilik yerel oyun ekranı
-- [ ] Kural motoru testleri
+- [x] Dört kişilik yerel oyun ekranı (3 otomatik bilgisayar rakibiyle demo)
+- [x] Kural motoru testleri (dağıtım, bitiş ve tur testleri)
 
 ### Aşama 2 — Bilgisayar rakipleri
-- [ ] Kurallara uygun temel rakip
+- [x] Temel bilgisayar rakibi (taş potansiyeli ve otomatik tur)
 - [ ] Kolay/orta/zor karar seviyeleri
-- [ ] Hamle seçimi testleri
+- [x] Hamle seçimi testleri
 - [ ] Tamamlanabilir tek oyunculu oyun
 
 ### Aşama 3 — 101 Okey
@@ -288,8 +288,10 @@ Sonraki aşama:
 
 ## Şu anki durum
 
-**Planlama ve depo başlangıcı.** Henüz çalışan oyun motoru veya çevrimiçi oyun özelliği olduğu varsayılmamalıdır.
+**Çalışan yerel prototip aşaması.** Klasik Okey için taş seti, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. Dört kişilik yerel demo masası botları otomatik oynatır. Bu sürüm henüz çevrimiçi çok oyunculu değildir; puanlama, gelişmiş bot seviyeleri ve tam oyun akışı geliştirme aşamasındadır.
 
-**İlk teknik görev:** Depo iskeletini, geliştirme ortamını, temel tasarım sistemini ve test altyapısını kurmak; ardından Klasik Okey oyun motorunun ilk testlerini yazmak.
+**Son doğrulama:** GitHub Actions üzerinde TypeScript derlemesi ve Vitest otomatik testleri çalıştırılmaktadır. Her yeni değişiklik, başarılı CI sonucu görülmeden tamamlandı sayılmaz.
+
+**Sıradaki teknik görevler:** Klasik Okey oyun akışını ve puanlamayı tamamlamak, bot stratejisini geliştirmek, ardından 101 Okey ve Tavla motorlarına geçmek.
 
 **Gelir modeli kararı:** Web ve mobil reklam gelirleri ürün kapsamına eklendi. Reklamlar aktif oyun sırasında gösterilmeyecek; ödüllü reklamlar isteğe bağlı ve yalnızca sanal ödüller için kullanılacaktır.

@@ -28,6 +28,11 @@ type Ack = (value: Record<string, unknown>) => void
 
 const rooms = new Map<string, Room>()
 const httpServer = createServer()
+httpServer.on('request', (request, response) => {
+  if (request.url?.split('?')[0] !== '/health') return
+  response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+  response.end(JSON.stringify({ ok: true, service: 'okey-arena-game-server', activeRooms: rooms.size }))
+})
 const io = new Server(httpServer, {
   cors: { origin: process.env.CLIENT_ORIGIN?.split(',') ?? ['http://localhost:5173'] },
   pingInterval: 25_000,

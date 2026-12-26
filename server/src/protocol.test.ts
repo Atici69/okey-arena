@@ -108,6 +108,12 @@ test('iki farklı istemci aynı Tavla masasına katılır ve sunucu sırasını 
   const thirdSeat = await emitAck<Record<string, any>>(spectator, 'room:join', { roomId: created.roomId })
   assert.equal(thirdSeat.ok, false)
   assert.equal(thirdSeat.error, 'Masa dolu.')
+  const malformedRoom = await emitAck<Record<string, any>>(spectator, 'room:join', { roomId: 123 })
+  assert.equal(malformedRoom.ok, false)
+  assert.equal(malformedRoom.error, 'Masa bulunamadı.')
+  const malformedReconnect = await emitAck<Record<string, any>>(spectator, 'room:reconnect', { roomId: created.roomId, seatToken: 123 })
+  assert.equal(malformedReconnect.ok, false)
+  assert.equal(malformedReconnect.error, 'Masa veya koltuk anahtarı bulunamadı.')
 
   const wrongTurn = await emitAck<Record<string, any>>(guest, 'game:roll')
   assert.equal(wrongTurn.ok, false)

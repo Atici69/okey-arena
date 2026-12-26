@@ -8,9 +8,9 @@ export interface BotOpening101 {
   points: number
 }
 
-function effectiveFace(tile: Tile, indicator: Tile): { color: Tile['color']; number: number } | null {
+function effectiveFace(tile: Tile, okey: Tile): { color: Tile['color']; number: number } | null {
   if (!tile.isFakeJoker) return { color: tile.color, number: tile.number }
-  return { color: indicator.color, number: indicator.number }
+  return { color: okey.color, number: okey.number }
 }
 
 function combinations<T>(items: T[], count: number): T[][] {
@@ -40,6 +40,7 @@ export function findBotOpening101(
   okey: Tile,
   indicator: Tile,
   minimumPoints = 101,
+  requiredTileId?: string,
 ): BotOpening101 | null {
   const candidates: BotOpening101[] = []
   const wildcards = hand.filter((tile) => isRealOkey(tile, okey))
@@ -101,7 +102,8 @@ export function findBotOpening101(
   const search = (index: number, used: Set<string>, melds: Tile[][], points: number) => {
     visited += 1
     if (points >= minimumPoints) {
-      if (!best || points > best.points) best = { melds: melds.map((meld) => [...meld]), points }
+      const containsRequiredTile = !requiredTileId || melds.some((meld) => meld.some((tile) => tile.id === requiredTileId))
+      if (containsRequiredTile && (!best || points > best.points)) best = { melds: melds.map((meld) => [...meld]), points }
       return
     }
     if (index >= ordered.length || visited > 60000 || (best && points >= best.points)) return

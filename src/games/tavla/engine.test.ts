@@ -8,6 +8,8 @@ import {
   getLegalTurnSequences,
   getBackgammonResult,
   rollBackgammonDice,
+  offerBackgammonDouble,
+  respondToBackgammonDouble,
 } from './engine'
 
 describe('Tavla oyun motoru', () => {
@@ -166,6 +168,32 @@ describe('Tavla oyun motoru', () => {
     const moves = getLegalNextMoves(state)
     expect(moves.length).toBeGreaterThan(0)
     expect(moves.every((move) => move.from === 'bar')).toBe(true)
+  })
+
+  it('katlama teklifi zar atmadan önce yapılır ve küp sahibi yeniden teklif edemez', () => {
+    const state = createBackgammonState()
+    expect(offerBackgammonDouble(state).pendingDoubleBy).toBe('white')
+    expect(() => offerBackgammonDouble({ ...state, dice: [2] })).toThrow()
+    expect(() => offerBackgammonDouble({ ...state, cube: { value: 2, owner: 'white' } })).toThrow()
+  })
+  it('kabul edilen katlama küpü ikiye katlar ve sahipliği kabul edene verir', () => {
+    const accepted = respondToBackgammonDouble(offerBackgammonDouble(createBackgammonState()), true)
+    expect(accepted.cube).toEqual({ value: 2, owner: 'black' })
+    expect(accepted.pendingDoubleBy).toBeNull()
+    expect(accepted.currentPlayer).toBe('white')
+  })
+  it('reddedilen katlama teklif sahibine mevcut küp değeri kadar puan kazandırır', () => {
+    const state = createBackgammonState()
+    state.cube = { value: 4, owner: 'white' }
+    state.currentPlayer = 'black'
+    const declined = respondToBackgammonDouble(offerBackgammonDouble(state), false)
+    expect(declined.winner).toBe('black')
+    expect(declined.resigned).toBe(true)
+    expect(getBackgammonResult(declined)).toMatchObject({ type: 'single', points: 4 })
+  })
+  it('küpün yeni sahibi tekrar katlama teklif edemez', () => {
+    const accepted = respondToBackgammonDouble(offerBackgammonDouble(createBackgammonState()), true)
+    expect(() => offerBackgammonDouble({ ...accepted, currentPlayer: 'black' })).toThrow()
   })
 
 })

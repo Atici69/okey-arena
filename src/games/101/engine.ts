@@ -122,7 +122,7 @@ export function canOpenDouble101(pairs: Tile[][], minimumPairs = 5): boolean {
 }
 
 export function tilePenalty101(tile: Tile, indicator: Tile): number {
-  return naturalTile(tile, indicator).number
+  return naturalTile(tile, okey).number
 }
 
 export function handPenalty101(tiles: Tile[], indicator: Tile): number {

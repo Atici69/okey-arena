@@ -24,7 +24,7 @@ describe('101 bot strategy', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('does not open when a real okey alone cannot reach the opening threshold', () => {
+  it('uses a real okey as a wildcard when it completes a 101 opening', () => {
     const hand = [
       tile('red', 10, 'r10'), tile('red', 11, 'r11'), tile('red', 12, 'r12'),
       tile('blue', 10, 'b10'), tile('blue', 11, 'b11'), tile('blue', 12, 'b12'),

@@ -179,6 +179,21 @@ describe('101 Okey masa akışı', () => {
     expect(() => lay101OnMeld(state, 'a', 'hand-7', 'a', 0)).toThrow()
   })
 
+  it('sahte okeyi temsil ettiği okey taşıyla çift açılışta kabul eder', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.371)
+    const fake: Tile = { id: 'fake-pair-open', color: 'yellow', number: 0, isFakeJoker: true }
+    const okeyFace = tile(state.okey.color, state.okey.number, 'matching-okey-face')
+    const otherPairs = Array.from({ length: 4 }, (_, index) => [
+      tile('red', index + 1, `fake-pair-${index}-a`),
+      tile('red', index + 1, `fake-pair-${index}-b`),
+    ])
+    const pairs = [[fake, okeyFace], ...otherPairs]
+    state.players[0].tiles = [...pairs.flat(), tile('black', 13, 'discard-after-pairs')]
+    const next = open101Double(state, 'a', pairs)
+    expect(next.players[0].opened).toBe(true)
+    expect(next.players[0].tablePairs[0].map((item) => item.id)).toEqual([fake.id, okeyFace.id])
+  })
+
   it('beş çiftle açılışı destekler', () => {
     const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.37)
     const pairs = Array.from({ length: 5 }, (_, index) => [

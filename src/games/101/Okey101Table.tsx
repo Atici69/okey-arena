@@ -199,28 +199,28 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
   )
 
   return (
-    <div className="content game-101-table">
+    <div className="content game-game101-table">
       <div className="table-toolbar"><button className="text-button" onClick={onExit}>← Oyunlara dön</button><span>101 OKEY · YEREL DEMO</span><button className="text-button" onClick={restart}>Yeni el</button></div>
       <div className="welcome-row"><div><div className="eyebrow">OKEY ARENA · 101 OKEY</div><h1>101 Okey masası</h1><p>Üç bilgisayar rakibine karşı yerel deneme eli.</p></div><div className="game-tag">4 OYUNCU</div></div>
-      <section className="101-status-panel">
-        <div className="101-status-main"><strong>{game.finished ? 'EL TAMAMLANDI' : isHumanTurn ? 'SENİN SIRAN' : 'RAKİP OYNUYOR'}</strong><span>{message}</span></div>
-        <div className="101-indicator"><small>GÖSTERGE</small><b className={tileColorClass(game.indicator)}>{game.indicator.number}</b><small>OKEY: {game.okey.color.toUpperCase()} {game.okey.number}</small></div>
+      <section className="game101-status-panel">
+        <div className="game101-status-main"><strong>{game.finished ? 'EL TAMAMLANDI' : isHumanTurn ? 'SENİN SIRAN' : 'RAKİP OYNUYOR'}</strong><span>{message}</span></div>
+        <div className="game101-indicator"><small>GÖSTERGE</small><b className={tileColorClass(game.indicator)}>{game.indicator.number}</b><small>OKEY: {game.okey.color.toUpperCase()} {game.okey.number}</small></div>
       </section>
-      <section className="101-opponents">
+      <section className="game101-opponents">
         {game.players.slice(1).map((player, index) => (
-          <div key={player.playerId} className={`101-opponent ${current.playerId === player.playerId ? 'opponent-active' : ''}`}>
-            <span className={`101-avatar avatar-${index}`}>{PLAYER_NAMES[index + 1][0]}</span>
+          <div key={player.playerId} className={`game101-opponent ${current.playerId === player.playerId ? 'opponent-active' : ''}`}>
+            <span className={`game101-avatar avatar-${index}`}>{PLAYER_NAMES[index + 1][0]}</span>
             <div><strong>{PLAYER_NAMES[index + 1]}</strong><small>{player.tiles.length} taş · {player.opened ? 'Açtı' : 'Açmadı'}</small></div>
             <i />
           </div>
         ))}
       </section>
-      <section className="101-table-area">
-        <div className="101-table-head"><strong>MASADAKİ PERLER</strong><small>{allTableMelds.length} per açıldı</small></div>
-        <div className="101-melds">
-          {allTableMelds.length === 0 ? <span className="101-empty">Henüz açılan per yok. İlk açılış için toplam 101 puan gerekir.</span> :
+      <section className="game101-table-area">
+        <div className="game101-table-head"><strong>MASADAKİ PERLER</strong><small>{allTableMelds.length} per açıldı</small></div>
+        <div className="game101-melds">
+          {allTableMelds.length === 0 ? <span className="game101-empty">Henüz açılan per yok. İlk açılış için toplam 101 puan gerekir.</span> :
             allTableMelds.map(({ player, meld, index }) => (
-              <div className="101-meld" key={`${player.playerId}-${index}`}>
+              <div className="game101-meld" key={`${player.playerId}-${index}`}>
                 <small>{player.playerId === HUMAN ? 'Sen' : PLAYER_NAMES[game.players.indexOf(player)]}</small>
                 <div>{meld.map((tile) => <b className={tileColorClass(tile)} key={tile.id}>{tile.number}</b>)}</div>
                 {isHumanTurn && human.opened && <button disabled={selectedTiles.length !== 1} onClick={() => processOnMeld(player.playerId, index)}>Seçili taşı işle</button>}
@@ -229,30 +229,30 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
           }
         </div>
       </section>
-      {stagedMelds.length > 0 && <section className="101-staged">
+      {stagedMelds.length > 0 && <section className="game101-staged">
         <div><strong>AÇILIŞ İÇİN HAZIRLANAN PERLER</strong><b>{stagedPoints} PUAN</b></div>
         {stagedMelds.map((meld, index) => <span key={index}>{meld.map((tile) => tile.number).join(' · ')}</span>)}
         <button onClick={() => setStagedMelds([])}>Perleri temizle</button>
       </section>}
-      <section className="101-hand-panel">
-        <div className="101-hand-heading"><div><strong>TAŞLARIN</strong><small>{human.tiles.length} taş · {human.opened ? 'Açılış yaptın' : 'Henüz açmadın'}</small></div><span>{game.wall.length} taş ortada</span></div>
-        <div className="101-hand">
+      <section className="game101-hand-panel">
+        <div className="game101-hand-heading"><div><strong>TAŞLARIN</strong><small>{human.tiles.length} taş · {human.opened ? 'Açılış yaptın' : 'Henüz açmadın'}</small></div><span>{game.wall.length} taş ortada</span></div>
+        <div className="game101-hand">
           {human.tiles.map((tile) => (
-            <button key={tile.id} className={`101-tile ${tileColorClass(tile)} ${selectedIds.includes(tile.id) ? 'tile-picked' : ''} ${stagedIds.has(tile.id) ? 'tile-staged' : ''}`} onClick={() => toggleTile(tile)} disabled={!isHumanTurn || !game.hasDrawn || stagedIds.has(tile.id)}>
+            <button key={tile.id} className={`game101-tile ${tileColorClass(tile)} ${selectedIds.includes(tile.id) ? 'tile-picked' : ''} ${stagedIds.has(tile.id) ? 'tile-staged' : ''}`} onClick={() => toggleTile(tile)} disabled={!isHumanTurn || !game.hasDrawn || stagedIds.has(tile.id)}>
               <b>{tile.isFakeJoker ? '★' : tile.number}</b><small>{tile.isFakeJoker ? 'SAHTE OKEY' : tile.color.toUpperCase()}</small>
             </button>
           ))}
         </div>
-        <div className="101-controls">
+        <div className="game101-controls">
           <button onClick={drawWall} disabled={!isHumanTurn || game.hasDrawn || game.wall.length === 0}>Ortadan taş çek</button>
           <button onClick={drawDiscard} disabled={!isHumanTurn || game.hasDrawn || game.discard.length === 0}>Atılanı al {game.discard.length ? `(${game.discard[game.discard.length - 1].number})` : ''}</button>
           <button onClick={stageMeld} disabled={!isHumanTurn || !game.hasDrawn || selectedTiles.length < 3}>Seçili perleri ekle</button>
           <button onClick={openStaged} disabled={!isHumanTurn || !canOpenStaged}>101 aç ({stagedPoints})</button>
           <button onClick={openPairs} disabled={!isHumanTurn || !game.hasDrawn || !pendingPairs}>Çift aç</button>
-          <button className="101-discard-button" onClick={discardSelected} disabled={!isHumanTurn || !game.hasDrawn || selectedTiles.length !== 1 || stagedIds.has(selectedTiles[0]?.id)}>Taş at</button>
+          <button className="game101-discard-button" onClick={discardSelected} disabled={!isHumanTurn || !game.hasDrawn || selectedTiles.length !== 1 || stagedIds.has(selectedTiles[0]?.id)}>Taş at</button>
         </div>
       </section>
-      <div className="101-discard-pile"><span>SON ATILAN</span><b>{game.discard.length ? game.discard[game.discard.length - 1].number : '—'}</b><small>{game.discard.length} taş atıldı</small></div>
+      <div className="game101-discard-pile"><span>SON ATILAN</span><b>{game.discard.length ? game.discard[game.discard.length - 1].number : '—'}</b><small>{game.discard.length} taş atıldı</small></div>
       <p className="table-note">Bu yerel deneme sürümünde insan oyuncu ve üç temel bot bulunur. Botlar henüz 101 açılışı yapmaz; çevrimiçi çok oyunculu ve tam turnuva kuralları geliştirme aşamasındadır.</p>
     </div>
   )

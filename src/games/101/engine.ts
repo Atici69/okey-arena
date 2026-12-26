@@ -151,7 +151,12 @@ export function findPairs101(tiles: Tile[], okey: Tile, requiredTileId?: string)
     if (group.length % 2 === 1) singles.push(group[group.length - 1])
   }
 
-  if (requiredTileId) {\n    const requiredWildcardIndex = wildcards.findIndex((tile) => tile.id === requiredTileId)\n    if (requiredWildcardIndex > 0) wildcards.unshift(wildcards.splice(requiredWildcardIndex, 1)[0])\n  }\n\n  if (requiredTileId && singles.some((tile) => tile.id === requiredTileId) && wildcards.length > 0) {
+  if (requiredTileId) {
+    const requiredWildcardIndex = wildcards.findIndex((tile) => tile.id === requiredTileId)
+    if (requiredWildcardIndex > 0) wildcards.unshift(wildcards.splice(requiredWildcardIndex, 1)[0])
+  }
+
+  if (requiredTileId && singles.some((tile) => tile.id === requiredTileId) && wildcards.length > 0) {
     const requiredIndex = singles.findIndex((tile) => tile.id === requiredTileId)
     const [required] = singles.splice(requiredIndex, 1)
     const wildcard = wildcards.shift()!

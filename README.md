@@ -2,7 +2,7 @@
 
 **Klasik Okey • 101 Okey • Online Sosyal Oyun Platformu**
 
-Okey Arena; modern, şık ve gerçekçi bir oyun deneyimini web tarayıcılarında ve telefonlarda sunmayı hedefleyen, üç oyun modunu tek hesapta birleştiren sosyal masa oyunları platformudur.
+Okey Arena; modern, şık ve gerçekçi bir oyun deneyimini web tarayıcılarında ve telefonlarda sunmayı hedefleyen, Klasik Okey ve 101 Okey'i tek platformda birleştiren sosyal masa oyunları platformudur.
 
 > **Ürün ilkesi:** Önce doğru kurallar ve akıcı oynanış; ardından çevrimiçi topluluk, rekabet ve kişiselleştirme. Gerçek para bahisleri kapsam dışıdır. Puanlar ve ödüller oyun içi, sanal değerlerdir.
 
@@ -297,11 +297,16 @@ Tavla bu depoda değildir; ayrı `tavla` deposunda ve `ultraentegre.site` adresi
 **Sıradaki teknik görevler:** Klasik Okey bot seviyeleri ve 101 Okey'in joker/özel bitiş varyantlarını tamamlamak; çevrimiçi masa ve hesapları eklemek.
 
 ## Yayınlama (Cloudflare)
-Bu depo `okey.ultraentegre.site` adresine bağlıdır. GitHub'daki `main` dalına giden push, Cloudflare Workers Builds ile otomatik yayınlanır.
+Bu depo `okey.ultraentegre.site` adresi için Cloudflare Workers Static Assets kullanır. `wrangler.jsonc`, `dist/` klasörünü SPA fallback ile yayınlar ve `okey-arena-site` Worker'ını özel alan adına bağlar.
+
+### Cloudflare Workers Builds
+- Git deposu: `Atici69/okey-arena`
+- Üretim dalı: `main`
 - Build komutu: `npm run build`
 - Deploy komutu: `npx wrangler deploy`
-- Worker adı: `okey-arena-site`; site `dist/` klasöründen statik olarak sunulur.
-- Cloudflare'de Git projesi oluştururken proje adını `okey-arena-site` yapın (Worker adıyla aynı olsun).
-- Elle yayın: `npx wrangler deploy`
+- Worker adı: `okey-arena-site`
+- Alan adı: `okey.ultraentegre.site`
+
+Cloudflare Dashboard'da Workers & Pages → Workers Builds üzerinden bu repo bağlanmalı. `wrangler.jsonc` dağıtım ayarlarının kaynağıdır; alan adının Cloudflare hesabında yönetilen ve etkin bir zone altında olması gerekir. Elle yayın için önce `npx wrangler login`, ardından `npx wrangler deploy` çalıştırılır.
 
 **Gelir modeli kararı:** Web ve mobil reklam gelirleri ürün kapsamına eklendi. Reklamlar aktif oyun sırasında gösterilmeyecek; ödüllü reklamlar isteğe bağlı ve yalnızca sanal ödüller için kullanılacaktır.

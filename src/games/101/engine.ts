@@ -99,7 +99,7 @@ export function canOpen101(
   if (melds.length === 0 || minimumPoints < 1) return false
   let total = 0
   for (const meld of melds) {
-    const evaluation = evaluateMeld101(meld, okey, indicator)
+    const evaluation = evaluateMeld101(meld, okey, _indicator)
     if (!evaluation.valid) return false
     total += evaluation.points
   }

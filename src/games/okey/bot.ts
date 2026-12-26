@@ -9,9 +9,9 @@ function isRealOkey(tile: Tile, okey: Tile): boolean {
   return !tile.isFakeJoker && tile.color === okey.color && tile.number === okey.number
 }
 
-function representedTile(tile: Tile, indicator?: Tile): Tile {
-  if (!tile.isFakeJoker || !indicator) return tile
-  return { ...tile, color: indicator.color, number: indicator.number, isFakeJoker: false }
+function representedTile(tile: Tile, okey: Tile): Tile {
+  if (!tile.isFakeJoker) return tile
+  return { ...tile, color: okey.color, number: okey.number, isFakeJoker: false }
 }
 
 /** Estimates the value of retaining a tile, including the fake-joker face. */
@@ -37,7 +37,7 @@ export function tilePotential(tile: Tile, hand: Tile[], okey: Tile, _indicator?:
 function hardTilePotential(tile: Tile, hand: Tile[], okey: Tile, indicator?: Tile): number {
   const base = tilePotential(tile, hand, okey, indicator)
   if (isRealOkey(tile, okey)) return base
-  const face = representedTile(tile, indicator)
+  const face = representedTile(tile, okey)
   let strategicValue = 0
   for (const other of hand) {
     if (other.id === tile.id || isRealOkey(other, okey)) continue

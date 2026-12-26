@@ -2,7 +2,7 @@ import { useState } from 'react'
 import {
   ArrowRight, Bell, ChevronDown, CircleHelp, Crown, Gamepad2, Gem,
   Gift, History, Home, Menu, MessageCircle, Search, ShieldCheck,
-  Sparkles, Star, Swords, Trophy, Users, X
+  Sparkles, Star, Trophy, Users, X
 } from 'lucide-react'
 
 type GameKey = 'okey' | '101' | 'tavla'

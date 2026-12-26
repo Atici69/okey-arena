@@ -129,6 +129,7 @@ function isValidRunWithWildcards(tiles: Tile[], wildCount: number): boolean {
   if (tiles.some((tile) => tile.color !== color)) return false
   const numbers = tiles.map((tile) => tile.number).sort((a, b) => a - b)
   if (new Set(numbers).size !== numbers.length) return false
+  if (wildCount === 0 && numbers.length === 3 && numbers[0] === 1 && numbers[1] === 12 && numbers[2] === 13) return true
 
   const gaps = numbers.reduce((total, number, index) => {
     if (index === 0) return total

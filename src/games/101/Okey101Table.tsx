@@ -229,6 +229,12 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
         <div className="game101-status-main"><strong>{game.finished ? 'EL TAMAMLANDI' : isHumanTurn ? 'SENİN SIRAN' : 'RAKİP OYNUYOR'}</strong><span>{message}</span></div>
         <div className="game101-indicator"><small>GÖSTERGE</small><b className={tileColorClass(game.indicator)}>{game.indicator.number}</b><small>OKEY: {game.okey.color.toUpperCase()} {game.okey.number}</small></div>
       </section>
+      {game.roundResult && <section className="game101-result-panel">
+        <div><strong>EL SONUÇLARI</strong><span>Kazanan: {PLAYER_NAMES[game.players.findIndex((player) => player.playerId === game.roundResult?.winnerId)]}</span></div>
+        <div className="game101-result-scores">
+          {game.players.map((player) => <div key={player.playerId}><span>{PLAYER_NAMES[game.players.indexOf(player)]}</span><b>{game.roundResult?.scores[player.playerId] ?? 0} ceza puanı</b></div>)}
+        </div>
+      </section>}
       <section className="game101-opponents">
         {game.players.slice(1).map((player, index) => (
           <div key={player.playerId} className={`game101-opponent ${current.playerId === player.playerId ? 'opponent-active' : ''}`}>
@@ -276,7 +282,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
         </div>
       </section>
       <div className="game101-discard-pile"><span>SON ATILAN</span><b>{game.discard.length ? game.discard[game.discard.length - 1].number : '—'}</b><small>{game.discard.length} taş atıldı</small></div>
-      <p className="table-note">Bu yerel deneme sürümünde insan oyuncu ve üç bot bulunur. Botlar doğal perlerle açılış arar, uygun taş işler ve bağlantılı taşlarını koruyarak atış yapar. Jokerli gelişmiş strateji, tam el puanlaması ve çevrimiçi çok oyunculu geliştirme aşamasındadır.</p>
+      <p className="table-note">Bu yerel deneme sürümünde insan oyuncu ve üç bot bulunur. Botlar doğal perlerle açılış arar, uygun taş işler ve bağlantılı taşlarını koruyarak atış yapar. Normal el bitişinde kazanan ve varsayılan ceza puanları gösterilir; jokerli gelişmiş strateji, masa kuralı seçenekleri ve çevrimiçi çok oyunculu geliştirme aşamasındadır.</p>
     </div>
   )
 }

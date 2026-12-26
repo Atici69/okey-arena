@@ -99,7 +99,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
           }
         }
 
-        const discard = chooseBotDiscard101(bot.tiles, next.indicator)
+        const discard = chooseBotDiscard101(bot.tiles, next.indicator, next.okey)
         if (!discard) {
           setMessage('Bilgisayar oyuncusu atacak taş bulamadı.')
           return
@@ -276,7 +276,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
         </div>
       </section>
       <div className="game101-discard-pile"><span>SON ATILAN</span><b>{game.discard.length ? game.discard[game.discard.length - 1].number : '—'}</b><small>{game.discard.length} taş atıldı</small></div>
-      <p className="table-note">Bu yerel deneme sürümünde insan oyuncu ve üç temel bot bulunur. Botlar henüz 101 açılışı yapmaz; çevrimiçi çok oyunculu ve tam turnuva kuralları geliştirme aşamasındadır.</p>
+      <p className="table-note">Bu yerel deneme sürümünde insan oyuncu ve üç bot bulunur. Botlar doğal perlerle açılış arar, uygun taş işler ve bağlantılı taşlarını koruyarak atış yapar. Jokerli gelişmiş strateji, tam el puanlaması ve çevrimiçi çok oyunculu geliştirme aşamasındadır.</p>
     </div>
   )
 }

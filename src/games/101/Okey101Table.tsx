@@ -28,12 +28,16 @@ function pairSelection(tiles: Tile[], okey: Tile): Tile[][] | null {
   return pairs
 }
 
-function findFivePairs(tiles: Tile[], requiredTileId: string, okey: Tile): Tile[][] | null {
-  const pairs = findPairs101(tiles, okey, requiredTileId)
+function findFivePairs(tiles: Tile[], requiredTileId: string | null, okey: Tile): Tile[][] | null {
+  const pairs = findPairs101(tiles, okey, requiredTileId ?? undefined)
   if (!pairs || pairs.length < 5) return null
-  const requiredPair = pairs.find((pair) => pair.some((tile) => tile.id === requiredTileId))
-  if (!requiredPair) return null
-  return [requiredPair, ...pairs.filter((pair) => pair !== requiredPair).slice(0, 4)]
+  const requiredPair = requiredTileId
+    ? pairs.find((pair) => pair.some((tile) => tile.id === requiredTileId))
+    : undefined
+  if (requiredTileId && !requiredPair) return null
+  return requiredPair
+    ? [requiredPair, ...pairs.filter((pair) => pair !== requiredPair).slice(0, 4)]
+    : pairs.slice(0, 5)
 }
 
 function tileColorClass(tile: Tile): string {
@@ -89,7 +93,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
           if (opening) {
             next = open101Melds(next, botId, opening.melds)
             bot = next.players[next.currentPlayerIndex]
-          } else if (next.discardDrawnTileId) {
+          } else {
             const pairs = findFivePairs(bot.tiles, next.discardDrawnTileId, next.okey)
             if (pairs) {
               next = open101Double(next, botId, pairs)

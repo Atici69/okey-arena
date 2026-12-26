@@ -21,26 +21,28 @@ import {
 const HUMAN = 'you'
 const PLAYER_NAMES = ['Sen', 'Mavi', 'Kırmızı', 'Yeşil']
 
-function pairSelection(tiles: Tile[]): Tile[][] | null {
+function pairSelection(tiles: Tile[], okey: Tile): Tile[][] | null {
+  const face = (tile: Tile) => tile.isFakeJoker ? okey : tile
   const remaining = [...tiles]
   const pairs: Tile[][] = []
   while (remaining.length >= 2) {
     const first = remaining.shift()!
-    const matchIndex = remaining.findIndex((tile) =>
-      tile.color === first.color && tile.number === first.number &&
-      !tile.isFakeJoker && !first.isFakeJoker,
-    )
+    const firstFace = face(first)
+    const matchIndex = remaining.findIndex((tile) => {
+      const tileFace = face(tile)
+      return tileFace.color === firstFace.color && tileFace.number === firstFace.number
+    })
     if (matchIndex < 0) return null
     pairs.push([first, remaining.splice(matchIndex, 1)[0]])
   }
   return remaining.length === 0 && pairs.length >= 5 ? pairs : null
 }
 
-function findFivePairs(tiles: Tile[], requiredTileId: string): Tile[][] | null {
+function findFivePairs(tiles: Tile[], requiredTileId: string, okey: Tile): Tile[][] | null {
   const groups = new Map<string, Tile[]>()
   for (const tile of tiles) {
-    if (tile.isFakeJoker) continue
-    const key = `${tile.color}:${tile.number}`
+    const face = tile.isFakeJoker ? okey : tile
+    const key = `${face.color}:${face.number}`
     groups.set(key, [...(groups.get(key) ?? []), tile])
   }
   const pairs = [...groups.values()]
@@ -78,7 +80,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
     [human.tiles, selectedIds],
   )
   const stagedIds = new Set(stagedMelds.flat().map((tile) => tile.id))
-  const pendingPairs = pairSelection(selectedTiles)
+  const pendingPairs = pairSelection(selectedTiles, game.okey)
   const stagedPoints = stagedMelds.reduce(
     (sum, meld) => sum + evaluateMeld101(meld, game.okey, game.indicator).points,
     0,
@@ -112,7 +114,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
             next = open101Melds(next, botId, opening.melds)
             bot = next.players[next.currentPlayerIndex]
           } else if (next.discardDrawnTileId) {
-            const pairs = findFivePairs(bot.tiles, next.discardDrawnTileId)
+            const pairs = findFivePairs(bot.tiles, next.discardDrawnTileId, next.okey)
             if (pairs) {
               next = open101Double(next, botId, pairs)
               bot = next.players[next.currentPlayerIndex]

@@ -251,7 +251,8 @@ describe('101 Okey masa akışı', () => {
       { playerId: 'a', opened: true, tiles: [tile('red', 3, 'a3')], tableMelds: [], tablePairs: [] },
       { playerId: 'b', opened: false, tiles: [tile('blue', 8, 'b8')], tableMelds: [], tablePairs: [] },
       { playerId: 'c', opened: true, tiles: [{ id: 'fake-c', color: 'yellow' as const, number: 0, isFakeJoker: true }, tile('blue', 7, 'c7')], tableMelds: [], tablePairs: [] },
+      { playerId: 'd', opened: true, tiles: [tile('yellow', 2, 'd2')], tableMelds: [], tablePairs: [[tile('red', 1, 'd-pair-a'), tile('red', 1, 'd-pair-b')]] },
     ]
-    expect(calculateRound101Scores(players, 'a', tile('yellow', 6, 'okey'))).toEqual({ a: 0, b: 202, c: 13 })
+    expect(calculateRound101Scores(players, 'a', tile('yellow', 6, 'okey'))).toEqual({ a: 0, b: 202, c: 13, d: 4 })
   })
 })

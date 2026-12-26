@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  calculateRound101Scores,
   createGameState101,
   discard101FromHand,
   draw101FromWall,
@@ -19,6 +20,7 @@ describe('101 Okey masa akışı', () => {
     expect(state.players.map((player) => player.tiles.length)).toEqual([22, 21, 21, 21])
     expect(state.wall).toHaveLength(20)
     expect(state.hasDrawn).toBe(true)
+    expect(state.roundResult).toBeNull()
   })
 
   it('ilk oyuncu taş çekmeden taş atabilir ve sıra ilerler', () => {
@@ -116,5 +118,35 @@ describe('101 Okey masa akışı', () => {
     const next = open101Double(state, 'a', pairs)
     expect(next.players[0].opened).toBe(true)
     expect(next.players[0].tablePairs).toHaveLength(5)
+  })
+
+  it('el bitince kazananı ve varsayılan ceza puanlarını kaydeder', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.39)
+    state.players[0].opened = true
+    state.players[0].tiles = [tile('red', 5, 'winner-last')]
+    state.players[1].opened = true
+    state.players[1].tiles = [tile('blue', 7, 'b7'), tile('black', 9, 'k9')]
+    state.players[2].opened = false
+    state.players[2].tiles = [tile('yellow', 1, 'y1')]
+    state.players[3].opened = true
+    state.players[3].tiles = [tile('red', 4, 'r4')]
+
+    const result = discard101FromHand(state, 'a', 'winner-last')
+    expect(result.finished).toBe(true)
+    expect(result.winnerId).toBe('a')
+    expect(result.roundResult).toEqual({
+      winnerId: 'a',
+      reason: 'finish',
+      scores: { a: 0, b: 16, c: 202, d: 4 },
+    })
+    expect(() => discard101FromHand(result, 'a', 'winner-last')).toThrow('Oyun sona erdi')
+  })
+
+  it('ceza puanlarını ayrı hesaplar ve açmamış oyuncuya 202 yazar', () => {
+    const players = [
+      { playerId: 'a', opened: true, tiles: [tile('red', 3, 'a3')], tableMelds: [], tablePairs: [] },
+      { playerId: 'b', opened: false, tiles: [tile('blue', 8, 'b8')], tableMelds: [], tablePairs: [] },
+    ]
+    expect(calculateRound101Scores(players, 'a', tile('yellow', 5, 'indicator'))).toEqual({ a: 0, b: 202 })
   })
 })

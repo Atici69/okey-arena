@@ -30,6 +30,7 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
   const [hasWon, setHasWon] = useState(false)
 
   const draw = (fromDiscard = false) => {
+    if (hasWon) return
     if (hasDrawn) {
       setMessage('Bu tur zaten taş çektin. Elinden bir taş seçip at.')
       return
@@ -67,12 +68,18 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
     }
     const tile = hand.find((item) => item.id === selected)
     if (!tile) return
-    setHand((items) => items.filter((item) => item.id !== selected))
+    const remaining = hand.filter((item) => item.id !== selected)
+    setHand(remaining)
     setDiscard((items) => [...items, tile])
     setSelected(null)
     setHasDrawn(false)
+    if (canFinishHand(remaining, okey, indicator)) {
+      setHasWon(true)
+      setMessage('Tebrikler! 14 taşını geçerli seri ve gruplara ayırdın. Bu demo elini kazandın.')
+      return
+    }
     setTurn((value) => value + 1)
-    setMessage('Taşını attın. Demo masasında sıradaki oyuncu botlar; çevrimiçi oyun henüz bağlı değil.')
+    setMessage('Taşını attın. Demo masasında bot hamleleri henüz etkin değil; yeni el başlatabilirsin.')
   }
 
   const restart = () => {
@@ -85,6 +92,7 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
     setSelected(null)
     setHasDrawn(false)
     setTurn(1)
+    setHasWon(false)
     setMessage('Yeni demo eli başladı. Sıra sende.')
   }
 

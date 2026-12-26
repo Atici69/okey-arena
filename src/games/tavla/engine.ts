@@ -1,0 +1,174 @@
+export type BackgammonPlayer = 'white' | 'black'
+
+export interface BackgammonPoint {
+  owner: BackgammonPlayer | null
+  count: number
+}
+
+export interface BackgammonState {
+  points: BackgammonPoint[]
+  bar: Record<BackgammonPlayer, number>
+  borneOff: Record<BackgammonPlayer, number>
+  currentPlayer: BackgammonPlayer
+  dice: number[]
+  winner: BackgammonPlayer | null
+}
+
+export interface BackgammonMove {
+  from: number | 'bar'
+  to: number | 'off'
+  die: number
+}
+
+const emptyPoint = (): BackgammonPoint => ({ owner: null, count: 0 })
+
+export function createBackgammonState(firstPlayer: BackgammonPlayer = 'white'): BackgammonState {
+  const points = Array.from({ length: 24 }, emptyPoint)
+  const set = (index: number, owner: BackgammonPlayer, count: number) => {
+    points[index] = { owner, count }
+  }
+  // Standard starting layout, mirrored for the two directions of travel.
+  set(0, 'white', 2)
+  set(11, 'white', 5)
+  set(16, 'white', 3)
+  set(18, 'white', 5)
+  set(23, 'black', 2)
+  set(12, 'black', 5)
+  set(7, 'black', 3)
+  set(5, 'black', 5)
+  return {
+    points,
+    bar: { white: 0, black: 0 },
+    borneOff: { white: 0, black: 0 },
+    currentPlayer: firstPlayer,
+    dice: [],
+    winner: null,
+  }
+}
+
+function direction(player: BackgammonPlayer): 1 | -1 {
+  return player === 'white' ? 1 : -1
+}
+
+function isHomeBoard(player: BackgammonPlayer, point: number): boolean {
+  return player === 'white' ? point >= 18 && point <= 23 : point >= 0 && point <= 5
+}
+
+function allCheckersHome(state: BackgammonState, player: BackgammonPlayer): boolean {
+  if (state.bar[player] > 0) return false
+  return state.points.every((point, index) => point.owner !== player || isHomeBoard(player, index))
+}
+
+function canBearOffFrom(state: BackgammonState, player: BackgammonPlayer, from: number, die: number): boolean {
+  if (!allCheckersHome(state, player) || !isHomeBoard(player, from)) return false
+  const destination = from + direction(player) * die
+  if (player === 'white' ? destination === 24 : destination === -1) return true
+  if (player === 'white' ? destination < 24 : destination > -1) return false
+
+  // An oversized die may bear off only when no checker is farther from the exit.
+  if (player === 'white') {
+    return !state.points.some((point, index) => index < from && point.owner === player && point.count > 0)
+  }
+  return !state.points.some((point, index) => index > from && point.owner === player && point.count > 0)
+}
+
+function destinationOpen(state: BackgammonState, player: BackgammonPlayer, to: number): boolean {
+  const point = state.points[to]
+  return point.owner === null || point.owner === player || point.count === 1
+}
+
+export function getLegalMovesForDie(
+  state: BackgammonState,
+  player: BackgammonPlayer,
+  die: number,
+): BackgammonMove[] {
+  if (die < 1 || die > 6 || state.winner) return []
+  const moves: BackgammonMove[] = []
+  const step = direction(player)
+
+  if (state.bar[player] > 0) {
+    const destination = player === 'white' ? die - 1 : 24 - die
+    if (destinationOpen(state, player, destination)) moves.push({ from: 'bar', to: destination, die })
+    return moves
+  }
+
+  state.points.forEach((point, from) => {
+    if (point.owner !== player || point.count === 0) return
+    const destination = from + step * die
+    if (destination >= 0 && destination < 24) {
+      if (destinationOpen(state, player, destination)) moves.push({ from, to: destination, die })
+    } else if (canBearOffFrom(state, player, from, die)) {
+      moves.push({ from, to: 'off', die })
+    }
+  })
+  return moves
+}
+
+export function rollBackgammonDice(
+  state: BackgammonState,
+  random: () => number = Math.random,
+): BackgammonState {
+  if (state.winner) throw new Error('Oyun sona erdi.')
+  if (state.dice.length > 0) throw new Error('Önce mevcut zarları kullanmalısınız.')
+  const first = Math.floor(random() * 6) + 1
+  const second = Math.floor(random() * 6) + 1
+  return { ...state, dice: first === second ? [first, first, first, first] : [first, second] }
+}
+
+export function applyBackgammonMove(state: BackgammonState, move: BackgammonMove): BackgammonState {
+  if (state.winner) throw new Error('Oyun sona erdi.')
+  if (!state.dice.includes(move.die)) throw new Error('Bu zar kullanılabilir zarlar arasında değil.')
+  if (!getLegalMovesForDie(state, state.currentPlayer, move.die).some((legal) =>
+    legal.from === move.from && legal.to === move.to,
+  )) throw new Error('Geçersiz tavla hamlesi.')
+
+  const next: BackgammonState = {
+    ...state,
+    points: state.points.map((point) => ({ ...point })),
+    bar: { ...state.bar },
+    borneOff: { ...state.borneOff },
+    dice: [...state.dice],
+  }
+  const player = next.currentPlayer
+  const opponent: BackgammonPlayer = player === 'white' ? 'black' : 'white'
+
+  if (move.from === 'bar') {
+    next.bar[player] -= 1
+  } else {
+    const source = next.points[move.from]
+    source.count -= 1
+    if (source.count === 0) source.owner = null
+  }
+
+  if (move.to === 'off') {
+    next.borneOff[player] += 1
+  } else {
+    const target = next.points[move.to]
+    if (target.owner === opponent && target.count === 1) {
+      target.owner = null
+      target.count = 0
+      next.bar[opponent] += 1
+    }
+    if (target.owner === player) target.count += 1
+    else {
+      target.owner = player
+      target.count = 1
+    }
+  }
+
+  next.dice.splice(next.dice.indexOf(move.die), 1)
+  if (next.borneOff[player] === 15) next.winner = player
+  return next
+}
+
+export function finishBackgammonTurn(state: BackgammonState): BackgammonState {
+  if (state.winner) return state
+  if (state.dice.length > 0 && state.dice.some((die) => getLegalMovesForDie(state, state.currentPlayer, die).length > 0)) {
+    throw new Error('Kullanılabilir hamle varken tur bitirilemez.')
+  }
+  return {
+    ...state,
+    currentPlayer: state.currentPlayer === 'white' ? 'black' : 'white',
+    dice: [],
+  }
+}

@@ -116,7 +116,9 @@ export function isPair101(tiles: Tile[]): boolean {
 }
 
 export function canOpenDouble101(pairs: Tile[][], minimumPairs = 5): boolean {
-  return minimumPairs > 0 && pairs.length >= minimumPairs && pairs.every(isPair101)
+  if (minimumPairs < 1 || pairs.length < minimumPairs || !pairs.every(isPair101)) return false
+  const tileIds = pairs.flat().map((tile) => tile.id)
+  return new Set(tileIds).size === tileIds.length
 }
 
 export function tilePenalty101(tile: Tile, indicator: Tile): number {

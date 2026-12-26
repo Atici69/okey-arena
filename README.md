@@ -239,7 +239,9 @@ Sonraki aşama:
 - [x] Yerel iki oyunculu etkileşimli Tavla masası (ilk demo)
 - [x] Tek oyun, mars ve katmerli mars puan hesaplama
 - [ ] İsteğe bağlı katlama küpü
-- [ ] Yapay zekâ ve test senaryoları
+- [x] Kolay/orta/zor seviyeli yerel bilgisayar rakibi ve yasal hamle dizisi seçimi
+- [x] Bilgisayara karşı / iki oyunculu maç seçimi ve bot stratejisi testleri
+- [ ] İsteğe bağlı katlama küpü
 
 ### Aşama 5 — Hesap ve sosyal altyapı
 - [ ] Kayıt, giriş ve misafir deneyimi
@@ -300,10 +302,10 @@ Sonraki aşama:
 
 ## Şu anki durum
 
-**Çalışan yerel prototip aşaması.** Klasik Okey için taş seti, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. 101 Okey için yerel masa ekranı eklendi: taş çekme/atma, per hazırlama, 101 açma, çift açma ve açılmış perlere taş işleme destekleniyor. Üç bot artık doğal per kombinasyonlarıyla 101 açılışı arıyor, açılmışsa kendi perlerine uygun taş işlemeyi deniyor ve yüksek ceza puanlı taşı atıyor. Bu ilk strateji jokerleri açılışta esnek kullanmayı henüz kapsamıyor; tam el sonu puanlaması ve kural varyantları da tamamlanmadı. Tavla için 24 noktalı tahta, başlangıç pulları, zar/çift zar, zar başına hamle doğrulama, kırma, bar girişi, temel toplama, iki zarın birlikte kullanımı, en uzun hamle dizisi, yüksek zar zorunluluğu ve tek oyun/mars/katmerli mars puanlaması eklendi. Aynı cihazda iki oyunculu etkileşimli yerel Tavla masası da arayüze bağlandı; çevrimiçi eşleşme ve katlama küpü henüz eklenmedi. Dört kişilik yerel demo masası botları otomatik oynatır; hem insan hem bot için kazanan tespiti ve oyun bitiş kilidi vardır. Bot, elinde bitirebileceği 14 taş varsa kazandıran taşı öncelikli atar. Bu sürüm henüz çevrimiçi çok oyunculu değildir; puanlama, gelişmiş bot seviyeleri ve tam oyun akışı geliştirme aşamasındadır.
+**Çalışan yerel prototip aşaması.** Klasik Okey için taş seti, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. 101 Okey için yerel masa ekranı eklendi: taş çekme/atma, per hazırlama, 101 açma, çift açma ve açılmış perlere taş işleme destekleniyor. Üç bot artık doğal per kombinasyonlarıyla 101 açılışı arıyor, açılmışsa kendi perlerine uygun taş işlemeyi deniyor ve yüksek ceza puanlı taşı atıyor. Bu ilk strateji jokerleri açılışta esnek kullanmayı henüz kapsamıyor; tam el sonu puanlaması ve kural varyantları da tamamlanmadı. Tavla için 24 noktalı tahta, başlangıç pulları, zar/çift zar, zar başına hamle doğrulama, kırma, bar girişi, temel toplama, iki zarın birlikte kullanımı, en uzun hamle dizisi, yüksek zar zorunluluğu ve tek oyun/mars/katmerli mars puanlaması eklendi. Aynı cihazda iki oyunculu etkileşimli yerel Tavla masasına ek olarak bilgisayara karşı maç modu eklendi. Kolay seviye yasal tam tur dizilerinden rastgele seçim yapar; orta seviye pul toplama, kapı kurma ve kırma önceliklerini değerlendirir; zor seviye bunlara açıkta kalan pulların saldırıya uğrama riskini de ekler. Bilgisayar tüm hamlelerini oyun motorunun ürettiği yasal diziler arasından seçer. Çevrimiçi eşleşme ve katlama küpü henüz eklenmedi. Dört kişilik yerel demo masası botları otomatik oynatır; hem insan hem bot için kazanan tespiti ve oyun bitiş kilidi vardır. Bot, elinde bitirebileceği 14 taş varsa kazandıran taşı öncelikli atar. Bu sürüm henüz çevrimiçi çok oyunculu değildir; puanlama, gelişmiş bot seviyeleri ve tam oyun akışı geliştirme aşamasındadır.
 
 **Son doğrulama:** GitHub Actions üzerinde TypeScript derlemesi ve Vitest otomatik testleri çalıştırılmaktadır. Her yeni değişiklik, başarılı CI sonucu görülmeden tamamlandı sayılmaz.
 
-**Sıradaki teknik görevler:** 101 Okey'de joker destekli bot stratejileri, özel bitiş türleri ve kuralların tam varyant testlerini tamamlamak; kalan işleme/bitirme kurallarını ve yerel masa arayüzünü tamamlamak; Tavla'da mobil kullanım ve tam maç akışını iyileştirmek. Klasik Okey'de sonuç/puanlama ve bot seviyeleri de tamamlanacak.
+**Sıradaki teknik görevler:** Tavla'da bot karar kalitesini gerçek maç senaryolarıyla genişletmek, mobil kullanım ve tam maç akışını iyileştirmek; ardından Klasik Okey bot seviyeleri ve 101 Okey'in joker/özel bitiş varyantlarını tamamlamak.
 
 **Gelir modeli kararı:** Web ve mobil reklam gelirleri ürün kapsamına eklendi. Reklamlar aktif oyun sırasında gösterilmeyecek; ödüllü reklamlar isteğe bağlı ve yalnızca sanal ödüller için kullanılacaktır.

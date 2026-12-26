@@ -73,14 +73,37 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
               ? draw101FromDiscard(next, botId)
               : next
         }
-        const bot = next.players[next.currentPlayerIndex]
+        let bot = next.players[next.currentPlayerIndex]
         if (!next.hasDrawn || bot.tiles.length === 0) {
           setMessage('Ortadaki taşlar bitti. Bu demo eli burada durdu.')
           return
         }
-        const discard = [...bot.tiles].sort(
-          (a, b) => tilePenalty101(b, next.indicator) - tilePenalty101(a, next.indicator),
-        )[0]
+
+        if (!bot.opened) {
+          const opening = findBotOpening101(bot.tiles, next.okey, next.indicator)
+          if (opening) {
+            next = open101Melds(next, botId, opening.melds)
+            bot = next.players[next.currentPlayerIndex]
+          }
+        }
+
+        if (bot.opened) {
+          for (const meld of [...bot.tableMelds]) {
+            const tileToLay = bot.tiles.find((tile) =>
+              evaluateMeld101([...meld, tile], next.okey, next.indicator).valid,
+            )
+            if (!tileToLay) continue
+            const meldIndex = bot.tableMelds.indexOf(meld)
+            next = lay101OnMeld(next, botId, tileToLay.id, botId, meldIndex)
+            bot = next.players[next.currentPlayerIndex]
+          }
+        }
+
+        const discard = chooseBotDiscard101(bot.tiles, next.indicator)
+        if (!discard) {
+          setMessage('Bilgisayar oyuncusu atacak taş bulamadı.')
+          return
+        }
         next = discard101FromHand(next, botId, discard.id)
         setGame(next)
         setMessage(`${PLAYER_NAMES[next.currentPlayerIndex]} sırası. Taşını çek.`)

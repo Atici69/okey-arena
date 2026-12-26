@@ -35,3 +35,8 @@
 .bg-mode-controls button,.bg-mode-controls select{border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 13px;background:rgba(255,255,255,.07);color:inherit;font:inherit}
 .bg-mode-controls button.active{background:#34378c;border-color:#777be0;color:#fff}
 .bg-mode-controls select option{color:#171717}
+
+
+.okey-difficulty-control{display:flex;align-items:center;gap:8px;color:#dce9e2;font-size:10px;font-weight:800;letter-spacing:.08em}
+.okey-difficulty-control select{border:1px solid rgba(255,255,255,.2);border-radius:9px;background:#153c31;color:#fff;padding:8px 10px;font:inherit;letter-spacing:0;cursor:pointer}
+@media(max-width:640px){.okey-difficulty-control{font-size:9px;gap:5px}.okey-difficulty-control select{padding:7px 6px;max-width:82px}}

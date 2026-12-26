@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   calculateRound101Scores,
+  canUseDiscard101,
   createGameState101,
   discard101FromHand,
   draw101FromWall,
@@ -95,6 +96,23 @@ describe('101 Okey masa akışı', () => {
     expect(next.players[1].tiles.some((item) => item.id === discarded.id)).toBe(true)
     const processed = lay101OnMeld(next, 'b', discarded.id, 'c', 0)
     expect(processed.players[2].tableMelds[0].some((item) => item.id === discarded.id)).toBe(true)
+  })
+
+  it('sahte okeyle beşinci çifti tamamlayan atılmış taşı alabilir', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.452)
+    const fake: Tile = { id: 'discard-fake-pair', color: 'yellow', number: 0, isFakeJoker: true }
+    const pairs = Array.from({ length: 4 }, (_, index) => [
+      tile('red', index + 1, `discard-pair-${index}-a`),
+      tile('red', index + 1, `discard-pair-${index}-b`),
+    ])
+    const okeyFace = tile(state.okey.color, state.okey.number, 'discard-matching-okey-face')
+    state.currentPlayerIndex = 1
+    state.hasDrawn = false
+    state.discard = [fake]
+    state.players[1].tiles = [...pairs.flat(), okeyFace]
+    expect(canUseDiscard101(state, 'b')).toBe(true)
+    const next = draw101FromDiscard(state, 'b')
+    expect(next.players[1].tiles.some((item) => item.id === fake.id)).toBe(true)
   })
 
   it('masadaki pere aynı turda işlenebilecek atılmış taşı alır', () => {

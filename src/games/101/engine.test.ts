@@ -83,7 +83,7 @@ describe('101 Okey kural motoru', () => {
 
   it('sahte okeyi okey taşının yüzüyle cezaya ekler', () => {
     const fake: Tile = { id: 'fake', color: 'yellow', number: 0, isFakeJoker: true }
-    expect(handPenalty101([fake, tile('blue', 7)], indicator, okey)).toBe(13)
+    expect(handPenalty101([fake, tile('blue', 7)], okey)).toBe(13)
   })
 
   it('sahte okeyi gösterge yerine okey taşının yüzü olarak değerlendirir', () => {

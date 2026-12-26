@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, CircleHelp, RotateCcw, Send, Sparkles } from 'lucide-react'
 import { canFinishHand, createRound, dealRound, sortHand } from './engine'
 import { playBotTurn } from './bot'
+import type { OkeyBotDifficulty } from './bot'
 import { createGameState, discardFromHand, drawFromDiscard, drawFromWall } from './turns'
 import type { OkeyGameState } from './turns'
 import type { Tile, TileColor } from './types'
@@ -28,6 +29,7 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
   const [message, setMessage] = useState('Bilgisayar oyuncuları ilk hamlelerini yapıyor.')
   const [hasWon, setHasWon] = useState(false)
   const [turn, setTurn] = useState(1)
+  const [botDifficulty, setBotDifficulty] = useState<OkeyBotDifficulty>('medium')
 
   const currentPlayerId = game.playerIds[game.currentPlayerIndex]
   useEffect(() => {
@@ -51,7 +53,7 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
       setGame((current) => {
         if (current.playerIds[current.currentPlayerIndex] !== botId) return current
         try {
-          return playBotTurn(current, botId, okey, indicator)
+          return playBotTurn(current, botId, okey, indicator, botDifficulty)
         } catch {
           setMessage('Bilgisayar oyuncusu hamlesini tamamlayamadı. Yeni el başlatabilirsin.')
           return current
@@ -61,7 +63,7 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
       if (botId === 'bot-3') setMessage('Sıra sende. Taş çekebilir veya atılan son taşı alabilirsin.')
     }, 650)
     return () => window.clearTimeout(timer)
-  }, [currentPlayerId, game.finished, hasWon, indicator, isHumanTurn, okey])
+  }, [botDifficulty, currentPlayerId, game.finished, hasWon, indicator, isHumanTurn, okey])
 
   const draw = (fromDiscard = false) => {
     if (hasWon || game.finished || !isHumanTurn) return
@@ -116,6 +118,7 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
       <div className="table-toolbar">
         <button className="table-back" onClick={onExit}><ArrowLeft size={16} /> Lobiye dön</button>
         <div><span className="table-live-dot" /> KLASİK OKEY <small>· BİLGİSAYARA KARŞI</small></div>
+        <label className="okey-difficulty-control">BOT SEVİYESİ <select value={botDifficulty} onChange={(event) => setBotDifficulty(event.target.value as OkeyBotDifficulty)}><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select></label>
         <button className="table-icon-button" onClick={restart} aria-label="Yeni el"><RotateCcw size={16} /></button>
       </div>
       <div className="table-felt">

@@ -67,6 +67,18 @@ describe('Tavla oyun motoru', () => {
     expect(legal.every((move) => move.die === 1 || move.die === 2)).toBe(true)
   })
 
+  it('yalnızca bir zar kullanılabiliyorsa yüksek zarı zorunlu tutar', () => {
+    const state = createBackgammonState()
+    state.points = Array.from({ length: 24 }, () => ({ owner: null, count: 0 }))
+    state.points[23] = { owner: 'white', count: 1 }
+    state.borneOff.white = 14
+    state.dice = [1, 2]
+    const legal = getLegalNextMoves(state)
+    expect(legal).toEqual([{ from: 23, to: 'off', die: 2 }])
+    expect(() => applyBackgammonMove(state, { from: 23, to: 'off', die: 1 })).toThrow()
+    expect(applyBackgammonMove(state, { from: 23, to: 'off', die: 2 }).winner).toBe('white')
+  })
+
   it('kullanılabilir hamle varken turu bitirmeyi reddeder', () => {
     const state = createBackgammonState()
     state.dice = [1]

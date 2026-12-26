@@ -143,9 +143,16 @@ function discardRisk101(tile: Tile, hand: Tile[], indicator: Tile, okey?: Tile, 
   return tilePenalty101(tile, indicator) - Math.min(connectionValue * connectionWeight, difficulty === 'hard' ? 28 : 18)
 }
 
-export function chooseBotDiscard101(hand: Tile[], indicator: Tile, okey?: Tile): Tile | null {
+export function chooseBotDiscard101(
+  hand: Tile[],
+  indicator: Tile,
+  okey?: Tile,
+  difficulty: BotDifficulty101 = 'medium',
+): Tile | null {
   if (hand.length === 0) return null
-  return [...hand].sort(
-    (a, b) => discardRisk101(b, hand, indicator, okey) - discardRisk101(a, hand, indicator, okey),
-  )[0]
+  const ranked = [...hand].sort(
+    (a, b) => discardRisk101(b, hand, indicator, okey, difficulty) - discardRisk101(a, hand, indicator, okey, difficulty),
+  )
+  if (difficulty === 'easy') return ranked[Math.floor(Math.random() * Math.min(4, ranked.length))]
+  return ranked[0]
 }

@@ -170,11 +170,12 @@ describe('Tavla oyun motoru', () => {
     expect(moves.every((move) => move.from === 'bar')).toBe(true)
   })
 
-  it('katlama teklifi zar atmadan önce yapılır ve küp sahibi yeniden teklif edemez', () => {
+  it('katlama teklifi zar atmadan önce yapılır ve küp sahibi yeniden katlayabilir, rakip katlayamaz', () => {
     const state = createBackgammonState()
     expect(offerBackgammonDouble(state).pendingDoubleBy).toBe('white')
     expect(() => offerBackgammonDouble({ ...state, dice: [2] })).toThrow()
-    expect(() => offerBackgammonDouble({ ...state, cube: { value: 2, owner: 'white' } })).toThrow()
+    expect(offerBackgammonDouble({ ...state, cube: { value: 2, owner: 'white' } }).pendingDoubleBy).toBe('white')
+    expect(() => offerBackgammonDouble({ ...state, currentPlayer: 'black', cube: { value: 2, owner: 'white' } })).toThrow()
   })
   it('kabul edilen katlama küpü ikiye katlar ve sahipliği kabul edene verir', () => {
     const accepted = respondToBackgammonDouble(offerBackgammonDouble(createBackgammonState()), true)
@@ -185,15 +186,16 @@ describe('Tavla oyun motoru', () => {
   it('reddedilen katlama teklif sahibine mevcut küp değeri kadar puan kazandırır', () => {
     const state = createBackgammonState()
     state.cube = { value: 4, owner: 'white' }
-    state.currentPlayer = 'black'
+    state.currentPlayer = 'white'
     const declined = respondToBackgammonDouble(offerBackgammonDouble(state), false)
-    expect(declined.winner).toBe('black')
+    expect(declined.winner).toBe('white')
     expect(declined.resigned).toBe(true)
     expect(getBackgammonResult(declined)).toMatchObject({ type: 'single', points: 4 })
   })
   it('küpün yeni sahibi tekrar katlama teklif edemez', () => {
     const accepted = respondToBackgammonDouble(offerBackgammonDouble(createBackgammonState()), true)
-    expect(() => offerBackgammonDouble({ ...accepted, currentPlayer: 'black' })).toThrow()
+    expect(() => offerBackgammonDouble({ ...accepted, currentPlayer: 'white' })).toThrow()
+    expect(offerBackgammonDouble({ ...accepted, currentPlayer: 'black' }).pendingDoubleBy).toBe('black')
   })
 
 })

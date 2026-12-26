@@ -7,7 +7,7 @@ const colors: Record<TileColor, string> = { red: '#cf5148', blue: '#4384bd', bla
 
 function makeDemo() {
   const round = createRound()
-  const dealt = dealRound(round, ['you', 'bot-1', 'bot-2', 'bot-3'], 'you')
+  const dealt = dealRound(round, ['you', 'bot-1', 'bot-2', 'bot-3'], 'bot-1')
   return {
     hand: sortHand(dealt.hands[0].tiles),
     wall: dealt.wall,

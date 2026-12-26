@@ -127,7 +127,9 @@ export function canUseDiscard101(state: GameState101, playerId: string, discarde
   if (!discarded || state.playerIds[state.currentPlayerIndex] !== playerId) return false
   const player = state.players[state.currentPlayerIndex]
   if (player.opened) {
-    return player.tableMelds.some((meld) => evaluateMeld101([...meld, discarded], state.okey, state.indicator).valid)
+    return state.players.some((owner) =>
+      owner.tableMelds.some((meld) => evaluateMeld101([...meld, discarded], state.okey, state.indicator).valid),
+    )
   }
   const opening = findBotOpening101([...player.tiles, discarded], state.okey, state.indicator, 101, discarded.id)
   if (opening) return true

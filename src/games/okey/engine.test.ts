@@ -75,7 +75,7 @@ describe('Klasik Okey bitiş kontrolü', () => {
     expect(canFinishHand(hand, okey, indicator)).toBe(true)
   })
   it('14 taş tamamlanmıyorsa bitiş vermez', () => {
-    const hand = Array.from({ length: 14 }, (_, index) => tile('red', (index % 13) + 1, `x-${index}`))
+    const hand = Array.from({ length: 14 }, (_, index) => tile('blue', (index % 13) + 1, `x-${index}`))
     expect(canFinishHand(hand, okey, indicator)).toBe(false)
   })
   it('14 taş dışındaki elleri bitmiş saymaz', () => {

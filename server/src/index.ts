@@ -98,7 +98,8 @@ io.on('connection', (socket) => {
 
   socket.on('room:join', (payload: { roomId?: string }, ack?: Ack) => {
     if (hasSeat(socket.id)) return ackError(ack, 'Önce mevcut masadan ayrılmalısınız.')
-    const room = rooms.get(payload?.roomId?.toUpperCase() ?? '')
+    const roomId = typeof payload?.roomId === 'string' ? payload.roomId.toUpperCase() : ''
+    const room = rooms.get(roomId)
     if (!room) return ackError(ack, 'Masa bulunamadı.')
     if (room.seats.black) return ackError(ack, 'Masa dolu.')
     const token = attachSeat(room, 'black', socket.id)
@@ -108,9 +109,11 @@ io.on('connection', (socket) => {
   })
 
   socket.on('room:reconnect', (payload: { roomId?: string; seatToken?: string }, ack?: Ack) => {
-    const room = rooms.get(payload?.roomId?.toUpperCase() ?? '')
-    if (!room || !payload?.seatToken) return ackError(ack, 'Masa veya koltuk anahtarı bulunamadı.')
-    const player = (['white', 'black'] as const).find((side) => room.seats[side]?.token === payload.seatToken)
+    const roomId = typeof payload?.roomId === 'string' ? payload.roomId.toUpperCase() : ''
+    const seatToken = typeof payload?.seatToken === 'string' ? payload.seatToken : ''
+    const room = rooms.get(roomId)
+    if (!room || !seatToken) return ackError(ack, 'Masa veya koltuk anahtarı bulunamadı.')
+    const player = (['white', 'black'] as const).find((side) => room.seats[side]?.token === seatToken)
     if (!player) return ackError(ack, 'Koltuk anahtarı geçersiz.')
     const seat = room.seats[player]!
     const currentSeat = seatOf(room, socket.id)

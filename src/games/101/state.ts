@@ -1,4 +1,4 @@
-import { canOpen101, canOpenDouble101 } from './engine'
+import { canOpen101, canOpenDouble101, evaluateMeld101 } from './engine'
 import { createRound, shuffleTiles } from '../okey/engine'
 import type { Tile } from '../okey/types'
 
@@ -142,6 +142,34 @@ export function open101Double(
   nextPlayer.tiles = nextPlayer.tiles.filter((tile) => !usedIds.has(tile.id))
   nextPlayer.tablePairs.push(...pairs.map((pair) => [...pair]))
   nextPlayer.opened = true
+  return next
+}
+
+export function lay101OnMeld(
+  state: GameState101,
+  playerId: string,
+  tileId: string,
+  targetPlayerId: string,
+  meldIndex: number,
+): GameState101 {
+  assertCurrentTurn(state, playerId)
+  if (!state.hasDrawn) throw new Error('Taş işlemek için önce bu tur taş çekilmelidir.')
+  const player = state.players[state.currentPlayerIndex]
+  if (!player.opened) throw new Error('Masaya taş işlemek için önce açılış yapmalısınız.')
+  const tile = player.tiles.find((candidate) => candidate.id === tileId)
+  if (!tile) throw new Error('İşlenecek taş oyuncunun elinde bulunamadı.')
+  const target = state.players.find((candidate) => candidate.playerId === targetPlayerId)
+  const meld = target?.tableMelds[meldIndex]
+  if (!target || !meld) throw new Error('İşlenecek hedef per bulunamadı.')
+  if (!evaluateMeld101([...meld, tile], state.okey, state.indicator).valid) {
+    throw new Error('Bu taş seçilen pere eklenemez.')
+  }
+
+  const next = copyState(state)
+  const nextPlayer = next.players[next.currentPlayerIndex]
+  nextPlayer.tiles = nextPlayer.tiles.filter((candidate) => candidate.id !== tileId)
+  const nextTarget = next.players.find((candidate) => candidate.playerId === targetPlayerId)!
+  nextTarget.tableMelds[meldIndex] = [...nextTarget.tableMelds[meldIndex], tile]
   return next
 }
 

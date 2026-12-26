@@ -47,7 +47,7 @@ function evaluateNaturalMeld(tiles: Tile[]): MeldEvaluation101 | null {
 export function evaluateMeld101(
   tiles: Tile[],
   okey: Tile,
-  indicator: Tile,
+  _indicator: Tile,
 ): MeldEvaluation101 {
   if (tiles.length < 3 || tiles.length > 13 || new Set(tiles.map((tile) => tile.id)).size !== tiles.length) {
     return { valid: false, kind: null, points: 0 }
@@ -93,7 +93,7 @@ export function evaluateMeld101(
 export function canOpen101(
   melds: Tile[][],
   okey: Tile,
-  indicator: Tile,
+  _indicator: Tile,
   minimumPoints = 101,
 ): boolean {
   if (melds.length === 0 || minimumPoints < 1) return false

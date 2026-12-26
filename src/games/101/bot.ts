@@ -121,7 +121,7 @@ export function findBotOpening101(
 }
 
 function discardRisk101(tile: Tile, hand: Tile[], indicator: Tile, okey?: Tile, difficulty: BotDifficulty101 = 'medium'): number {
-  const face = effectiveFace(tile, indicator)
+  const face = effectiveFace(tile, okey ?? indicator)
   if (!face) return Number.POSITIVE_INFINITY
 
   const realOkey = Boolean(okey && isRealOkey(tile, okey))

@@ -3,6 +3,8 @@ import { canFinishHand } from './engine'
 import type { OkeyGameState } from './turns'
 import { discardFromHand, drawFromDiscard, drawFromWall } from './turns'
 
+export type OkeyBotDifficulty = 'easy' | 'medium' | 'hard'
+
 function isRealOkey(tile: Tile, okey: Tile): boolean {
   return !tile.isFakeJoker && tile.color === okey.color && tile.number === okey.number
 }
@@ -34,10 +36,43 @@ export function tilePotential(tile: Tile, hand: Tile[], okey: Tile, indicator?: 
   return score
 }
 
-export function chooseBotDiscard(hand: Tile[], okey: Tile, indicator?: Tile): Tile {
+function hardTilePotential(tile: Tile, hand: Tile[], okey: Tile, indicator?: Tile): number {
+  const base = tilePotential(tile, hand, okey, indicator)
+  if (isRealOkey(tile, okey)) return base
+  const face = representedTile(tile, indicator)
+  let strategicValue = 0
+  for (const other of hand) {
+    if (other.id === tile.id || isRealOkey(other, okey)) continue
+    const otherFace = representedTile(other, indicator)
+    if (otherFace.color === face.color && Math.abs(otherFace.number - face.number) === 1) {
+      strategicValue += 3
+    }
+    if (otherFace.number === face.number && otherFace.color !== face.color) {
+      strategicValue += 2
+    }
+  }
+  return base + strategicValue
+}
+
+export function chooseBotDiscard(
+  hand: Tile[],
+  okey: Tile,
+  indicator?: Tile,
+  difficulty: OkeyBotDifficulty = 'medium',
+): Tile {
   if (hand.length === 0) throw new Error('Botun elinde atılacak taş yok.')
+  if (difficulty === 'easy') {
+    const ranked = [...hand].sort((a, b) =>
+      tilePotential(a, hand, okey, indicator) - tilePotential(b, hand, okey, indicator),
+    )
+    // Easy bots deliberately make less consistent choices, but still avoid
+    // routinely throwing away the real okey or an obviously useful sequence.
+    const candidateCount = Math.min(4, ranked.length)
+    return ranked[Math.floor(Math.random() * candidateCount)]
+  }
+  const score = difficulty === 'hard' ? hardTilePotential : tilePotential
   return hand.reduce((worst, candidate) =>
-    tilePotential(candidate, hand, okey, indicator) < tilePotential(worst, hand, okey, indicator)
+    score(candidate, hand, okey, indicator) < score(worst, hand, okey, indicator)
       ? candidate
       : worst,
   )
@@ -45,9 +80,15 @@ export function chooseBotDiscard(hand: Tile[], okey: Tile, indicator?: Tile): Ti
 
 /**
  * Plays one complete bot turn. A bot takes the visible discard only when it
- * connects to its hand; otherwise it draws from the wall.
+ * connects to its hand; difficulty changes its discard and pickup decisions.
  */
-export function playBotTurn(state: OkeyGameState, playerId: string, okey: Tile, indicator?: Tile): OkeyGameState {
+export function playBotTurn(
+  state: OkeyGameState,
+  playerId: string,
+  okey: Tile,
+  indicator?: Tile,
+  difficulty: OkeyBotDifficulty = 'medium',
+): OkeyGameState {
   if (state.playerIds[state.currentPlayerIndex] !== playerId) {
     throw new Error('Sıra bu botta değil.')
   }
@@ -56,8 +97,9 @@ export function playBotTurn(state: OkeyGameState, playerId: string, okey: Tile, 
   if (!next.hasDrawn) {
     const topDiscard = next.discard[next.discard.length - 1]
     const botHand = next.hands[next.currentPlayerIndex].tiles
+    const pickupThreshold = difficulty === 'easy' ? 7 : difficulty === 'hard' ? 3 : 4
     const shouldTakeDiscard = topDiscard !== undefined &&
-      tilePotential(topDiscard, botHand, okey, indicator) >= 4
+      tilePotential(topDiscard, botHand, okey, indicator) >= pickupThreshold
 
     next = shouldTakeDiscard
       ? drawFromDiscard(next, playerId)
@@ -68,7 +110,7 @@ export function playBotTurn(state: OkeyGameState, playerId: string, okey: Tile, 
   const winningTile = indicator === undefined
     ? undefined
     : hand.find((candidate) => canFinishHand(hand.filter((tile) => tile.id !== candidate.id), okey, indicator))
-  const discarded = winningTile ?? chooseBotDiscard(hand, okey, indicator)
+  const discarded = winningTile ?? chooseBotDiscard(hand, okey, indicator, difficulty)
   const remaining = hand.filter((tile) => tile.id !== discarded.id)
   const winning = indicator !== undefined && canFinishHand(remaining, okey, indicator)
   return discardFromHand(next, playerId, discarded.id, winning, okey)

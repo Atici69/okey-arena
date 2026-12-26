@@ -8,18 +8,19 @@ export function advanceBotsUntilPlayer(
   humanPlayerId: string,
   okey: Tile,
   maxBotTurns = 3,
+  indicator?: Tile,
 ): OkeyGameState {
   if (!initial.playerIds.includes(humanPlayerId)) {
     throw new Error('İnsan oyuncu masada bulunamadı.')
   }
   let state = initial
   let turns = 0
-  while (state.playerIds[state.currentPlayerIndex] !== humanPlayerId && turns < maxBotTurns) {
+  while (!state.finished && state.playerIds[state.currentPlayerIndex] !== humanPlayerId && turns < maxBotTurns) {
     const botId = state.playerIds[state.currentPlayerIndex]
-    state = playBotTurn(state, botId, okey)
+    state = playBotTurn(state, botId, okey, indicator)
     turns += 1
   }
-  if (state.playerIds[state.currentPlayerIndex] !== humanPlayerId) {
+  if (!state.finished && state.playerIds[state.currentPlayerIndex] !== humanPlayerId) {
     throw new Error('Bot tur sınırına ulaşıldı; insan oyuncunun sırası gelmedi.')
   }
   return state

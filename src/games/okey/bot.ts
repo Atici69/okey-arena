@@ -1,4 +1,5 @@
 import type { Tile } from './types'
+import { canFinishHand } from './engine'
 import type { OkeyGameState } from './turns'
 import { discardFromHand, drawFromDiscard, drawFromWall } from './turns'
 
@@ -37,7 +38,7 @@ export function chooseBotDiscard(hand: Tile[], okey: Tile): Tile {
  * Plays one complete bot turn. A bot takes the visible discard only when it
  * connects to its hand; otherwise it draws from the wall.
  */
-export function playBotTurn(state: OkeyGameState, playerId: string, okey: Tile): OkeyGameState {
+export function playBotTurn(state: OkeyGameState, playerId: string, okey: Tile, indicator?: Tile): OkeyGameState {
   if (state.playerIds[state.currentPlayerIndex] !== playerId) {
     throw new Error('Sıra bu botta değil.')
   }
@@ -56,5 +57,7 @@ export function playBotTurn(state: OkeyGameState, playerId: string, okey: Tile):
 
   const hand = next.hands[next.currentPlayerIndex].tiles
   const discarded = chooseBotDiscard(hand, okey)
-  return discardFromHand(next, playerId, discarded.id)
+  const remaining = hand.filter((tile) => tile.id !== discarded.id)
+  const winning = indicator !== undefined && canFinishHand(remaining, okey, indicator)
+  return discardFromHand(next, playerId, discarded.id, winning)
 }

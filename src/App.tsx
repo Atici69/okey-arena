@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import OkeyTable from './games/okey/OkeyTable'
 import BackgammonTable from './games/tavla/BackgammonTable'
+import Okey101Table from './games/101/Okey101Table'
 import {
   ArrowRight, Bell, ChevronDown, CircleHelp, Crown, Gamepad2, Gem,
   Gift, History, Home, Menu, MessageCircle, Search, ShieldCheck,
@@ -85,7 +86,7 @@ function App() {
           </div>
         </header>
 
-        {showTable ? <OkeyTable onExit={() => setShowTable(false)} /> : showPreview === 'tavla' ? <BackgammonTable onExit={() => setShowPreview(null)} /> : showPreview ? <GamePreview game={showPreview} onExit={() => setShowPreview(null)} /> : <div className="content">
+        {showTable ? <OkeyTable onExit={() => setShowTable(false)} /> : showPreview === '101' ? <Okey101Table onExit={() => setShowPreview(null)} /> : showPreview === 'tavla' ? <BackgammonTable onExit={() => setShowPreview(null)} /> : showPreview ? <GamePreview game={showPreview} onExit={() => setShowPreview(null)} /> : <div className="content">
           <section className="welcome-row">
             <div><div className="eyebrow"><Sparkles size={14} /> ARENAYA HOŞ GELDİN</div><h1>Oyunun keyfi, <em>burada.</em></h1><p>Favori oyununu seç, masanı bul ve eğlenceye katıl.</p></div>
             <div className="welcome-actions"><div className="online-pill"><span /> <b>4.622</b> oyuncu çevrimiçi</div><button className="primary-button" onClick={() => setNotice('Hızlı eşleşme altyapısı hazırlanıyor.')} >Hemen oyna <ArrowRight size={17} /></button></div>

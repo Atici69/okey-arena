@@ -26,7 +26,10 @@ async function connectClient() {
     timeout: 2_000,
   })
   clients.push(socket)
-  await once(socket, 'connect')
+  await new Promise<void>((resolve, reject) => {
+    socket.once('connect', () => resolve())
+    socket.once('connect_error', reject)
+  })
   return socket
 }
 

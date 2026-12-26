@@ -5,6 +5,7 @@ import {
   draw101FromWall,
   open101Double,
   open101Melds,
+  lay101OnMeld,
 } from './state'
 import type { Tile } from '../okey/types'
 
@@ -65,6 +66,33 @@ describe('101 Okey masa akışı', () => {
     ]
     state.players[0].tiles = [...melds.flat(), ...state.players[0].tiles]
     expect(() => open101Melds(state, 'a', melds)).toThrow()
+  })
+
+  it('açılmış oyuncu kendi veya rakibin geçerli perine taş işler', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.41)
+    state.players[0].opened = true
+    state.players[0].tableMelds = [[
+      tile('red', 10, 'table-10'),
+      tile('red', 11, 'table-11'),
+      tile('red', 12, 'table-12'),
+    ]]
+    state.players[0].tiles = [tile('red', 13, 'hand-13')]
+    const next = lay101OnMeld(state, 'a', 'hand-13', 'a', 0)
+    expect(next.players[0].tiles).toHaveLength(0)
+    expect(next.players[0].tableMelds[0]).toHaveLength(4)
+    expect(state.players[0].tableMelds[0]).toHaveLength(3)
+  })
+
+  it('geçersiz taşı masadaki pere işlemeyi reddeder', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.43)
+    state.players[0].opened = true
+    state.players[0].tableMelds = [[
+      tile('red', 10, 'table-10'),
+      tile('red', 11, 'table-11'),
+      tile('red', 12, 'table-12'),
+    ]]
+    state.players[0].tiles = [tile('blue', 7, 'hand-7')]
+    expect(() => lay101OnMeld(state, 'a', 'hand-7', 'a', 0)).toThrow()
   })
 
   it('beş çiftle açılışı destekler', () => {

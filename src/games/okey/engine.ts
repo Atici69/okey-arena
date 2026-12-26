@@ -92,6 +92,7 @@ export function isSameColorRun(tiles: Tile[]): boolean {
   const [first] = tiles
   if (!tiles.every((tile) => tile.color === first.color)) return false
   const numbers = tiles.map((tile) => tile.number).sort((a, b) => a - b)
+  if (numbers.length === 3 && numbers[0] === 1 && numbers[1] === 12 && numbers[2] === 13) return true
   return numbers.every((number, index) => index === 0 || number === numbers[index - 1] + 1)
 }
 
@@ -144,7 +145,7 @@ function isValidRunWithWildcards(tiles: Tile[], wildCount: number): boolean {
 function isValidMeld(tiles: Tile[], okey: Tile, indicator: Tile): boolean {
   const wildcards = tiles.filter((tile) => isOkeyTile(tile, okey))
   const naturals = tiles.filter((tile) => !isOkeyTile(tile, okey)).map((tile) =>
-    tile.isFakeJoker ? { ...tile, color: indicator.color, number: indicator.number, isFakeJoker: false } : tile,
+    tile.isFakeJoker ? { ...tile, color: okey.color, number: okey.number, isFakeJoker: false } : tile,
   )
   const wildCount = wildcards.length
   const total = tiles.length
@@ -162,7 +163,7 @@ function isValidMeld(tiles: Tile[], okey: Tile, indicator: Tile): boolean {
 
 /**
  * Checks whether all 14 tiles can be partitioned into valid runs/groups.
- * Real okey tiles are wildcards; fake jokers represent the indicator tile.
+ * Real okey tiles are wildcards; fake jokers represent the okey tile.
  */
 export function canFinishHand(tiles: Tile[], okey: Tile, indicator: Tile): boolean {
   if (tiles.length !== 14) return false

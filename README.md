@@ -29,7 +29,7 @@ Okey Arena; modern, şık ve gerçekçi bir oyun deneyimini web tarayıcıların
 
 ### 2.2 101 Okey
 - Dört oyunculu masa ve 106 taşlık takım.
-- Seri ve grup/per oluşturma; sahte okey okey taşının yüzünü temsil eder ve ceza puanı bu sayıdan hesaplanır.
+- Seri ve grup/per oluşturma; sahte okey okey taşının yüzünü temsil eder, çift açarken yalnızca okeyin aynı yüzündeki taşla eşleşir ve ceza puanı bu sayıdan hesaplanır.
 - 101 puanla açma, çift açma ve masaya işleme.
 - Atılan taşı yalnızca aynı turda geçerli açılışta veya masadaki pere işlemede kullanabilecek oyuncu alabilir; alınan taş aynı turda kullanılmalıdır.
 - 101 serilerinde 12-13-1 dönüşü geçerli değildir.

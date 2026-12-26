@@ -1,5 +1,12 @@
 import type { PlayerHand, Tile } from './types'
 
+export interface OkeyRoundResult {
+  winnerId: string
+  finishType: 'normal' | 'okey'
+  /** Default local scoring: 2 penalty points, doubled to 4 for an okey finish. */
+  penalties: Record<string, number>
+}
+
 export interface OkeyGameState {
   playerIds: string[]
   hands: PlayerHand[]
@@ -9,6 +16,7 @@ export interface OkeyGameState {
   hasDrawn: boolean
   finished: boolean
   winnerId: string | null
+  result: OkeyRoundResult | null
 }
 
 function copyState(state: OkeyGameState): OkeyGameState {
@@ -18,7 +26,32 @@ function copyState(state: OkeyGameState): OkeyGameState {
     hands: state.hands.map((hand) => ({ playerId: hand.playerId, tiles: [...hand.tiles] })),
     wall: [...state.wall],
     discard: [...state.discard],
+    result: state.result ? { ...state.result, penalties: { ...state.result.penalties } } : null,
   }
+}
+
+export function calculateOkeyRoundResult(
+  playerIds: string[],
+  winnerId: string,
+  winningTile: Tile,
+  okey: Tile,
+): OkeyRoundResult {
+  if (!playerIds.includes(winnerId)) throw new Error('Kazanan oyuncu masada bulunmalıdır.')
+  const finishType = !winningTile.isFakeJoker &&
+    winningTile.color === okey.color && winningTile.number === okey.number
+    ? 'okey'
+    : 'normal'
+  const penalty = finishType === 'okey' ? 4 : 2
+  return {
+    winnerId,
+    finishType,
+    penalties: Object.fromEntries(playerIds.map((playerId) => [playerId, playerId === winnerId ? 0 : penalty])),
+  }
+}
+
+function assertTurn(state: OkeyGameState, playerId: string): void {
+  if (state.finished) throw new Error('Oyun sona erdi.')
+  if (state.playerIds[state.currentPlayerIndex] !== playerId) throw new Error('Sıra bu oyuncuda değil.')
 }
 
 export function createGameState(
@@ -42,33 +75,29 @@ export function createGameState(
     wall: [...wall],
     discard: [],
     currentPlayerIndex,
-    // İlk oyuncu 15 taşla başlar ve ilk hamlesinde taş çekmeden taş atar.
     hasDrawn: true,
     finished: false,
     winnerId: null,
+    result: null,
   }
 }
 
 export function drawFromWall(state: OkeyGameState, playerId: string): OkeyGameState {
-  if (state.finished) throw new Error('Oyun sona erdi.')
-  if (state.playerIds[state.currentPlayerIndex] !== playerId) throw new Error('Sıra bu oyuncuda değil.')
+  assertTurn(state, playerId)
   if (state.hasDrawn) throw new Error('Bu tur zaten taş çekildi.')
   if (state.wall.length === 0) throw new Error('Ortadaki taşlar bitti.')
   const next = copyState(state)
-  const hand = next.hands[next.currentPlayerIndex]
-  hand.tiles.push(next.wall.shift()!)
+  next.hands[next.currentPlayerIndex].tiles.push(next.wall.shift()!)
   next.hasDrawn = true
   return next
 }
 
 export function drawFromDiscard(state: OkeyGameState, playerId: string): OkeyGameState {
-  if (state.finished) throw new Error('Oyun sona erdi.')
-  if (state.playerIds[state.currentPlayerIndex] !== playerId) throw new Error('Sıra bu oyuncuda değil.')
+  assertTurn(state, playerId)
   if (state.hasDrawn) throw new Error('Bu tur zaten taş çekildi.')
   if (state.discard.length === 0) throw new Error('Alınabilecek atılmış taş yok.')
   const next = copyState(state)
-  const hand = next.hands[next.currentPlayerIndex]
-  hand.tiles.push(next.discard.pop()!)
+  next.hands[next.currentPlayerIndex].tiles.push(next.discard.pop()!)
   next.hasDrawn = true
   return next
 }
@@ -78,9 +107,9 @@ export function discardFromHand(
   playerId: string,
   tileId: string,
   winning = false,
+  okey?: Tile,
 ): OkeyGameState {
-  if (state.finished) throw new Error('Oyun sona erdi.')
-  if (state.playerIds[state.currentPlayerIndex] !== playerId) throw new Error('Sıra bu oyuncuda değil.')
+  assertTurn(state, playerId)
   if (!state.hasDrawn) throw new Error('Taş atmadan önce taş çekilmelidir.')
   const next = copyState(state)
   const hand = next.hands[next.currentPlayerIndex]
@@ -88,8 +117,13 @@ export function discardFromHand(
   if (tileIndex < 0) throw new Error('Atılacak taş oyuncunun elinde bulunamadı.')
   const [discarded] = hand.tiles.splice(tileIndex, 1)
   next.discard.push(discarded)
-  next.finished = winning
-  next.winnerId = winning ? playerId : null
+  if (winning) {
+    if (!okey) throw new Error('Bitiş puanlaması için okey taşı gereklidir.')
+    next.finished = true
+    next.winnerId = playerId
+    next.result = calculateOkeyRoundResult(next.playerIds, playerId, discarded, okey)
+    return next
+  }
   next.currentPlayerIndex = (next.currentPlayerIndex + 1) % next.playerIds.length
   next.hasDrawn = false
   return next

@@ -106,24 +106,72 @@ export function canOpen101(
   return total >= minimumPoints
 }
 
-/** A fake joker is the fixed face of this hand's okey, not a free wildcard. */
-function pairFace(tile: Tile, okey?: Tile): { color: Tile['color']; number: number } | null {
-  if (tile.isFakeJoker) {
-    return okey ? { color: okey.color, number: okey.number } : null
-  }
+function isRealOkeyPairTile(tile: Tile, okey: Tile): boolean {
+  return !tile.isFakeJoker && tile.color === okey.color && tile.number === okey.number
+}
+
+/** A fake joker is fixed to the okey face; a real okey is a one-tile wildcard. */
+function pairFace(tile: Tile, okey: Tile): { color: Tile['color']; number: number } | null {
+  if (isRealOkeyPairTile(tile, okey)) return null
+  if (tile.isFakeJoker) return { color: okey.color, number: okey.number }
   return { color: tile.color, number: tile.number }
 }
 
-/** A double-opening pair consists of two physical tiles with the same represented face. */
-export function isPair101(tiles: Tile[], okey?: Tile): boolean {
+/** One real okey can complete a pair with any single non-wild tile. */
+export function isPair101(tiles: Tile[], okey: Tile): boolean {
   if (tiles.length !== 2 || tiles[0].id === tiles[1].id) return false
   const first = pairFace(tiles[0], okey)
   const second = pairFace(tiles[1], okey)
-  return Boolean(first && second && first.color === second.color && first.number === second.number)
+  if (!first && !second) return false
+  if (!first || !second) return true
+  return first.color === second.color && first.number === second.number
+}
+
+/** Finds natural/fake-joker pairs, then uses real okeys on otherwise unpaired tiles. */
+export function findPairs101(tiles: Tile[], okey: Tile, requiredTileId?: string): Tile[][] | null {
+  const groups = new Map<string, Tile[]>()
+  const wildcards: Tile[] = []
+  for (const tile of tiles) {
+    if (isRealOkeyPairTile(tile, okey)) {
+      wildcards.push(tile)
+      continue
+    }
+    const face = pairFace(tile, okey)!
+    const key = `${face.color}:${face.number}`
+    groups.set(key, [...(groups.get(key) ?? []), tile])
+  }
+
+  const pairs: Tile[][] = []
+  const singles: Tile[] = []
+  for (const group of groups.values()) {
+    for (let index = 0; index + 1 < group.length; index += 2) {
+      pairs.push([group[index], group[index + 1]])
+    }
+    if (group.length % 2 === 1) singles.push(group[group.length - 1])
+  }
+
+  if (requiredTileId && singles.some((tile) => tile.id === requiredTileId) && wildcards.length > 0) {
+    const requiredIndex = singles.findIndex((tile) => tile.id === requiredTileId)
+    const [required] = singles.splice(requiredIndex, 1)
+    const wildcard = wildcards.shift()!
+    pairs.push([wildcard, required])
+  }
+
+  for (const wildcard of wildcards) {
+    if (singles.length === 0) break
+    const requiredIndex = requiredTileId
+      ? singles.findIndex((tile) => tile.id === requiredTileId)
+      : -1
+    const [partner] = singles.splice(requiredIndex >= 0 ? requiredIndex : 0, 1)
+    pairs.push([wildcard, partner])
+  }
+
+  if (requiredTileId && !pairs.some((pair) => pair.some((tile) => tile.id === requiredTileId))) return null
+  return pairs
 }
 
 export function canOpenDouble101(pairs: Tile[][], minimumPairs = 5, okey?: Tile): boolean {
-  if (minimumPairs < 1 || pairs.length < minimumPairs || !pairs.every((pair) => isPair101(pair, okey))) return false
+  if (minimumPairs < 1 || pairs.length < minimumPairs || !okey || !pairs.every((pair) => isPair101(pair, okey))) return false
   const tileIds = pairs.flat().map((tile) => tile.id)
   return new Set(tileIds).size === tileIds.length
 }

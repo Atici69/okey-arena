@@ -102,7 +102,36 @@ describe('Klasik Okey bitiş kontrolü', () => {
     expect(canFinishHand(Array.from({ length: 13 }, (_, index) => tile('blue', index + 1)), okey, indicator)).toBe(false)
   })
 
-  it('sahte okeyi gösterge taşı olarak değerlendirir', () => {
+  it('sahte okeyi gösterge taşı olarak değerlendirir', () =>
+
+  it('sahte okeyi gösterge değil okey taşının yüzü olarak kullanır', () => {
+    const hand = [
+      tile('red', 4), tile('red', 5),
+      { id: 'fake-as-okey', color: 'yellow' as const, number: 0, isFakeJoker: true },
+      tile('red', 7), tile('red', 8),
+      tile('blue', 1), tile('blue', 2), tile('blue', 3),
+      tile('black', 4), tile('black', 5), tile('black', 6),
+      tile('yellow', 9), tile('yellow', 10), tile('yellow', 11),
+    ]
+    expect(canFinishHand(hand, okey, indicator)).toBe(true)
+  })
+
+  it('yedi çiftle bitişi kabul eder', () => {
+    const hand = Array.from({ length: 7 }, (_, index) => [
+      tile((['red', 'blue', 'black', 'yellow'][index % 4]) as Tile['color'], index + 1, `pair-${index}-a`),
+      tile((['red', 'blue', 'black', 'yellow'][index % 4]) as Tile['color'], index + 1, `pair-${index}-b`),
+    ]).flat()
+    expect(canFinishHand(hand, okey, indicator)).toBe(true)
+  })
+
+  it('12-13-1 serisini kabul eder', () => {
+    expect(isSameColorRun([tile('red', 12), tile('red', 13), tile('red', 1)])).toBe(true)
+  })
+
+  it('13-1-2 serisini reddeder', () => {
+    expect(isSameColorRun([tile('red', 13), tile('red', 1), tile('red', 2)])).toBe(false)
+  })
+ {
     const hand = [
       tile('blue', 1), tile('blue', 2), tile('blue', 3),
       tile('black', 4), tile('black', 5), tile('black', 6),

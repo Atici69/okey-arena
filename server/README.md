@@ -16,6 +16,7 @@ Varsayılan adres `http://localhost:3001`. İstemci origin değerini `CLIENT_ORI
 - `room:reconnect` → oda kodu + koltuk anahtarıyla koltuğu geri alma; başarılı geri alma işleminde anahtar yenilenir.
 - `game:roll`, `game:move`, `game:turn-end` → sunucuda doğrulanan Tavla hamleleri.
 - `game:double-offer`, `game:double-response` → katlama küpü.
+- `game:next` → tamamlanan oyunun puanını sunucuda maça ekler; 5 puana ulaşılınca maç galibini belirler, aksi hâlde sonraki oyunu başlatır.
 - `room:state`, `room:closed` → sunucu yayınları.
 
 Her oyun komutu, gönderen soketin o odadaki koltuğu ve sıra bilgisi doğrulandıktan sonra uygulanır. İstemcinin gönderdiği oyun durumu kabul edilmez; zar sunucuda üretilir. Soket başına kısa zaman pencereli olay sınırı, istemci kaynaklı aşırı istekleri sınırlar.

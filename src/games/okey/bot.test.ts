@@ -36,6 +36,19 @@ describe('Klasik Okey bilgisayar oyuncusu', () => {
     expect(tilePotential(fake, hand, okey)).toBeGreaterThan(tilePotential(hand[3], hand, okey))
   })
 
+  it('zor seviyede sahte okeyi gösterge değil gerçek okey yüzüyle değerlendirir', () => {
+    const fake = { id: 'fake', color: 'yellow' as const, number: 0, isFakeJoker: true }
+    const realOkey = tile('real-okey', 'red', 3)
+    const indicator = tile('indicator', 'yellow', 7)
+    const hand = [
+      fake,
+      tile('yellow-6', 'yellow', 6),
+      tile('yellow-8', 'yellow', 8),
+      tile('red-6', 'red', 6),
+    ]
+    expect(chooseBotDiscard(hand, realOkey, indicator, 'hard').id).toBe('fake')
+  })
+
   it('gerçek okeyi atılacak taş olarak seçmez', () => {
     const wild = tile('wild', 'yellow', 1)
     const hand = [wild, tile('loose', 'black', 12), tile('loose-2', 'blue', 2)]

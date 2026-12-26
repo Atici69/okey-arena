@@ -12,9 +12,9 @@ function isRealOkey(tile: Tile, okey: Tile): boolean {
   return !tile.isFakeJoker && tile.color === okey.color && tile.number === okey.number
 }
 
-function naturalTile(tile: Tile, indicator: Tile): Tile {
+function naturalTile(tile: Tile, okey: Tile): Tile {
   return tile.isFakeJoker
-    ? { ...tile, color: indicator.color, number: indicator.number, isFakeJoker: false }
+    ? { ...tile, color: okey.color, number: okey.number, isFakeJoker: false }
     : tile
 }
 
@@ -42,7 +42,7 @@ function evaluateNaturalMeld(tiles: Tile[]): MeldEvaluation101 | null {
 
 /**
  * Evaluates a 101 meld. Real okey tiles are wild; fake jokers represent
- * the indicator tile. The best legal assignment is used for opening points.
+ * the okey tile. The best legal assignment is used for opening points.
  */
 export function evaluateMeld101(
   tiles: Tile[],
@@ -56,7 +56,7 @@ export function evaluateMeld101(
   const wildCount = tiles.filter((tile) => isRealOkey(tile, okey)).length
   const naturals = tiles
     .filter((tile) => !isRealOkey(tile, okey))
-    .map((tile) => naturalTile(tile, indicator))
+    .map((tile) => naturalTile(tile, okey))
 
   if (wildCount === 0) {
     return evaluateNaturalMeld(naturals) ?? { valid: false, kind: null, points: 0 }

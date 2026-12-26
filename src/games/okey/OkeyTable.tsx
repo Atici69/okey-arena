@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowDownToLine, ArrowLeft, CircleHelp, RotateCcw, Send, Sparkles } from 'lucide-react'
+import { ArrowLeft, CircleHelp, RotateCcw, Send, Sparkles } from 'lucide-react'
 import { createRound, dealHands, sortHand } from './engine'
 import type { Tile, TileColor } from './types'
 

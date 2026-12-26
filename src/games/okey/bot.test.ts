@@ -30,10 +30,10 @@ describe('Klasik Okey bilgisayar oyuncusu', () => {
     expect(tilePotential(hand[0], hand, okey)).toBeGreaterThan(tilePotential(hand[2], hand, okey))
   })
 
-  it('sahte okeyin bağlantı değerini gösterge yerine okey yüzüne göre hesaplar', () => {
+  it('sahte okeyin bağlantı değerini okey yüzüne göre hesaplar', () => {
     const fake = { id: 'fake', color: 'yellow' as const, number: 0, isFakeJoker: true }
-    const hand = [fake, tile('red', 5, 'r5'), tile('red', 7, 'r7'), tile('black', 2, 'loose')]
-    expect(tilePotential(fake, hand, okey, indicator)).toBeGreaterThan(tilePotential(hand[3], hand, okey, indicator))
+    const hand = [fake, tile('r2', 'yellow', 2), tile('r3', 'yellow', 3), tile('loose', 'black', 12)]
+    expect(tilePotential(fake, hand, okey)).toBeGreaterThan(tilePotential(hand[3], hand, okey))
   })
 
   it('gerçek okeyi atılacak taş olarak seçmez', () => {
@@ -42,18 +42,16 @@ describe('Klasik Okey bilgisayar oyuncusu', () => {
     expect(chooseBotDiscard(hand, okey).id).not.toBe('wild')
   })
 
-  it('gösterge bilgisi verildiğinde sahte okeyi temsil ettiği taşın bağlantılarıyla değerlendirir', () => {
-    const indicator = tile('indicator', 'red', 7)
+  it('sahte okeyi gösterge yerine gerçek okey yüzüne göre değerlendirir', () => {
     const fake = { id: 'fake', color: 'yellow' as const, number: 0, isFakeJoker: true }
-    const hand = [fake, tile('red-5', 'red', 5), tile('red-6', 'red', 6), tile('black-12', 'black', 12)]
-    expect(tilePotential(fake, hand, okey, indicator)).toBeGreaterThan(tilePotential(hand[3], hand, okey, indicator))
+    const hand = [fake, tile('yellow-2', 'yellow', 2), tile('yellow-3', 'yellow', 3), tile('black-12', 'black', 12)]
+    expect(tilePotential(fake, hand, okey)).toBeGreaterThan(tilePotential(hand[3], hand, okey))
   })
 
-  it('sahte okeyi gösterge yüzüyle eşleşen taşların yanında gereksiz yere atmaz', () => {
-    const indicator = tile('indicator', 'blue', 9)
+  it('sahte okeyi gösterge değil okey yüzüne göre elde tutar', () => {
     const fake = { id: 'fake', color: 'yellow' as const, number: 0, isFakeJoker: true }
-    const hand = [fake, tile('blue-8', 'blue', 8), tile('blue-10', 'blue', 10), tile('black-2', 'black', 2)]
-    expect(chooseBotDiscard(hand, okey, indicator).id).toBe('black-2')
+    const hand = [fake, tile('yellow-2', 'yellow', 2), tile('yellow-3', 'yellow', 3), tile('black-2', 'black', 2)]
+    expect(chooseBotDiscard(hand, okey).id).toBe('black-2')
   })
 
   it('kolay, orta ve zor seviyeler için hamle seçimini destekler', () => {

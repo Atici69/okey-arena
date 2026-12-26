@@ -5,6 +5,7 @@ import {
   applyBackgammonMove,
   createBackgammonState,
   finishBackgammonTurn,
+  getBackgammonResult,
   offerBackgammonDouble,
   respondToBackgammonDouble,
   rollBackgammonDice,
@@ -20,6 +21,8 @@ type Room = {
   state: BackgammonState
   seats: Record<BackgammonPlayer, Seat | null>
   createdAt: number
+  matchScore: Record<BackgammonPlayer, number>
+  matchWinner: BackgammonPlayer | null
 }
 type Ack = (value: Record<string, unknown>) => void
 
@@ -47,6 +50,8 @@ function publicRoom(room: Room) {
       white: Boolean(room.seats.white && room.seats.white.disconnectedAt === null),
       black: Boolean(room.seats.black && room.seats.black.disconnectedAt === null),
     },
+    matchScore: room.matchScore,
+    matchWinner: room.matchWinner,
   }
 }
 function broadcast(room: Room) {
@@ -77,6 +82,8 @@ io.on('connection', (socket) => {
       state: createBackgammonState(),
       seats: { white: null, black: null },
       createdAt: Date.now(),
+      matchScore: { white: 0, black: 0 },
+      matchWinner: null,
     }
     const token = attachSeat(room, 'white', socket.id)
     rooms.set(id, room)
@@ -171,6 +178,24 @@ io.on('connection', (socket) => {
       broadcast(room)
       ack?.({ ok: true, state: room.state })
     } catch (error) { ackError(ack, error instanceof Error ? error.message : 'Teklif yanıtlanamadı.') }
+  })
+
+
+  socket.on('game:next', (_payload: unknown, ack?: Ack) => {
+    const room = [...rooms.values()].find((item) => seatOf(item, socket.id))
+    if (!room) return ackError(ack, 'Aktif masa bulunamadı.')
+    if (room.matchWinner) return ackError(ack, 'Maç tamamlandı.')
+    if (!room.state.winner) return ackError(ack, 'Önce mevcut oyunun bitmesi gerekir.')
+    const result = getBackgammonResult(room.state)
+    if (!result) return ackError(ack, 'Oyun sonucu hesaplanamadı.')
+    room.matchScore[result.winner] += result.points
+    if (room.matchScore[result.winner] >= 5) {
+      room.matchWinner = result.winner
+    } else {
+      room.state = createBackgammonState(result.winner === 'white' ? 'black' : 'white')
+    }
+    broadcast(room)
+    ack?.({ ok: true, ...publicRoom(room) })
   })
 
   socket.on('disconnect', () => {

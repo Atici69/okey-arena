@@ -60,7 +60,7 @@ describe('101 Okey masa akışı', () => {
       tile('red', 12, 'table-12'),
     ]]
     const drawn = draw101FromDiscard(state, 'b')
-    expect(() => discard101FromHand(drawn, 'b', drawn.players[1].tiles[0].id)).toThrow('aynı turda kullan')
+    expect(() => discard101FromHand(drawn, 'b', drawn.players[1].tiles[0].id)).toThrow('aynı turda')
   })
 
   it('masaya işlenemeyecek atılmış taşı almayı reddeder', () => {

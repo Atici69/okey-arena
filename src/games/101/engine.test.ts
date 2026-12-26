@@ -11,6 +11,15 @@ import type { Tile } from '../okey/types'
 
 const tile = (color: Tile['color'], number: number, id = `${color}-${number}`): Tile => ({
   id, color, number, isFakeJoker: false,
+  it('elde kalan gerçek okeyi 101 ceza puanı olarak hesaplar', () => {
+    const realOkey = tile('red', 6, 'leftover-real-okey')
+    expect(handPenalty101([realOkey], okey)).toBe(101)
+  })
+
+  it('elde kalan sahte okeyi gösterge değil okey yüzünün sayı değeriyle hesaplar', () => {
+    const fake: Tile = { id: 'leftover-fake', color: 'yellow', number: 0, isFakeJoker: true }
+    expect(handPenalty101([fake], okey)).toBe(6)
+  })
 })
 const indicator = tile('red', 5, 'indicator')
 const okey = tile('red', 6, 'okey')

@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest'
+import {
+  canOpen101,
+  canOpenDouble101,
+  evaluateMeld101,
+  handPenalty101,
+  isPair101,
+} from './engine'
+import type { Tile } from '../okey/types'
+
+const tile = (color: Tile['color'], number: number, id = `${color}-${number}`): Tile => ({
+  id, color, number, isFakeJoker: false,
+})
+const indicator = tile('red', 5, 'indicator')
+const okey = tile('red', 6, 'okey')
+
+describe('101 Okey kural motoru', () => {
+  it('aynı renkte ardışık taşlardan per oluşturur ve puanlar', () => {
+    const meld = [tile('blue', 10), tile('blue', 11), tile('blue', 12)]
+    expect(evaluateMeld101(meld, okey, indicator)).toEqual({ valid: true, kind: 'run', points: 33 })
+  })
+
+  it('farklı renklerde aynı sayı grubunu tanır', () => {
+    const meld = [tile('red', 12), tile('blue', 12), tile('black', 12)]
+    expect(evaluateMeld101(meld, okey, indicator)).toEqual({ valid: true, kind: 'group', points: 36 })
+  })
+
+  it('aynı renkte tekrar eden sayıyı geçersiz sayar', () => {
+    const meld = [tile('blue', 4), tile('blue', 4, 'blue-4-copy'), tile('blue', 5)]
+    expect(evaluateMeld101(meld, okey, indicator).valid).toBe(false)
+  })
+
+  it('101 puana ulaşan geçerli perlerle açmaya izin verir', () => {
+    const melds = [
+      [tile('red', 10), tile('red', 11), tile('red', 12)],
+      [tile('blue', 10), tile('blue', 11), tile('blue', 12)],
+      [tile('black', 10), tile('black', 11), tile('black', 12)],
+    ]
+    expect(canOpen101(melds, okey, indicator)).toBe(true)
+  })
+
+  it('101 puanın altında açmayı reddeder', () => {
+    const melds = [[tile('red', 1), tile('red', 2), tile('red', 3)]]
+    expect(canOpen101(melds, okey, indicator)).toBe(false)
+  })
+
+  it('gerçek okeyi per içinde joker olarak kullanır', () => {
+    const meld = [tile('blue', 10), tile('blue', 11), tile('red', 6, 'wild')]
+    expect(evaluateMeld101(meld, okey, indicator).valid).toBe(true)
+  })
+
+  it('çift açılış için en az beş gerçek çift ister', () => {
+    const pairs = Array.from({ length: 5 }, (_, index) => [
+      tile('red', index + 1, `pair-${index}-a`),
+      tile('red', index + 1, `pair-${index}-b`),
+    ])
+    expect(pairs.every(isPair101)).toBe(true)
+    expect(canOpenDouble101(pairs)).toBe(true)
+    expect(canOpenDouble101(pairs.slice(0, 4))).toBe(false)
+  })
+
+  it('sahte okeyi gösterge taşı değeriyle cezaya ekler', () => {
+    const fake: Tile = { id: 'fake', color: 'yellow', number: 0, isFakeJoker: true }
+    expect(handPenalty101([fake, tile('blue', 7)], indicator)).toBe(12)
+  })
+})

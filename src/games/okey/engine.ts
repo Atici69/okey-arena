@@ -169,15 +169,23 @@ function isValidMeld(tiles: Tile[], okey: Tile, _indicator: Tile): boolean {
 export function canFinishHand(tiles: Tile[], okey: Tile, indicator: Tile): boolean {
   if (tiles.length !== 14) return false
   const pairs = new Map<string, Tile[]>()
+  let realOkeyCount = 0
   for (const tile of tiles) {
+    if (isOkeyTile(tile, okey)) {
+      realOkeyCount += 1
+      continue
+    }
     const faceColor = tile.isFakeJoker ? okey.color : tile.color
     const faceNumber = tile.isFakeJoker ? okey.number : tile.number
     const key = `${faceColor}:${faceNumber}`
     pairs.set(key, [...(pairs.get(key) ?? []), tile])
   }
   const pairGroups = [...pairs.values()]
-  if (pairGroups.every((pair) => pair.length === 2 || pair.length === 4) &&
-    pairGroups.reduce((total, pair) => total + pair.length / 2, 0) === 7) return true
+  const naturalPairCount = pairGroups.reduce((total, group) => total + Math.floor(group.length / 2), 0)
+  const unmatchedNaturalCount = pairGroups.reduce((total, group) => total + (group.length % 2), 0)
+  const remainingOkeys = realOkeyCount - unmatchedNaturalCount
+  if (remainingOkeys >= 0 && remainingOkeys % 2 === 0 &&
+    naturalPairCount + unmatchedNaturalCount + remainingOkeys / 2 === 7) return true
   const meldMasks: number[] = []
   const limit = 1 << tiles.length
 

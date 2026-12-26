@@ -4,6 +4,8 @@ import {
   createBackgammonState,
   finishBackgammonTurn,
   getLegalMovesForDie,
+  getLegalNextMoves,
+  getLegalTurnSequences,
   rollBackgammonDice,
 } from './engine'
 
@@ -46,6 +48,23 @@ describe('Tavla oyun motoru', () => {
     const next = applyBackgammonMove(state, { from: 0, to: 1, die: 1 })
     expect(next.bar.black).toBe(1)
     expect(next.points[1]).toEqual({ owner: 'white', count: 1 })
+  })
+
+  it('iki zarı da kullanabilen en uzun hamle dizilerini üretir', () => {
+    const state = createBackgammonState()
+    state.dice = [1, 2]
+    const sequences = getLegalTurnSequences(state)
+    expect(sequences.length).toBeGreaterThan(0)
+    expect(sequences.every((sequence) => sequence.length === 2)).toBe(true)
+    expect(getLegalNextMoves(state).length).toBeGreaterThan(0)
+  })
+
+  it('zorunlu hamle dizisinin dışında kalan hamleyi reddeder', () => {
+    const state = createBackgammonState()
+    state.dice = [1, 2]
+    const legal = getLegalNextMoves(state)
+    expect(() => applyBackgammonMove(state, { from: 0, to: 1, die: 6 })).toThrow()
+    expect(legal.every((move) => move.die === 1 || move.die === 2)).toBe(true)
   })
 
   it('kullanılabilir hamle varken turu bitirmeyi reddeder', () => {

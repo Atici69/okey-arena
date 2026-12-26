@@ -4,6 +4,8 @@ import {
   createBackgammonState,
   finishBackgammonTurn,
   getBackgammonResult,
+  offerBackgammonDouble,
+  respondToBackgammonDouble,
   getLegalNextMoves,
   rollBackgammonDice,
   type BackgammonMove,
@@ -55,6 +57,10 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
 
   useEffect(() => {
     if (!botMode || state.currentPlayer !== 'black' || state.winner) return
+    if (state.pendingDoubleBy) {
+      const timer = window.setTimeout(() => setState((previous) => previous.pendingDoubleBy ? respondToBackgammonDouble(previous, true) : previous), 350)
+      return () => window.clearTimeout(timer)
+    }
     const timer = window.setTimeout(() => {
       setState((previous) => {
         if (previous.currentPlayer !== 'black' || previous.winner) return previous
@@ -74,6 +80,14 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
     return () => window.clearTimeout(timer)
   }, [botMode, difficulty, state])
 
+  const offerDouble = () => {
+    try { setState((previous) => offerBackgammonDouble(previous)); setMessage('Katlama teklifi yapıldı. Rakibin yanıtı bekleniyor.') }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'Katlama teklifi yapılamadı.') }
+  }
+  const answerDouble = (accept: boolean) => {
+    try { setState((previous) => respondToBackgammonDouble(previous, accept)); setSelected(null); setMessage(accept ? 'Katlama kabul edildi.' : 'Katlama reddedildi. Teklif sahibi kazandı.') }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'Katlama yanıtı verilemedi.') }
+  }
   const roll = () => {
     if (botMode && current === 'black') return
     try {
@@ -160,7 +174,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
       <button className="text-button" onClick={onExit}>← Oyunlara dön</button>
       <div className="bg-game-heading">
         <div><div className="eyebrow">OKEY ARENA · TAVLA</div><h1>Tavla masası</h1><p>{message}</p><div className="bg-mode-controls"><button className={botMode ? 'active' : ''} onClick={() => { setBotMode(true); resetMatch(); setMessage('Beyaz sensin. Siyah bilgisayar rakibi.') }}>Bilgisayara karşı</button><button className={!botMode ? 'active' : ''} onClick={() => { setBotMode(false); resetMatch(); setMessage('Yerel iki oyunculu oyun başladı.') }}>İki oyuncu</button>{botMode && <select aria-label="Bot seviyesi" value={difficulty} onChange={(event) => setDifficulty(event.target.value as BackgammonDifficulty)}><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select>}</div></div>
-        <div className="bg-turn-pill"><i className={current === 'white' ? 'white-dot' : 'black-dot'} />{current === 'white' ? 'Beyaz' : 'Siyah'} sırası · Maç {matchScore.white}–{matchScore.black} (5 puan)</div>
+        <div className="bg-turn-pill"><i className={current === 'white' ? 'white-dot' : 'black-dot'} />{current === 'white' ? 'Beyaz' : 'Siyah'} sırası · Maç {matchScore.white}–{matchScore.black} · Küp ×{state.cube.value}</div>
       </div>
       <section className="bg-board-shell">
         <div className="bg-board">
@@ -176,7 +190,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
             </div>
             <div className="bg-dice-area">
               <div className="bg-dice">{state.dice.length ? state.dice.map((die, index) => <b key={index}>{die}</b>) : <span>ZAR</span>}</div>
-              <div className="bg-actions">
+              <div className="bg-actions"><button onClick={offerDouble} disabled={state.dice.length > 0 || Boolean(state.winner) || Boolean(state.pendingDoubleBy) || state.cube.value >= 64 || state.cube.owner === current}>Katla</button>
                 <button onClick={roll} disabled={state.dice.length > 0 || Boolean(state.winner)}>Zar at</button>
                 <button onClick={endTurn} disabled={Boolean(state.winner) || state.dice.length === 0 || legalMoves.length > 0}>Turu bitir</button>
               </div>
@@ -190,7 +204,8 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
         </div>
       </section>
       <div className="bg-legend"><span><i className="bg-checker checker-white" /> Beyaz: {state.points.reduce((sum, point) => sum + (point.owner === 'white' ? point.count : 0), 0)} pul</span><span><i className="bg-checker checker-black" /> Siyah: {state.points.reduce((sum, point) => sum + (point.owner === 'black' ? point.count : 0), 0)} pul</span></div>
-      {result && <div className="bg-result"><strong>{result.winner === 'white' ? 'Beyaz' : 'Siyah'} kazandı!</strong><span>{result.type === 'single' ? 'Tek oyun' : result.type === 'gammon' ? 'Mars' : 'Katmerli mars'} · {result.points} puan</span>{matchWinner ? <><strong>{matchWinner === 'white' ? 'Beyaz' : 'Siyah'} maçı kazandı!</strong><button onClick={resetMatch}>Yeni maç</button></> : <button onClick={startNextGame}>Sonraki oyun</button>}</div>}
+      {state.pendingDoubleBy && <div className="bg-result"><strong>{state.pendingDoubleBy === "white" ? "Beyaz" : "Siyah"} katlama teklif etti.</strong><span>Küp {state.cube.value} → {state.cube.value * 2} puan</span><button onClick={() => answerDouble(true)}>Kabul et</button><button onClick={() => answerDouble(false)}>Reddet</button></div>}
+      {result && <div className="bg-result"><strong>{result.winner === 'white' ? 'Beyaz' : 'Siyah'} kazandı!</strong><span>{state.resigned ? 'Katlama reddedildi' : result.type === 'single' ? 'Tek oyun' : result.type === 'gammon' ? 'Mars' : 'Katmerli mars'} · {result.points} puan</span>{matchWinner ? <><strong>{matchWinner === 'white' ? 'Beyaz' : 'Siyah'} maçı kazandı!</strong><button onClick={resetMatch}>Yeni maç</button></> : <button onClick={startNextGame}>Sonraki oyun</button>}</div>}
       <p className="table-note">{botMode ? "Bilgisayar rakibi seçilen seviyede yasal hamleler yapar." : "Bu sürüm aynı cihazda iki oyunculu yerel demodur."} Çevrimiçi eşleşme ve sunucu tabanlı oyun henüz eklenmedi.</p>
     </div>
   )

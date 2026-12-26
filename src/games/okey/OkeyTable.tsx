@@ -108,9 +108,9 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
         <button className="table-icon-button" onClick={restart} aria-label="Yeni el"><RotateCcw size={16} /></button>
       </div>
       <div className="table-felt">
-        <div className="table-seat seat-top"><span className="seat-avatar">A</span><div><b>Arda</b><small>Bilgisayar oyuncusu</small></div><span className="seat-count">{game.hands[1]?.tiles.length ?? 14} taş</span></div>
-        <div className="table-seat seat-left"><span className="seat-avatar">D</span><div><b>Deniz</b><small>Bilgisayar oyuncusu</small></div><span className="seat-count">{game.hands[2]?.tiles.length ?? 14} taş</span></div>
-        <div className="table-seat seat-right"><span className="seat-avatar">Emre</span><div><b>Emre</b><small>Bilgisayar oyuncusu</small></div><span className="seat-count">{game.hands[0]?.tiles.length ?? 14} taş</span></div>
+        <div className="table-seat seat-top"><span className="seat-avatar">A</span><div><b>Arda</b><small>Bilgisayar oyuncusu</small></div><span className="seat-count">{game.hands[0]?.tiles.length ?? 14} taş</span></div>
+        <div className="table-seat seat-left"><span className="seat-avatar">D</span><div><b>Deniz</b><small>Bilgisayar oyuncusu</small></div><span className="seat-count">{game.hands[1]?.tiles.length ?? 14} taş</span></div>
+        <div className="table-seat seat-right"><span className="seat-avatar">Emre</span><div><b>Emre</b><small>Bilgisayar oyuncusu</small></div><span className="seat-count">{game.hands[2]?.tiles.length ?? 14} taş</span></div>
         <div className="table-center">
           <div className="table-center-label">ORTA ALAN</div>
           <div className="table-piles">

@@ -307,6 +307,6 @@ Bu depo `okey.ultraentegre.site` adresi için Cloudflare Workers Static Assets k
 - Worker adı: `okey-arena-site`
 - Alan adı: `okey.ultraentegre.site`
 
-Cloudflare Dashboard'da Workers & Pages → Workers Builds üzerinden bu repo bağlanmalı. `wrangler.jsonc` dağıtım ayarlarının kaynağıdır; alan adının Cloudflare hesabında yönetilen ve etkin bir zone altında olması gerekir. Elle yayın için önce `npx wrangler login`, ardından `npx wrangler deploy` çalıştırılır.
+Cloudflare Dashboard'da Workers & Pages → `okey-arena-site` → Settings → Builds bölümünde GitHub deposu `Atici69/okey-arena` ve üretim dalı `main` bağlı olmalı; build komutu `npm run build`, deploy komutu `npx wrangler deploy` olmalı. Bu Git bağlantısı ve build ayarları Cloudflare hesabında tutulur; `wrangler.jsonc` içinde görünmez. `wrangler.jsonc` ise Worker adı, statik dosyalar ve özel alan adı ayarlarının kaynağıdır. Worker adı dosyadaki `okey-arena-site` ile aynı olmalı ve alan adı Cloudflare hesabında yönetilen etkin bir zone altında bulunmalıdır. Elle yayın için önce `npx wrangler login`, ardından `npx wrangler deploy` çalıştırılır.
 
 **Gelir modeli kararı:** Web ve mobil reklam gelirleri ürün kapsamına eklendi. Reklamlar aktif oyun sırasında gösterilmeyecek; ödüllü reklamlar isteğe bağlı ve yalnızca sanal ödüller için kullanılacaktır.

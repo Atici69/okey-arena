@@ -46,7 +46,7 @@ export function findBotOpening101(
   const buckets = new Map<string, Tile[]>()
   for (const tile of hand) {
     if (isRealOkey(tile, okey)) continue
-    const face = effectiveFace(tile, indicator)
+    const face = effectiveFace(tile, okey)
     if (!face) continue
     const key = `${face.color}:${face.number}`
     buckets.set(key, [...(buckets.get(key) ?? []), tile])
@@ -128,7 +128,7 @@ function discardRisk101(tile: Tile, hand: Tile[], indicator: Tile, okey?: Tile, 
   let connectionValue = 0
   for (const other of hand) {
     if (other.id === tile.id) continue
-    const otherFace = effectiveFace(other, indicator)
+    const otherFace = effectiveFace(other, okey)
     if (!otherFace) continue
 
     if (face.color === otherFace.color && Math.abs(face.number - otherFace.number) <= 2) {
@@ -140,7 +140,7 @@ function discardRisk101(tile: Tile, hand: Tile[], indicator: Tile, okey?: Tile, 
   }
 
   const connectionWeight = difficulty === 'hard' ? 1.8 : difficulty === 'easy' ? 0.35 : 1
-  return tilePenalty101(tile, indicator) - Math.min(connectionValue * connectionWeight, difficulty === 'hard' ? 28 : 18)
+  return tilePenalty101(tile, okey ?? indicator) - Math.min(connectionValue * connectionWeight, difficulty === 'hard' ? 28 : 18)
 }
 
 export function chooseBotDiscard101(

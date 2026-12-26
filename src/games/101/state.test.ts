@@ -4,6 +4,7 @@ import {
   createGameState101,
   discard101FromHand,
   draw101FromWall,
+  draw101FromDiscard,
   open101Double,
   open101Melds,
   lay101OnMeld,
@@ -45,6 +46,22 @@ describe('101 Okey masa akışı', () => {
     expect(next.wall).toHaveLength(19)
   })
 
+
+  it('atılan taşı aldıktan sonra aynı turda kullanmadan başka taş atamaz', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.46)
+    const discarded = tile('red', 13, 'must-use-discard')
+    state.currentPlayerIndex = 1
+    state.hasDrawn = false
+    state.discard = [discarded]
+    state.players[1].opened = true
+    state.players[1].tableMelds = [[
+      tile('red', 10, 'table-10'),
+      tile('red', 11, 'table-11'),
+      tile('red', 12, 'table-12'),
+    ]]
+    const drawn = draw101FromDiscard(state, 'b')
+    expect(() => discard101FromHand(drawn, 'b', drawn.players[1].tiles[0].id)).toThrow('aynı turda kullan')
+  })
 
   it('masaya işlenemeyecek atılmış taşı almayı reddeder', () => {
     const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.44)

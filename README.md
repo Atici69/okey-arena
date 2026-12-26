@@ -250,6 +250,10 @@ Sonraki aşama:
 - [x] Kolay/orta/zor seviyeli yerel bilgisayar rakibi ve yasal hamle dizisi seçimi
 - [x] Bilgisayara karşı / iki oyunculu maç seçimi ve bot stratejisi testleri
 - [x] Yerel maç puanı, 5 puanlık maç hedefi ve sonraki oyunda ilk oyuncu değişimi
+- [x] İlk çevrimiçi Tavla masa ekranı: oda oluşturma, 8 karakterli kodla katılma, bağlantı göstergesi ve kod paylaşımı
+- [x] Çevrimiçi zar/hamle/katlama olaylarının sunucuda doğrulanması ve masaya yayınlanması
+- [x] Koltuk anahtarıyla yeniden bağlanma ve anahtarın başarılı geri alma işleminde yenilenmesi
+- [x] Çevrimiçi maç puanı ve sonraki oyunun başlangıcının sunucu tarafından yönetilmesi
 
 ### Aşama 5 — Hesap ve sosyal altyapı
 - [ ] Kayıt, giriş ve misafir deneyimi
@@ -258,11 +262,14 @@ Sonraki aşama:
 - [ ] Sohbet, sessize alma ve şikâyet
 
 ### Aşama 6 — Çevrimiçi çok oyunculu
-- [ ] Oda/masa oluşturma ve eşleşme
-- [ ] Gerçek zamanlı oyun oturumları
-- [ ] Sunucu taraflı hamle doğrulama
-- [ ] Yeniden bağlanma ve süre yönetimi
-- [ ] Oyun geçmişi ve sonuçların güvenli kaydı
+- [x] Tavla için oda/masa oluşturma ve davet koduyla katılma (ilk prototip; otomatik eşleşme yok)
+- [x] Tavla için gerçek zamanlı iki istemcili oyun oturumu (Socket.IO)
+- [x] Tavla hamle, zar ve katlama işlemlerinin sunucu tarafında doğrulanması
+- [x] Tavla koltuk anahtarıyla yeniden bağlanma ve süre aşımı yönetimi (ilk sürüm)
+- [ ] PostgreSQL üzerinde kalıcı oda, maç ve sonuç kaydı
+- [ ] Hesap kimliği, yetkilendirme ve arkadaş davetiyle özel masa
+- [ ] Klasik Okey ve 101 Okey için çok oyunculu sunucu oyun motorları
+- [ ] Otomatik/rastgele oyuncu eşleştirme
 
 ### Aşama 7 — Puan ve topluluk
 - [ ] XP ve profil seviyesi
@@ -310,10 +317,10 @@ Sonraki aşama:
 
 ## Şu anki durum
 
-**Çalışan yerel prototip aşaması.** Klasik Okey için taş seti, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. 101 Okey için yerel masa ekranı eklendi: taş çekme/atma, per hazırlama, 101 açma, çift açma ve açılmış perlere taş işleme destekleniyor. Üç bot artık doğal per kombinasyonlarıyla 101 açılışı arıyor, açılmışsa kendi perlerine uygun taş işlemeyi deniyor ve yüksek ceza puanlı taşı atıyor. Bu ilk strateji jokerleri açılışta esnek kullanmayı henüz kapsamıyor; tam el sonu puanlaması ve kural varyantları da tamamlanmadı. Tavla için 24 noktalı tahta, başlangıç pulları, zar/çift zar, zar başına hamle doğrulama, kırma, bar girişi, temel toplama, iki zarın birlikte kullanımı, en uzun hamle dizisi, yüksek zar zorunluluğu ve tek oyun/mars/katmerli mars puanlaması eklendi. Aynı cihazda iki oyunculu etkileşimli yerel Tavla masasına ek olarak bilgisayara karşı maç modu eklendi. Kolay seviye yasal tam tur dizilerinden rastgele seçim yapar; orta seviye pul toplama, kapı kurma ve kırma önceliklerini değerlendirir; zor seviye bunlara açıkta kalan pulların saldırıya uğrama riskini de ekler. Bilgisayar tüm hamlelerini oyun motorunun ürettiği yasal diziler arasından seçer. Çevrimiçi eşleşme ve katlama küpü; zar öncesi teklif, kabul/red, 2–64 değerleri ve sahiplik devriyle eklendi (Crawford kuralı henüz kapsam dışı). Dört kişilik yerel demo masası botları otomatik oynatır; hem insan hem bot için kazanan tespiti ve oyun bitiş kilidi vardır. Bot, elinde bitirebileceği 14 taş varsa kazandıran taşı öncelikli atar. Bu sürüm henüz çevrimiçi çok oyunculu değildir; puanlama, gelişmiş bot seviyeleri ve tam oyun akışı geliştirme aşamasındadır.
+**Yerel oyun prototipleri ve ilk çevrimiçi Tavla prototipi.** Klasik Okey için 106 taşlık takım, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. 101 Okey için yerel masa ekranı eklendi: taş çekme/atma, per hazırlama, 101 açma, çift açma ve açılmış perlere taş işleme destekleniyor. 101 oyun motoru ve botlarında joker/çift açma gibi önemli kurallar için otomatik testler bulunuyor; tam el akışı ve tüm kural varyantları henüz tamamlanmadı. Tavla için 24 noktalı tahta, zar/çift zar, hamle doğrulama, kırma, bar girişi, toplama, zorunlu hamle dizileri, mars puanlaması ve katlama küpü geliştirildi. Yerel iki oyunculu ve bilgisayara karşı modlar çalışıyor. Ayrıca Tavla için ilk Socket.IO çevrimiçi prototipi eklendi: iki ayrı istemci oda koduyla aynı masaya katılabiliyor; zar, hamle, katlama ve maç puanı sunucu tarafından yönetiliyor; kopan oyuncu koltuk anahtarıyla geri bağlanabiliyor. Sunucu odaları şu an bellekte tutuyor; PostgreSQL kalıcılığı, hesap/kimlik doğrulama, otomatik eşleşme, sohbet ve üretim dağıtımı henüz yok. Klasik Okey ve 101 Okey çevrimiçi sunucu akışları da henüz geliştirilmedi. Bu nedenle proje henüz üretim yayınına hazır değildir.
 
-**Son doğrulama:** GitHub Actions üzerinde TypeScript derlemesi ve Vitest otomatik testleri çalıştırılmaktadır. Her yeni değişiklik, başarılı CI sonucu görülmeden tamamlandı sayılmaz.
+**Son doğrulama:** GitHub Actions CI; web derlemesi, Vitest oyun testleri, sunucu TypeScript kontrolü ve Socket.IO protokol entegrasyon testlerini çalıştırır. Çevrimiçi istemci ve maç akışı değişiklikleri için CI sonucu ayrıca takip edilir. Üretim sunucusu adresi, sayfa yüklenmeden önce `window.OKEY_ARENA_GAME_SERVER` değişkeniyle yapılandırılmalıdır; geliştirme varsayılanı `http://localhost:3001` adresidir.
 
-**Sıradaki teknik görevler:** Tavla'da bot karar kalitesini gerçek maç senaryolarıyla genişletmek, mobil kullanım ve tam maç akışını iyileştirmek; ardından Klasik Okey bot seviyeleri ve 101 Okey'in joker/özel bitiş varyantlarını tamamlamak.
+**Sıradaki teknik görevler:** Tavla çevrimiçi prototipini uçtan uca iki cihazda doğrulamak; kalıcı oda/veri deposu, kimlik doğrulama ve güvenli üretim dağıtımını eklemek. Ardından aynı sunucu mimarisini Klasik Okey ve 101 Okey'e genişletmek.
 
 **Gelir modeli kararı:** Web ve mobil reklam gelirleri ürün kapsamına eklendi. Reklamlar aktif oyun sırasında gösterilmeyecek; ödüllü reklamlar isteğe bağlı ve yalnızca sanal ödüller için kullanılacaktır.

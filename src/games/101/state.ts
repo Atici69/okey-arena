@@ -135,8 +135,8 @@ export function canUseDiscard101(state: GameState101, playerId: string, discarde
   if (opening) return true
   const counts = new Map<string, Tile[]>()
   for (const tile of [...player.tiles, discarded]) {
-    if (tile.isFakeJoker) continue
-    const key = `${tile.color}:${tile.number}`
+    const face = tile.isFakeJoker ? state.okey : tile
+    const key = `${face.color}:${face.number}`
     counts.set(key, [...(counts.get(key) ?? []), tile])
   }
   const pairs = [...counts.values()].filter((pair) => pair.length >= 2)
@@ -196,7 +196,7 @@ export function open101Double(
   const flattened = pairs.flat()
   if (flattened.some((tile) => !available.has(tile.id))) throw new Error('Açılacak çiftler oyuncunun elinde bulunmalıdır.')
   if (flattened.length >= player.tiles.length) throw new Error('Çift açılışından sonra atmak için elinde en az bir taş kalmalıdır.')
-  if (!canOpenDouble101(pairs)) throw new Error('Çift açılışı için en az beş geçerli çift gerekir.')
+  if (!canOpenDouble101(pairs, 5, state.okey)) throw new Error('Çift açılışı için en az beş geçerli çift gerekir.')
 
   const next = copyState(state)
   const nextPlayer = next.players[next.currentPlayerIndex]

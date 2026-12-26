@@ -33,6 +33,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
   const [roomCodeInput, setRoomCodeInput] = useState('')
   const [roomId, setRoomId] = useState('')
   const [seat, setSeat] = useState<'white' | 'black' | null>(null)
+  const [roomPlayers, setRoomPlayers] = useState<{ white: boolean; black: boolean }>({ white: false, black: false })
   const [connectionStatus, setConnectionStatus] = useState('Bağlantı yok')
   const socketRef = useRef<Socket | null>(null)
   const seatTokenRef = useRef<string | null>(null)
@@ -58,6 +59,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
           if (response.matchScore) setMatchScore(response.matchScore)
           if (response.matchWinner !== undefined) setMatchWinner(response.matchWinner)
           setSeat(response.player)
+          if (response.players) setRoomPlayers(response.players)
           setMessage('Masa bağlantısı yeniden kuruldu.')
         })
       }
@@ -69,6 +71,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
         setState(payload.state)
         if (payload.matchScore) setMatchScore(payload.matchScore)
         if (payload.matchWinner !== undefined) setMatchWinner(payload.matchWinner)
+        if (payload.players) setRoomPlayers(payload.players)
       }
     })
     socket.on('room:closed', (payload: any) => {
@@ -79,6 +82,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
       roomIdRef.current = ''
       setRoomId('')
       setSeat(null)
+      setRoomPlayers({ white: false, black: false })
     })
     return socket
   }
@@ -103,6 +107,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
         saveSeatSession(response.roomId, response.seatToken)
         setRoomId(response.roomId)
         setSeat(response.player)
+        if (response.players) setRoomPlayers(response.players)
         setState(response.state)
         if (response.matchScore) setMatchScore(response.matchScore)
         if (response.matchWinner !== undefined) setMatchWinner(response.matchWinner)
@@ -145,6 +150,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
     roomIdRef.current = ''
     setRoomId('')
     setSeat(null)
+    setRoomPlayers({ white: false, black: false })
     setOnlineMode(false)
     setConnectionStatus('Bağlantı yok')
     setState(createBackgammonState())
@@ -337,7 +343,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
       </div>
       <section className="bg-online-panel">
         <div className="bg-online-title"><strong>Çevrimiçi Tavla</strong><span>{connectionStatus}</span></div>
-        {!roomId ? <div className="bg-online-actions"><button onClick={createOnlineRoom} disabled={Boolean(roomId)}>Yeni masa oluştur</button><input aria-label="Masa kodu" maxLength={8} placeholder="8 karakterli masa kodu" value={roomCodeInput} disabled={Boolean(roomId)} onChange={(event) => setRoomCodeInput(event.target.value.toUpperCase())} /><button onClick={joinOnlineRoom} disabled={Boolean(roomId)}>Masaya katıl</button></div> : <div className="bg-online-room"><span>Masa kodu: <b>{roomId}</b></span><span>Sen: <b>{seat === 'white' ? 'Beyaz' : 'Siyah'}</b></span><button onClick={() => navigator.clipboard?.writeText(roomId)}>Kodu kopyala</button><button onClick={leaveOnlineRoom}>Masadan ayrıl</button></div>}
+        {!roomId ? <div className="bg-online-actions"><button onClick={createOnlineRoom} disabled={Boolean(roomId)}>Yeni masa oluştur</button><input aria-label="Masa kodu" maxLength={8} placeholder="8 karakterli masa kodu" value={roomCodeInput} disabled={Boolean(roomId)} onChange={(event) => setRoomCodeInput(event.target.value.toUpperCase())} /><button onClick={joinOnlineRoom} disabled={Boolean(roomId)}>Masaya katıl</button></div> : <div className="bg-online-room"><span>Masa kodu: <b>{roomId}</b></span><span>Sen: <b>{seat === 'white' ? 'Beyaz' : 'Siyah'}</b></span><span>Rakip: <b>{seat ? (roomPlayers[seat === 'white' ? 'black' : 'white'] ? 'Bağlı' : 'Bekleniyor') : '—'}</b></span><button onClick={() => navigator.clipboard?.writeText(roomId)}>Kodu kopyala</button><button onClick={leaveOnlineRoom}>Masadan ayrıl</button></div>}
       </section>
       <section className="bg-board-shell">
         <div className="bg-board">

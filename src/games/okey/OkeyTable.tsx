@@ -20,6 +20,8 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
   const initial = useMemo(makeDemo, [])
   const [hand, setHand] = useState<Tile[]>(initial.hand)
   const [wall, setWall] = useState<Tile[]>(initial.wall)
+  const [indicator, setIndicator] = useState<Tile>(initial.indicator)
+  const [okey, setOkey] = useState<Tile>(initial.okey)
   const [selected, setSelected] = useState<string | null>(null)
   const [discard, setDiscard] = useState<Tile[]>([])
   const [message, setMessage] = useState('Sıra sende. Ortadan taş çek veya önceki oyuncunun attığı taşı al.')
@@ -76,6 +78,8 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
     const next = makeDemo()
     setHand(next.hand)
     setWall(next.wall)
+    setIndicator(next.indicator)
+    setOkey(next.okey)
     setDiscard([])
     setSelected(null)
     setHasDrawn(false)
@@ -98,7 +102,7 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
           <div className="table-center-label">ORTA ALAN</div>
           <div className="table-piles">
             <button className="draw-stack" onClick={() => draw(false)} disabled={hasDrawn || wall.length === 0}><span>▥</span><b>{wall.length}</b><small>TAŞ ÇEK</small></button>
-            <div className="indicator-stack"><small>GÖSTERGE</small><div className="demo-tile"><b style={{ color: colors[initial.indicator.color] }}>{initial.indicator.number}</b></div><small>OKEY: <b style={{ color: colors[initial.okey.color] }}>{initial.okey.number} {initial.okey.color.toUpperCase()}</b></small></div>
+            <div className="indicator-stack"><small>GÖSTERGE</small><div className="demo-tile"><b style={{ color: colors[indicator.color] }}>{indicator.number}</b></div><small>OKEY: <b style={{ color: colors[okey.color] }}>{okey.number} {initial.okey.color.toUpperCase()}</b></small></div>
             <button className="discard-stack" onClick={() => draw(true)} disabled={hasDrawn || discard.length === 0}><span>{discard.length ? discard[discard.length - 1].number : '—'}</span><small>ATILAN TAŞ</small></button>
           </div>
           <div className="table-turn">EL {turn} <span>·</span> {hasDrawn ? 'TAŞ ATMA SIRASI' : 'TAŞ ÇEKME SIRASI'}</div>

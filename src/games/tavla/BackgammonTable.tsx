@@ -51,7 +51,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
       setConnectionStatus('Bağlandı')
       if (seatTokenRef.current && roomIdRef.current) {
         socket.emit('room:reconnect', { roomId: roomIdRef.current, seatToken: seatTokenRef.current }, (response: any) => {
-          if (!response?.ok) { setConnectionStatus('Yeniden bağlanılamadı'); setMessage(response?.error || 'Masa bağlantısı geri alınamadı.'); return }
+          if (!response?.ok) { setConnectionStatus('Yeniden bağlanılamadı'); setMessage(response?.error || 'Masa bağlantısı geri alınamadı.'); seatTokenRef.current = null; clearSeatSession(); roomIdRef.current = ''; setRoomId(''); setSeat(null); return }
           seatTokenRef.current = response.seatToken
           saveSeatSession(roomIdRef.current, response.seatToken)
           setState(response.state)
@@ -124,9 +124,12 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
         if (!response?.ok) { setMessage(response?.error || 'Masaya katılınamadı.'); return }
         seatTokenRef.current = response.seatToken
         roomIdRef.current = response.roomId
+        saveSeatSession(response.roomId, response.seatToken)
         setRoomId(response.roomId)
         setSeat(response.player)
         setState(response.state)
+        if (response.matchScore) setMatchScore(response.matchScore)
+        if (response.matchWinner !== undefined) setMatchWinner(response.matchWinner)
         setOnlineMode(true)
         setBotMode(false)
         setMessage('Masaya katıldın. Oyun sırasını bekle.')

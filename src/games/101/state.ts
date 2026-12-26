@@ -1,5 +1,5 @@
 import { canOpen101, canOpenDouble101, evaluateMeld101, handPenalty101 } from './engine'
-import { createRound, shuffleTiles } from '../okey/engine'
+import { createRound, shuffleTiles } from '../okey/engine'\nimport { findBotOpening101 } from './bot'
 import type { Tile } from '../okey/types'
 
 export interface Player101 {
@@ -119,7 +119,7 @@ export function draw101FromWall(state: GameState101, playerId: string): GameStat
   return next
 }
 
-export function draw101FromDiscard(state: GameState101, playerId: string): GameState101 {
+export function canUseDiscard101(state: GameState101, playerId: string, discarded = state.discard[state.discard.length - 1]): boolean {\n  if (!discarded || state.playerIds[state.currentPlayerIndex] !== playerId) return false\n  const player = state.players[state.currentPlayerIndex]\n  if (player.opened) {\n    return player.tableMelds.some((meld) => evaluateMeld101([...meld, discarded], state.okey, state.indicator).valid)\n  }\n  const opening = findBotOpening101([...player.tiles, discarded], state.okey, state.indicator, 101, discarded.id)\n  if (opening) return true\n  const counts = new Map<string, Tile[]>()\n  for (const tile of [...player.tiles, discarded]) {\n    if (tile.isFakeJoker) continue\n    const key = `${tile.color}:${tile.number}`\n    counts.set(key, [...(counts.get(key) ?? []), tile])\n  }\n  const pairs = [...counts.values()].filter((pair) => pair.length >= 2)\n  return pairs.length >= 5 && pairs.some((pair) => pair.some((tile) => tile.id === discarded.id))\n}\n\nexport function draw101FromDiscard(state: GameState101, playerId: string): GameState101 {
   assertCurrentTurn(state, playerId)
   if (state.hasDrawn) throw new Error('Bu tur zaten taş çekildi.')
   if (state.discard.length === 0) throw new Error('Alınabilecek atılmış taş yok.')

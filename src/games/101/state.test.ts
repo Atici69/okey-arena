@@ -98,6 +98,28 @@ describe('101 Okey masa akışı', () => {
     expect(processed.players[2].tableMelds[0].some((item) => item.id === discarded.id)).toBe(true)
   })
 
+  it('gerçek okeyle beşinci çifti tamamlayan atılmış taşı alabilir', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.453)
+    const realOkey = state.okey
+    const singles = [
+      tile('blue', 12, 'wild-single-1'),
+      tile('yellow', 3, 'wild-single-2'),
+      tile('black', 8, 'wild-single-3'),
+      tile('red', 2, 'wild-single-4'),
+    ]
+    const pairs = Array.from({ length: 4 }, (_, index) => [
+      tile('red', index + 1, `wild-pair-${index}-a`),
+      tile('red', index + 1, `wild-pair-${index}-b`),
+    ])
+    state.currentPlayerIndex = 1
+    state.hasDrawn = false
+    state.discard = [realOkey]
+    state.players[1].tiles = [...pairs.flat(), ...singles]
+    expect(canUseDiscard101(state, 'b')).toBe(true)
+    const next = draw101FromDiscard(state, 'b')
+    expect(next.players[1].tiles.some((item) => item.id === realOkey.id)).toBe(true)
+  })
+
   it('sahte okeyle beşinci çifti tamamlayan atılmış taşı alabilir', () => {
     const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.452)
     const fake: Tile = { id: 'discard-fake-pair', color: 'yellow', number: 0, isFakeJoker: true }

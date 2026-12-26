@@ -89,9 +89,11 @@ describe('Tavla oyun motoru', () => {
     })
   })
 
-  it('rakip pul toplamadan bitirirse mars puanını ikiyle çarpar', () => {
+  it('rakip pul toplamadan ve kazananın iç sahasında pulu kalmadan bitirirse mars puanı verir', () => {
     const state = createBackgammonState()
     state.winner = 'white'
+    state.points = Array.from({ length: 24 }, () => ({ owner: null, count: 0 }))
+    state.points[8] = { owner: 'black', count: 2 }
     expect(getBackgammonResult(state, 3)).toMatchObject({
       type: 'gammon', multiplier: 2, points: 6,
     })

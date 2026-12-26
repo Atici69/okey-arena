@@ -5,6 +5,7 @@ import {
   evaluateMeld101,
   handPenalty101,
   isPair101,
+  findPairs101,
 } from './engine'
 import type { Tile } from '../okey/types'
 
@@ -79,6 +80,37 @@ describe('101 Okey kural motoru', () => {
       [tile('blue', 4, 'blue-4a'), tile('blue', 4, 'blue-4b')],
     ]
     expect(canOpenDouble101(pairs)).toBe(false)
+  })
+
+  it('gerçek okeyi herhangi bir doğal taşın çifti olarak kullanır', () => {
+    const realOkey = tile('red', 6, 'real-okey')
+    const unrelated = tile('blue', 12, 'unrelated')
+    expect(isPair101([realOkey, unrelated], okey)).toBe(true)
+    expect(isPair101([realOkey, tile('yellow', 3, 'another')], okey)).toBe(true)
+  })
+
+  it('iki gerçek jokeri tek başına çift saymaz', () => {
+    const first = tile('red', 6, 'real-okey-a')
+    const second = tile('red', 6, 'real-okey-b')
+    expect(isPair101([first, second], okey)).toBe(false)
+  })
+
+  it('gerçek okeyle beş çifti otomatik bulur', () => {
+    const realOkey = tile('red', 6, 'real-okey-search')
+    const singles = [
+      tile('blue', 12, 'single-1'),
+      tile('yellow', 3, 'single-2'),
+      tile('black', 8, 'single-3'),
+      tile('red', 2, 'single-4'),
+    ]
+    const pairs = Array.from({ length: 4 }, (_, index) => [
+      tile('red', index + 1, `natural-${index}-a`),
+      tile('red', index + 1, `natural-${index}-b`),
+    ])
+    const found = findPairs101([...pairs.flat(), realOkey, ...singles], okey)
+    expect(found).not.toBeNull()
+    expect(found).toHaveLength(5)
+    expect(found?.some((pair) => pair.some((item) => item.id === realOkey.id) && pair.some((item) => item.id === singles[0].id))).toBe(true)
   })
 
   it('sahte okeyi temsil ettiği okey taşıyla geçerli çift sayar', () => {

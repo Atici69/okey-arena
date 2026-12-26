@@ -26,5 +26,9 @@ npm run check
 npm test
 ```
 
+- Güvenlik birim testleri: olay hız sınırı, token üretimi ve koltuk zaman aşımı.
+- Socket.IO entegrasyon testleri: iki ayrı istemciyle oda oluşturma/katılma, dolu masa kontrolü, sıra yetkisi, sunucu zar üretimi, bağlantı kopması sonrası koltuğu geri alma ve token yenileme/eski token tekrarını reddetme.
+- Entegrasyon testleri yerel geçici portta gerçek sunucu süreci başlatır; harici servis veya hesap gerektirmez.
+
 ## Mevcut sınırlar
 Bu bir geliştirme prototipidir: odalar bellekte tutulur, hesap/kimlik doğrulama ve PostgreSQL kalıcılığı henüz yoktur. Yeniden bağlanma anahtarı hassastır; üretimde HTTPS, güvenli token saklama, kalıcı oda deposu, kullanıcı kimliği/yetkilendirmesi, yatay ölçekleme ve gözlemlenebilirlik eklenmeden internete açık dağıtım yapılmamalıdır. Şimdilik yalnızca Tavla oyun motoruna bağlıdır.

@@ -226,7 +226,8 @@ Sonraki aşama:
 - [x] Yerel 101 masa ekranı ve üç temel botun otomatik turu (ilk demo)
 - [x] Botların doğal perlerle 101 açılışı araması ve açılmış perlere taş işleme (ilk strateji)
 - [x] Botların seri/grup bağlantılarını koruyan taş atma ve gerçek okeyi elde tutma önceliği
-- [ ] Joker destekli gelişmiş bot stratejisi ve tam oyun sonu testleri
+- [x] Botun 101 açılışında gerçek okeyi joker olarak kullanabilmesi (ilk strateji ve test)
+- [ ] Çift açılışında joker varyantları, özel bitiş türleri ve tam oyun sonu testleri
 
 ### Aşama 4 — Tavla
 - [x] 24 noktalı tahta, 15'er pul, bar ve toplanan pul durum modeli

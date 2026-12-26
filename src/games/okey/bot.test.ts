@@ -65,4 +65,27 @@ describe('Klasik Okey bilgisayar oyuncusu', () => {
     expect(next.hands[0].tiles).toHaveLength(14)
     expect(next.playerIds[next.currentPlayerIndex]).toBe('b')
   })
+  it('geçerli eli varsa kazandıran taşı atar ve oyunu bitirir', () => {
+    const winningTiles = [
+      tile('w-b1', 'blue', 1), tile('w-b2', 'blue', 2), tile('w-b3', 'blue', 3),
+      tile('w-k4', 'black', 4), tile('w-k5', 'black', 5), tile('w-k6', 'black', 6),
+      tile('w-r8', 'red', 8), tile('w-bl8', 'blue', 8), tile('w-y8', 'yellow', 8), tile('w-k8', 'black', 8),
+      tile('w-r10', 'red', 10), tile('w-bl10', 'blue', 10), tile('w-k10', 'black', 10), tile('w-y10', 'yellow', 10),
+    ]
+    const hands: PlayerHand[] = [
+      { playerId: 'bot', tiles: [...winningTiles, tile('extra', 'yellow', 12)] },
+      ...['b', 'c', 'd'].map((id) => ({
+        playerId: id,
+        tiles: Array.from({ length: 14 }, (_, i) => tile(`${id}-${i}`, 'black', (i % 13) + 1)),
+      })),
+    ]
+    const indicator = tile('indicator', 'red', 5)
+    const okeyTile = tile('okey', 'red', 6)
+    const initial = createGameState(hands, [tile('wall', 'yellow', 13)], 'bot')
+    const next = playBotTurn(initial, 'bot', okeyTile, indicator)
+    expect(next.finished).toBe(true)
+    expect(next.winnerId).toBe('bot')
+    expect(next.hands[0].tiles).toHaveLength(14)
+  })
+
 })

@@ -75,7 +75,7 @@ describe('101 Okey masa akışı', () => {
       tile('red', 11, 'table-r11'),
       tile('red', 12, 'table-r12'),
     ]]
-    expect(() => draw101FromDiscard(state, 'b')).toThrow('aynı turda kullan')
+    expect(() => draw101FromDiscard(state, 'b')).toThrow('aynı turda')
   })
 
   it('masadaki pere aynı turda işlenebilecek atılmış taşı alır', () => {

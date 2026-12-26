@@ -68,6 +68,19 @@ describe('101 Okey kural motoru', () => {
     expect(canOpenDouble101(pairs.slice(0, 4))).toBe(false)
   })
 
+  it('aynı taşı iki çiftte tekrar kullanarak çift açmayı reddeder', () => {
+    const sharedA = tile('red', 1, 'shared-a')
+    const sharedB = tile('red', 1, 'shared-b')
+    const pairs = [
+      [sharedA, sharedB],
+      [sharedA, tile('blue', 1, 'blue-1')],
+      [tile('black', 2, 'black-2a'), tile('black', 2, 'black-2b')],
+      [tile('yellow', 3, 'yellow-3a'), tile('yellow', 3, 'yellow-3b')],
+      [tile('blue', 4, 'blue-4a'), tile('blue', 4, 'blue-4b')],
+    ]
+    expect(canOpenDouble101(pairs)).toBe(false)
+  })
+
   it('sahte okeyi gösterge taşı değeriyle cezaya ekler', () => {
     const fake: Tile = { id: 'fake', color: 'yellow', number: 0, isFakeJoker: true }
     expect(handPenalty101([fake, tile('blue', 7)], indicator)).toBe(12)

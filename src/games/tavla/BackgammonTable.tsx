@@ -56,11 +56,12 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
   }
 
   useEffect(() => {
-    if (!botMode || state.currentPlayer !== 'black' || state.winner) return
-    if (state.pendingDoubleBy) {
+    if (!botMode || state.winner) return
+    if (state.pendingDoubleBy && state.pendingDoubleBy !== 'black') {
       const timer = window.setTimeout(() => setState((previous) => previous.pendingDoubleBy ? respondToBackgammonDouble(previous, true) : previous), 350)
       return () => window.clearTimeout(timer)
     }
+    if (state.currentPlayer !== 'black') return
     const timer = window.setTimeout(() => {
       setState((previous) => {
         if (previous.currentPlayer !== 'black' || previous.winner) return previous
@@ -190,8 +191,8 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
             </div>
             <div className="bg-dice-area">
               <div className="bg-dice">{state.dice.length ? state.dice.map((die, index) => <b key={index}>{die}</b>) : <span>ZAR</span>}</div>
-              <div className="bg-actions"><button onClick={offerDouble} disabled={state.dice.length > 0 || Boolean(state.winner) || Boolean(state.pendingDoubleBy) || state.cube.value >= 64 || state.cube.owner === current}>Katla</button>
-                <button onClick={roll} disabled={state.dice.length > 0 || Boolean(state.winner)}>Zar at</button>
+              <div className="bg-actions"><button onClick={offerDouble} disabled={state.dice.length > 0 || Boolean(state.winner) || Boolean(state.pendingDoubleBy) || state.cube.value >= 64 || (state.cube.owner !== null && state.cube.owner !== current) || (botMode && current === 'black')}>Katla</button>
+                <button onClick={roll} disabled={state.dice.length > 0 || Boolean(state.winner) || Boolean(state.pendingDoubleBy)}>Zar at</button>
                 <button onClick={endTurn} disabled={Boolean(state.winner) || state.dice.length === 0 || legalMoves.length > 0}>Turu bitir</button>
               </div>
             </div>

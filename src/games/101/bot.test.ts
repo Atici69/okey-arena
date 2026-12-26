@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { chooseBotDiscard101, findBotOpening101 } from './bot'
+import { handPenalty101 } from './engine'
 import type { Tile } from '../okey/types'
 
 const tile = (color: Tile['color'], number: number, id: string): Tile => ({
@@ -50,6 +51,19 @@ describe('101 bot strategy', () => {
     expect(opening!.points).toBeGreaterThanOrEqual(101)
     expect(opening!.melds.flat().some((item) => item.id === realOkey.id)).toBe(true)
     expect(new Set(opening!.melds.flat().map((item) => item.id)).size).toBe(opening!.melds.flat().length)
+  })
+
+  it('values a fake joker as the okey tile rather than the indicator', () => {
+    const fake = { id: 'fake', color: 'yellow' as const, number: 0, isFakeJoker: true }
+    const hand = [fake, tile('red', 4, 'r4'), tile('blue', 2, 'b2')]
+    const opening = findBotOpening101([
+      tile('red', 4, 'run-4'), fake, tile('red', 7, 'run-7'),
+      tile('blue', 10, 'b10'), tile('blue', 11, 'b11'), tile('blue', 12, 'b12'),
+      tile('black', 10, 'k10'), tile('black', 11, 'k11'), tile('black', 12, 'k12'),
+      tile('yellow', 1, 'y1'), tile('yellow', 2, 'y2'), tile('yellow', 3, 'y3'),
+    ], okey, indicator)
+    expect(opening).not.toBeNull()
+    expect(handPenalty101([fake], okey)).toBe(13)
   })
 
   it('discards an isolated high tile instead of breaking a connected run', () => {

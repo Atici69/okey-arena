@@ -49,7 +49,7 @@ describe('101 Okey masa akışı', () => {
       [tile('blue', 10, 'b10'), tile('blue', 11, 'b11'), tile('blue', 12, 'b12')],
       [tile('black', 11, 'k11'), tile('black', 12, 'k12'), tile('black', 13, 'k13')],
     ]
-    state.players[0].tiles = [...melds.flat(), ...state.players[0].tiles]
+    state.players[0].tiles = [...melds.flat(), ...state.players[0].tiles.slice(0, 13)]
     const next = open101Melds(state, 'a', melds)
     expect(next.players[0].opened).toBe(true)
     expect(next.players[0].tableMelds).toHaveLength(3)

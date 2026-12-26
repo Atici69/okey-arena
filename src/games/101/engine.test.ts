@@ -63,7 +63,7 @@ describe('101 Okey kural motoru', () => {
       tile('red', index + 1, `pair-${index}-a`),
       tile('red', index + 1, `pair-${index}-b`),
     ])
-    expect(pairs.every(isPair101)).toBe(true)
+    expect(pairs.every((pair) => isPair101(pair))).toBe(true)
     expect(canOpenDouble101(pairs)).toBe(true)
     expect(canOpenDouble101(pairs.slice(0, 4))).toBe(false)
   })

@@ -56,7 +56,10 @@ export function playBotTurn(state: OkeyGameState, playerId: string, okey: Tile, 
   }
 
   const hand = next.hands[next.currentPlayerIndex].tiles
-  const discarded = chooseBotDiscard(hand, okey)
+  const winningTile = indicator === undefined
+    ? undefined
+    : hand.find((candidate) => canFinishHand(hand.filter((tile) => tile.id !== candidate.id), okey, indicator))
+  const discarded = winningTile ?? chooseBotDiscard(hand, okey)
   const remaining = hand.filter((tile) => tile.id !== discarded.id)
   const winning = indicator !== undefined && canFinishHand(remaining, okey, indicator)
   return discardFromHand(next, playerId, discarded.id, winning)

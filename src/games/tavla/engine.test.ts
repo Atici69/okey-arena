@@ -6,6 +6,7 @@ import {
   getLegalMovesForDie,
   getLegalNextMoves,
   getLegalTurnSequences,
+  getBackgammonResult,
   rollBackgammonDice,
 } from './engine'
 
@@ -77,6 +78,37 @@ describe('Tavla oyun motoru', () => {
     expect(legal).toEqual([{ from: 23, to: 'off', die: 2 }])
     expect(() => applyBackgammonMove(state, { from: 23, to: 'off', die: 1 })).toThrow()
     expect(applyBackgammonMove(state, { from: 23, to: 'off', die: 2 }).winner).toBe('white')
+  })
+
+  it('rakip en az bir pul toplamışsa tek oyun puanı verir', () => {
+    const state = createBackgammonState()
+    state.winner = 'white'
+    state.borneOff.black = 1
+    expect(getBackgammonResult(state, 4)).toMatchObject({
+      type: 'single', multiplier: 1, points: 4,
+    })
+  })
+
+  it('rakip pul toplamadan bitirirse mars puanını ikiyle çarpar', () => {
+    const state = createBackgammonState()
+    state.winner = 'white'
+    expect(getBackgammonResult(state, 3)).toMatchObject({
+      type: 'gammon', multiplier: 2, points: 6,
+    })
+  })
+
+  it('rakibin pulu barda veya kazananın iç sahasındaysa katmerli mars verir', () => {
+    const onBar = createBackgammonState()
+    onBar.winner = 'white'
+    onBar.bar.black = 1
+    expect(getBackgammonResult(onBar, 2)).toMatchObject({
+      type: 'backgammon', multiplier: 3, points: 6,
+    })
+
+    const inWinnerHome = createBackgammonState()
+    inWinnerHome.winner = 'white'
+    inWinnerHome.points[20] = { owner: 'black', count: 1 }
+    expect(getBackgammonResult(inWinnerHome, 2)?.type).toBe('backgammon')
   })
 
   it('kullanılabilir hamle varken turu bitirmeyi reddeder', () => {

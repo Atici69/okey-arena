@@ -230,7 +230,7 @@ Sonraki aşama:
 - [x] Tek pul kırma ve kırık pulun bara alınması
 - [x] Kırık pulun yeniden giriş hamleleri
 - [x] Temel pul toplama ve aşırı zar kontrolü
-- [x] İki zarın birlikte kullanılma zorunluluğu, en uzun hamle dizisi ve yüksek zar kuralı (ilk sürüm)
+- [x] İki zarın birlikte kullanılma zorunluluğu, en uzun hamle dizisi ve yüksek zar kuralı (ilk sürüm)\n- [x] Yerel iki oyunculu etkileşimli Tavla masası (ilk demo)
 - [x] Tek oyun, mars ve katmerli mars puan hesaplama
 - [ ] İsteğe bağlı katlama küpü
 - [ ] Yapay zekâ ve test senaryoları

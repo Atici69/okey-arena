@@ -45,7 +45,8 @@ describe('Klasik Okey bilgisayar oyuncusu', () => {
     expect(next.playerIds[next.currentPlayerIndex]).toBe('c')
     expect(next.hands[1].tiles).toHaveLength(14)
     expect(next.hasDrawn).toBe(false)
-    expect(next.discard).toHaveLength(2)
+    expect(next.discard).toHaveLength(1)
+    expect(next.discard[0].id).not.toBe('discard-red-6')
   })
 
   it('sırası gelmeyen bot için hamle üretmez', () => {

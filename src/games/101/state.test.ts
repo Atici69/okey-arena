@@ -92,6 +92,9 @@ describe('101 Okey masa akışı', () => {
     ]]
     const next = draw101FromDiscard(state, 'b')
     expect(next.players[1].tiles.some((item) => item.id === discarded.id)).toBe(true)
+    const processed = lay101OnMeld(next, 'b', discarded.id, 'b', 0)
+    const completedTurn = discard101FromHand(processed, 'b', processed.players[1].tiles[0].id)
+    expect(completedTurn.hasDrawn).toBe(false)
   })
 
   it('geçerli 101 açılışını oyuncunun elinden masaya taşır', () => {

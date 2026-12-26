@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+import { chooseBotDiscard101, findBotOpening101 } from './bot'
+import type { Tile } from '../okey/types'
+
+const tile = (color: Tile['color'], number: number, id: string): Tile => ({
+  id, color, number, isFakeJoker: false,
+})
+
+describe('101 bot strategy', () => {
+  const okey = tile('yellow', 13, 'okey')
+  const indicator = tile('yellow', 12, 'indicator')
+
+  it('finds disjoint natural melds that reach the opening threshold', () => {
+    const hand = [
+      tile('red', 10, 'r10'), tile('red', 11, 'r11'), tile('red', 12, 'r12'),
+      tile('blue', 10, 'b10'), tile('blue', 11, 'b11'), tile('blue', 12, 'b12'),
+      tile('black', 10, 'k10'), tile('black', 11, 'k11'), tile('black', 12, 'k12'),
+      tile('yellow', 1, 'y1'), tile('yellow', 2, 'y2'), tile('yellow', 3, 'y3'),
+    ]
+    const opening = findBotOpening101(hand, okey, indicator)
+    expect(opening).not.toBeNull()
+    expect(opening!.points).toBeGreaterThanOrEqual(101)
+    const ids = opening!.melds.flat().map((item) => item.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('does not use the real okey as a natural tile in its first strategy', () => {
+    const hand = [
+      tile('red', 10, 'r10'), tile('red', 11, 'r11'), tile('red', 12, 'r12'),
+      tile('blue', 10, 'b10'), tile('blue', 11, 'b11'), tile('blue', 12, 'b12'),
+      tile('black', 10, 'k10'), tile('black', 11, 'k11'), tile('black', 12, 'k12'),
+      tile('yellow', 13, 'real-okey'),
+    ]
+    const opening = findBotOpening101(hand, okey, indicator)
+    expect(opening).toBeNull()
+  })
+
+  it('discards the highest penalty tile first', () => {
+    const hand = [tile('red', 2, 'low'), tile('blue', 13, 'high')]
+    expect(chooseBotDiscard101(hand, indicator)?.id).toBe('high')
+  })
+})

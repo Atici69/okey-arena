@@ -23,7 +23,7 @@ Okey Arena; modern, şık ve gerçekçi bir oyun deneyimini web tarayıcıların
 - Dört oyunculu masa ve 106 taşlık takım.
 - Taş dağıtımı, gösterge, okey ve sahte okey kuralları.
 - Taş çekme, önceki oyuncunun attığı taşı alma ve taş atma.
-- Geçerli dizilimler, normal bitiş ve çifte bitiş.
+- Geçerli dizilimler, 12-13-1 özel serisi, yedi çiftle bitiş ve normal bitiş.
 - Oyun/masa ayarları ve yapılandırılabilir puanlama.
 - Hamle geçmişi ve oyun sonunda sonuç özeti.
 
@@ -203,14 +203,14 @@ Sonraki aşama:
 - [x] Taş modeli ve 106 taşlık takım
 - [x] Gösterge/okey belirleme
 - [x] Dağıtım, sıra, çekme ve atma (yerel oyun motoru)
-- [x] El kontrolü ve bitiş doğrulaması (14 taşlık bitiş kontrolü)
+- [x] El kontrolü ve bitiş doğrulaması (14 taşlık per kontrolü, yedi çift, 12-13-1 geçerli; 13-1-2 geçersiz)
 - [x] Normal bitiş ve okey atarak bitiş için varsayılan sonuç/ceza puanı (normal 2, okey atışı 4; masa varyantları ayrıca yapılandırılacak)
 - [x] Dört kişilik yerel oyun ekranı (3 otomatik bilgisayar rakibiyle demo)
 - [x] Kural motoru testleri (dağıtım, bitiş ve tur testleri)
 
 ### Aşama 2 — Bilgisayar rakipleri
 - [x] Temel bilgisayar rakibi (taş potansiyeli ve otomatik tur)
-- [x] Sahte okeyin gösterge taşını temsil eden yüzünü stratejik taş değerlemesinde kullanma
+- [x] Sahte okeyi gösterge değil okey taşının yüzü olarak değerlendirme
 - [x] Kolay/orta/zor karar seviyeleri (kolayda daha değişken seçim, ortada bağlantı odaklı seçim, zorda daha güçlü taş koruma değerlendirmesi; masa üstünden değiştirilebilir)
 - [x] Hamle seçimi testleri
 - [ ] Tamamlanabilir tek oyunculu oyun
@@ -221,8 +221,8 @@ Sonraki aşama:
 - [x] 22/21 taş dağıtımı, taş çekme/atma ve tur sırası (ilk sürüm)
 - [x] 101 açılışı ve çift açılışın oyuncu elinden masaya taşınması
 - [x] Açılmış oyuncunun kendi veya rakip perine geçerli taş işlemesi
-- [ ] İşleme sonrası el bitişi ve tam sıra akışı
-- [x] Eldeki taşların temel ceza puanı hesabı
+- [x] Atılan taşı yalnızca aynı turda açılışta/işlemede kullanabilme kuralı (insan ve bot akışı)\n- [ ] İşleme sonrası el bitişi ve tam sıra akışı
+- [x] Eldeki taşların temel ceza puanı hesabı (sahte okey, okey taşının sayısı üzerinden)
 - [x] Normal bitişte kazanan tespiti ve varsayılan el ceza puanları (açmış oyuncu elde kalan taş toplamı, açmamış oyuncu 202; masa varyantları ayrıca yapılandırılacak)
 - [x] Yerel 101 masa ekranı ve üç temel botun otomatik turu (ilk demo)
 - [x] Botların doğal perlerle 101 açılışı araması ve açılmış perlere taş işleme (ilk strateji)

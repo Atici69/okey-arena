@@ -7,6 +7,7 @@ import {
   evaluateMeld101,
 } from './engine'
 import {
+  canUseDiscard101,
   createGameState101,
   discard101FromHand,
   draw101FromDiscard,
@@ -69,10 +70,11 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
         let next = game
         const botId = current.playerId
         if (!next.hasDrawn) {
-          next = next.wall.length > 0
-            ? draw101FromWall(next, botId)
-            : next.discard.length > 0
-              ? draw101FromDiscard(next, botId)
+          const canTakeDiscard = next.discard.length > 0 && canUseDiscard101(next, botId)
+          next = canTakeDiscard
+            ? draw101FromDiscard(next, botId)
+            : next.wall.length > 0
+              ? draw101FromWall(next, botId)
               : next
         }
         let bot = next.players[next.currentPlayerIndex]
@@ -82,7 +84,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
         }
 
         if (!bot.opened) {
-          const opening = findBotOpening101(bot.tiles, next.okey, next.indicator)
+          const opening = findBotOpening101(bot.tiles, next.okey, next.indicator, 101, next.discardDrawnTileId ?? undefined)
           if (opening) {
             next = open101Melds(next, botId, opening.melds)
             bot = next.players[next.currentPlayerIndex]
@@ -90,6 +92,17 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
         }
 
         if (bot.opened) {
+          if (next.discardDrawnTileId) {
+            const requiredTile = bot.tiles.find((tile) => tile.id === next.discardDrawnTileId)
+            if (requiredTile) {
+              const target = next.players.flatMap((player) => player.tableMelds.map((meld, index) => ({ player, meld, index })))
+                .find(({ meld }) => evaluateMeld101([...meld, requiredTile], next.okey, next.indicator).valid)
+              if (target) {
+                next = lay101OnMeld(next, botId, requiredTile.id, target.player.playerId, target.index)
+                bot = next.players[next.currentPlayerIndex]
+              }
+            }
+          }
           for (const meld of [...bot.tableMelds]) {
             const tileToLay = bot.tiles.find((tile) =>
               evaluateMeld101([...meld, tile], next.okey, next.indicator).valid,
@@ -276,7 +289,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
         </div>
         <div className="game101-controls">
           <button onClick={drawWall} disabled={!isHumanTurn || game.hasDrawn || game.wall.length === 0}>Ortadan taş çek</button>
-          <button onClick={drawDiscard} disabled={!isHumanTurn || game.hasDrawn || game.discard.length === 0}>Atılanı al {game.discard.length ? `(${game.discard[game.discard.length - 1].number})` : ''}</button>
+          <button onClick={drawDiscard} disabled={!isHumanTurn || game.hasDrawn || !canUseDiscard101(game, HUMAN)}>Atılanı al {game.discard.length ? `(${game.discard[game.discard.length - 1].number})` : ''}</button>
           <button onClick={stageMeld} disabled={!isHumanTurn || !game.hasDrawn || selectedTiles.length < 3}>Seçili perleri ekle</button>
           <button onClick={openStaged} disabled={!isHumanTurn || !canOpenStaged}>101 aç ({stagedPoints})</button>
           <button onClick={openPairs} disabled={!isHumanTurn || !game.hasDrawn || !pendingPairs}>Çift aç</button>

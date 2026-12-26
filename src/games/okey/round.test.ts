@@ -47,4 +47,34 @@ describe('Bilgisayar turlarını otomatik ilerletme', () => {
     const state = createGameState(hands, [tile('wall', 1)], 'bot')
     expect(() => advanceBotsUntilPlayer(state, 'missing', tile('okey', 13))).toThrow('İnsan oyuncu masada bulunamadı.')
   })
+  it('bot kazandığında insan oyuncuya geçmeden tur akışını bitirir', () => {
+    const winningTiles = [
+      tile('w-b1', 1), tile('w-b2', 2), tile('w-b3', 3),
+      { ...tile('w-k4', 4), color: 'black' as const },
+      { ...tile('w-k5', 5), color: 'black' as const },
+      { ...tile('w-k6', 6), color: 'black' as const },
+      { ...tile('w-r8', 8), color: 'red' as const },
+      { ...tile('w-bl8', 8), color: 'blue' as const },
+      { ...tile('w-y8', 8), color: 'yellow' as const },
+      { ...tile('w-k8', 8), color: 'black' as const },
+      { ...tile('w-r10', 10), color: 'red' as const },
+      { ...tile('w-bl10', 10), color: 'blue' as const },
+      { ...tile('w-k10', 10), color: 'black' as const },
+      { ...tile('w-y10', 10), color: 'yellow' as const },
+    ]
+    const hands: PlayerHand[] = [
+      { playerId: 'bot', tiles: [...winningTiles, { ...tile('extra', 12), color: 'yellow' as const }] },
+      ...['b', 'c', 'human'].map((id) => ({
+        playerId: id,
+        tiles: Array.from({ length: 14 }, (_, i) => ({ ...tile(`${id}-${i}`, (i % 13) + 1), color: 'blue' as const })),
+      })),
+    ]
+    const indicator = { ...tile('indicator', 5), color: 'red' as const }
+    const okey = { ...tile('okey', 6), color: 'red' as const }
+    const state = createGameState(hands, [tile('wall', 1)], 'bot')
+    const next = advanceBotsUntilPlayer(state, 'human', okey, 3, indicator)
+    expect(next.finished).toBe(true)
+    expect(next.winnerId).toBe('bot')
+  })
+
 })

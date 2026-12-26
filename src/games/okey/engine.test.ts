@@ -36,6 +36,8 @@ describe('Klasik Okey temel motoru', () => {
   it('4 oyuncuya 14, ilk oyuncuya 15 taş dağıtır', () => {
     const round = createRound(() => 0.37)
     const hands = dealHands(round, ['a', 'b', 'c', 'd'], 'a')
+    expect(round.tiles).toHaveLength(105)
+    expect(round.tiles.some((item) => item.id === round.indicator.id)).toBe(false)
     expect(hands.map((hand) => hand.tiles.length)).toEqual([15, 14, 14, 14])
   })
 

@@ -3,6 +3,7 @@ import {
   createRound,
   createTileSet,
   dealHands,
+  dealRound,
   getNextTile,
   isSameColorRun,
   isSameNumberGroup,
@@ -39,6 +40,15 @@ describe('Klasik Okey temel motoru', () => {
     expect(round.tiles).toHaveLength(105)
     expect(round.tiles.some((item) => item.id === round.indicator.id)).toBe(false)
     expect(hands.map((hand) => hand.tiles.length)).toEqual([15, 14, 14, 14])
+  })
+
+  it('dağıtım sonunda 48 taşı ortada bırakır ve taşları çoğaltmaz', () => {
+    const round = createRound(() => 0.19)
+    const result = dealRound(round, ['a', 'b', 'c', 'd'], 'a')
+    expect(result.wall).toHaveLength(48)
+    const allIds = [...result.hands.flatMap((hand) => hand.tiles.map((item) => item.id)), ...result.wall.map((item) => item.id)]
+    expect(allIds).toHaveLength(105)
+    expect(new Set(allIds).size).toBe(105)
   })
 
   it('aynı renkte ardışık seriyi tanır', () => {

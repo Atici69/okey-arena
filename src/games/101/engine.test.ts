@@ -14,7 +14,25 @@ const tile = (color: Tile['color'], number: number, id = `${color}-${number}`): 
 const indicator = tile('red', 5, 'indicator')
 const okey = tile('red', 6, 'okey')
 
-describe('101 Okey kural motoru', () => {
+describe('
+
+  it('sahte okeyi gösterge yerine okey taşının yüzü olarak değerlendirir', () => {
+    const indicator = tile('red', 5, 'indicator')
+    const okey = tile('red', 6, 'okey')
+    const fake = { id: 'fake', color: 'yellow' as const, number: 0, isFakeJoker: true }
+    expect(evaluateMeld101([
+      tile('red', 4, 'r4'), tile('red', 5, 'r5'), fake, tile('red', 7, 'r7'),
+    ], okey, indicator).valid).toBe(true)
+  })
+
+  it('101 serisinde 12-13-1 dizisini reddeder', () => {
+    const indicator = tile('red', 5, 'indicator')
+    const okey = tile('red', 6, 'okey')
+    expect(evaluateMeld101([
+      tile('blue', 12, 'b12'), tile('blue', 13, 'b13'), tile('blue', 1, 'b1'),
+    ], okey, indicator).valid).toBe(false)
+  })
+101 Okey kural motoru', () => {
   it('aynı renkte ardışık taşlardan per oluşturur ve puanlar', () => {
     const meld = [tile('blue', 10), tile('blue', 11), tile('blue', 12)]
     expect(evaluateMeld101(meld, okey, indicator)).toEqual({ valid: true, kind: 'run', points: 33 })

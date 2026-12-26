@@ -115,3 +115,103 @@ export function dealRound(round: OkeyRound, playerIds: string[], firstPlayerId: 
     wall: round.tiles.filter((tile) => !dealtIds.has(tile.id)),
   }
 }
+
+
+function isOkeyTile(tile: Tile, okey: Tile): boolean {
+  return !tile.isFakeJoker && tile.color === okey.color && tile.number === okey.number
+}
+
+function isValidRunWithWildcards(tiles: Tile[], wildCount: number): boolean {
+  if (tiles.length + wildCount < 3 || tiles.length + wildCount > 13) return false
+  if (tiles.length === 0) return false
+  const color = tiles[0].color
+  if (tiles.some((tile) => tile.color !== color)) return false
+  const numbers = tiles.map((tile) => tile.number).sort((a, b) => a - b)
+  if (new Set(numbers).size !== numbers.length) return false
+
+  const gaps = numbers.reduce((total, number, index) => {
+    if (index === 0) return total
+    return total + number - numbers[index - 1] - 1
+  }, 0)
+  if (gaps > wildCount) return false
+
+  const remainingWilds = wildCount - gaps
+  const canExtendLeft = numbers[0] - 1
+  const canExtendRight = 13 - numbers[numbers.length - 1]
+  return remainingWilds <= canExtendLeft + canExtendRight
+}
+
+function isValidMeld(tiles: Tile[], okey: Tile, indicator: Tile): boolean {
+  const wildcards = tiles.filter((tile) => isOkeyTile(tile, okey))
+  const naturals = tiles.filter((tile) => !isOkeyTile(tile, okey)).map((tile) =>
+    tile.isFakeJoker ? { ...tile, color: indicator.color, number: indicator.number, isFakeJoker: false } : tile,
+  )
+  const wildCount = wildcards.length
+  const total = tiles.length
+  if (total < 3) return false
+
+  const sameNumber = naturals.length > 0 &&
+    naturals.every((tile) => tile.number === naturals[0].number) &&
+    new Set(naturals.map((tile) => tile.color)).size === naturals.length &&
+    total <= 4
+  if (sameNumber && total <= 4) return true
+
+  if (naturals.length === 0) return false
+  return isValidRunWithWildcards(naturals, wildCount)
+}
+
+/**
+ * Checks whether all 14 tiles can be partitioned into valid runs/groups.
+ * Real okey tiles are wildcards; fake jokers represent the indicator tile.
+ */
+export function canFinishHand(tiles: Tile[], okey: Tile, indicator: Tile): boolean {
+  if (tiles.length !== 14) return false
+  const meldMasks: number[] = []
+  const limit = 1 << tiles.length
+
+  for (let mask = 1; mask < limit; mask += 1) {
+    const count = bitCount(mask)
+    if (count < 3 || count > 13) continue
+    const meld = tiles.filter((_, index) => (mask & (1 << index)) !== 0)
+    if (isValidMeld(meld, okey, indicator)) meldMasks.push(mask)
+  }
+
+  const byFirstTile = Array.from({ length: tiles.length }, () => [] as number[])
+  for (const mask of meldMasks) {
+    for (let index = 0; index < tiles.length; index += 1) {
+      if ((mask & (1 << index)) !== 0) {
+        byFirstTile[index].push(mask)
+        break
+      }
+    }
+  }
+
+  const memo = new Map<number, boolean>()
+  const solve = (remaining: number): boolean => {
+    if (remaining === 0) return true
+    const cached = memo.get(remaining)
+    if (cached !== undefined) return cached
+    let first = 0
+    while ((remaining & (1 << first)) === 0) first += 1
+    for (const meldMask of byFirstTile[first]) {
+      if ((meldMask & remaining) === meldMask && solve(remaining ^ meldMask)) {
+        memo.set(remaining, true)
+        return true
+      }
+    }
+    memo.set(remaining, false)
+    return false
+  }
+
+  return solve(limit - 1)
+}
+
+function bitCount(value: number): number {
+  let count = 0
+  let remaining = value
+  while (remaining !== 0) {
+    remaining &= remaining - 1
+    count += 1
+  }
+  return count
+}

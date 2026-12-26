@@ -99,6 +99,24 @@ describe('Klasik Okey bitiş kontrolü', () => {
     ]).flat()
     expect(canFinishHand(hand, okey, indicator)).toBe(true)
   })
+  it('12-13-1 serisiyle tamamlanan eli bitmiş sayar', () => {
+    const hand = [
+      tile('red', 12), tile('red', 13), tile('red', 1),
+      tile('blue', 1), tile('blue', 2), tile('blue', 3),
+      tile('red', 8), tile('blue', 8), tile('yellow', 8), tile('black', 8),
+      tile('red', 10), tile('blue', 10), tile('black', 10), tile('yellow', 10),
+    ]
+    expect(canFinishHand(hand, okey, indicator)).toBe(true)
+  })
+  it('13-1-2 dizilimiyle tamamlanan eli reddeder', () => {
+    const hand = [
+      tile('red', 13), tile('red', 1), tile('red', 2),
+      tile('blue', 1), tile('blue', 2), tile('blue', 3),
+      tile('red', 8), tile('blue', 8), tile('yellow', 8), tile('black', 8),
+      tile('red', 10), tile('blue', 10), tile('black', 10), tile('yellow', 10),
+    ]
+    expect(canFinishHand(hand, okey, indicator)).toBe(false)
+  })
   it('12-13-1 serisini kabul eder', () => {
     expect(isSameColorRun([tile('red', 12), tile('red', 13), tile('red', 1)])).toBe(true)
   })

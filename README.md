@@ -215,16 +215,20 @@ Sonraki aşama:
 - [ ] Tamamlanabilir tek oyunculu oyun
 
 ### Aşama 3 — 101 Okey
-- [ ] Per ve puan hesaplama
-- [ ] Açma/çift açma kontrolleri
-- [ ] İşleme ve bitiş kuralları
-- [ ] Ceza ve el sonu hesaplama
+- [x] Per/grup doğrulama ve puan hesaplama (ilk kural motoru)
+- [x] 101 puanla açma ve beş çiftle açma kontrolleri (ilk sürüm)
+- [ ] Masaya işleme, el bitişi ve sıra akışı
+- [x] Eldeki taşların temel ceza puanı hesabı
+- [ ] Tam el sonu ve kazanan puanlaması
 - [ ] Yapay zekâ ve test senaryoları
 
 ### Aşama 4 — Tavla
-- [ ] Tahta ve pul durum modeli
-- [ ] Zar ve geçerli hamle üretimi
-- [ ] Kırma, giriş ve toplama kuralları
+- [x] 24 noktalı tahta, 15'er pul, bar ve toplanan pul durum modeli
+- [x] Zar üretimi, çift zar ve zar başına geçerli hamle üretimi (ilk sürüm)
+- [x] Tek pul kırma ve kırık pulun bara alınması
+- [x] Kırık pulun yeniden giriş hamleleri
+- [x] Temel pul toplama ve aşırı zar kontrolü
+- [ ] İki zarın birlikte kullanılma zorunluluğu ve tüm tur hamle dizilerinin doğrulanması
 - [ ] Mars/katmerli mars hesaplama
 - [ ] İsteğe bağlı katlama küpü
 - [ ] Yapay zekâ ve test senaryoları

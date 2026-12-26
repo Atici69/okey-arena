@@ -196,35 +196,31 @@ describe('101 Okey masa akışı', () => {
     const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.415)
     state.players[0].opened = true
     state.players[0].tablePairs = [[tile('yellow', 1, 'pair-a'), tile('yellow', 1, 'pair-b')]]
-    state.players[0].tableMelds = [[
-      tile('red', 10, 'double-table-10'),
-      tile('red', 11, 'double-table-11'),
-      tile('red', 12, 'double-table-12'),
-    ]]
-    state.players[0].tiles = [
-      tile('red', 13, 'double-hand-13'),
-      tile('blue', 10, 'double-hand-b10'),
-      tile('black', 10, 'double-hand-k10'),
+    state.players[0].tableMelds = [
+      [tile('red', 10, 'double-r10'), tile('red', 11, 'double-r11'), tile('red', 12, 'double-r12')],
+      [tile('blue', 10, 'double-b10'), tile('blue', 11, 'double-b11'), tile('blue', 12, 'double-b12')],
+      [tile('black', 10, 'double-k10'), tile('black', 11, 'double-k11'), tile('black', 12, 'double-k12')],
     ]
-    const once = lay101OnMeld(state, 'a', 'double-hand-13', 'a', 0)
-    const twice = lay101OnMeld(once, 'a', 'double-hand-b10', 'a', 0)
-    expect(() => lay101OnMeld(twice, 'a', 'double-hand-k10', 'a', 0)).toThrow('en fazla iki taş')
+    state.players[0].tiles = [
+      tile('red', 13, 'double-hand-r13'),
+      tile('blue', 13, 'double-hand-b13'),
+      tile('black', 13, 'double-hand-k13'),
+    ]
+    const once = lay101OnMeld(state, 'a', 'double-hand-r13', 'a', 0)
+    const twice = lay101OnMeld(once, 'a', 'double-hand-b13', 'a', 1)
+    expect(() => lay101OnMeld(twice, 'a', 'double-hand-k13', 'a', 2)).toThrow('en fazla iki taş')
   })
 
-  it('çift açanın işleme sayacı yeni turda sıfırlanır', () => {
+  it('çift açanın işleme sayacı tur bitince sıfırlanır', () => {
     const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.416)
     state.players[0].opened = true
     state.players[0].tablePairs = [[tile('yellow', 1, 'reset-pair-a'), tile('yellow', 1, 'reset-pair-b')]]
     state.players[0].tableMelds = [[tile('red', 10, 'reset-r10'), tile('red', 11, 'reset-r11'), tile('red', 12, 'reset-r12')]]
-    state.players[0].tiles = [tile('red', 13, 'reset-hand-13'), tile('blue', 10, 'reset-hand-b10')]
+    state.players[0].tiles = [tile('red', 13, 'reset-hand-13'), tile('blue', 10, 'reset-hand-b10'), tile('black', 7, 'reset-hand-k7')]
     const once = lay101OnMeld(state, 'a', 'reset-hand-13', 'a', 0)
+    expect(once.processedMeldTilesThisTurn).toBe(1)
     const ended = discard101FromHand(once, 'a', 'reset-hand-b10')
-    const drawn = draw101FromWall(ended, 'b')
-    const bEnded = discard101FromHand(drawn, 'b', drawn.players[1].tiles[0].id)
-    const aDrawn = draw101FromWall(bEnded, 'c')
-    const nextTurn = discard101FromHand(aDrawn, 'c', aDrawn.players[2].tiles[0].id)
-    const aAgain = draw101FromWall(nextTurn, 'd')
-    expect(aAgain.processedMeldTilesThisTurn).toBe(0)
+    expect(ended.processedMeldTilesThisTurn).toBe(0)
   })
 
   it('açılmış oyuncu kendi veya rakibin geçerli perine taş işler', () => {

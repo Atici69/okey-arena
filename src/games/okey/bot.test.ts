@@ -19,10 +19,7 @@ function stateWithDiscard() {
   ]
   const initial = createGameState(hands, [tile('wall', 'yellow', 13)], 'a')
   const afterHuman = discardFromHand(initial, 'a', 'a-0')
-  return {
-    ...afterHuman,
-    discard: [tile('discard-red-6', 'red', 6)],
-  }
+  return { ...afterHuman, discard: [tile('discard-red-6', 'red', 6)] }
 }
 
 describe('Klasik Okey bilgisayar oyuncusu', () => {
@@ -39,14 +36,11 @@ describe('Klasik Okey bilgisayar oyuncusu', () => {
     expect(chooseBotDiscard(hand, okey).id).not.toBe('wild')
   })
 
-
   it('gösterge bilgisi verildiğinde sahte okeyi temsil ettiği taşın bağlantılarıyla değerlendirir', () => {
     const indicator = tile('indicator', 'red', 7)
     const fake = { id: 'fake', color: 'yellow' as const, number: 0, isFakeJoker: true }
     const hand = [fake, tile('red-5', 'red', 5), tile('red-6', 'red', 6), tile('black-12', 'black', 12)]
-    expect(tilePotential(fake, hand, okey, indicator)).toBeGreaterThan(
-      tilePotential(hand[3], hand, okey, indicator),
-    )
+    expect(tilePotential(fake, hand, okey, indicator)).toBeGreaterThan(tilePotential(hand[3], hand, okey, indicator))
   })
 
   it('sahte okeyi gösterge yüzüyle eşleşen taşların yanında gereksiz yere atmaz', () => {
@@ -56,9 +50,15 @@ describe('Klasik Okey bilgisayar oyuncusu', () => {
     expect(chooseBotDiscard(hand, okey, indicator).id).toBe('black-2')
   })
 
+  it('kolay, orta ve zor seviyeler için hamle seçimini destekler', () => {
+    const hand = [tile('r4', 'red', 4), tile('r5', 'red', 5), tile('r12', 'red', 12), tile('wild', 'yellow', 1)]
+    expect(hand.map((item) => item.id)).toContain(chooseBotDiscard(hand, okey, undefined, 'easy').id)
+    expect(chooseBotDiscard(hand, okey, undefined, 'medium').id).toBe('r12')
+    expect(chooseBotDiscard(hand, okey, undefined, 'hard').id).toBe('r12')
+  })
+
   it('bot sırası geldiğinde taş çekip bir taş atarak sırayı ilerletir', () => {
-    const state = stateWithDiscard()
-    const next = playBotTurn(state, 'bot', okey)
+    const next = playBotTurn(stateWithDiscard(), 'bot', okey)
     expect(next.playerIds[next.currentPlayerIndex]).toBe('c')
     expect(next.hands[1].tiles).toHaveLength(14)
     expect(next.hasDrawn).toBe(false)
@@ -82,6 +82,7 @@ describe('Klasik Okey bilgisayar oyuncusu', () => {
     expect(next.hands[0].tiles).toHaveLength(14)
     expect(next.playerIds[next.currentPlayerIndex]).toBe('b')
   })
+
   it('geçerli eli varsa kazandıran taşı atar ve oyunu bitirir', () => {
     const winningTiles = [
       tile('w-b1', 'blue', 1), tile('w-b2', 'blue', 2), tile('w-b3', 'blue', 3),
@@ -91,10 +92,7 @@ describe('Klasik Okey bilgisayar oyuncusu', () => {
     ]
     const hands: PlayerHand[] = [
       { playerId: 'bot', tiles: [...winningTiles, tile('extra', 'yellow', 12)] },
-      ...['b', 'c', 'd'].map((id) => ({
-        playerId: id,
-        tiles: Array.from({ length: 14 }, (_, i) => tile(`${id}-${i}`, 'black', (i % 13) + 1)),
-      })),
+      ...['b', 'c', 'd'].map((id) => ({ playerId: id, tiles: Array.from({ length: 14 }, (_, i) => tile(`${id}-${i}`, 'black', (i % 13) + 1)) })),
     ]
     const indicator = tile('indicator', 'red', 5)
     const okeyTile = tile('okey', 'red', 6)
@@ -104,5 +102,4 @@ describe('Klasik Okey bilgisayar oyuncusu', () => {
     expect(next.winnerId).toBe('bot')
     expect(next.hands[0].tiles).toHaveLength(14)
   })
-
 })

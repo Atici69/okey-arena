@@ -49,7 +49,9 @@ export function evaluateMeld101(
   okey: Tile,
   indicator: Tile,
 ): MeldEvaluation101 {
-  if (tiles.length < 3 || tiles.length > 13 || new Set(tiles.map((tile) => tile.id)).size !== tiles.length) {\n    return { valid: false, kind: null, points: 0 }\n  }
+  if (tiles.length < 3 || tiles.length > 13 || new Set(tiles.map((tile) => tile.id)).size !== tiles.length) {
+    return { valid: false, kind: null, points: 0 }
+  }
 
   const wildCount = tiles.filter((tile) => isRealOkey(tile, okey)).length
   const naturals = tiles

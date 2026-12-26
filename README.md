@@ -210,6 +210,7 @@ Sonraki aşama:
 
 ### Aşama 2 — Bilgisayar rakipleri
 - [x] Temel bilgisayar rakibi (taş potansiyeli ve otomatik tur)
+- [x] Sahte okeyin gösterge taşını temsil eden yüzünü stratejik taş değerlemesinde kullanma
 - [ ] Kolay/orta/zor karar seviyeleri
 - [x] Hamle seçimi testleri
 - [ ] Tamamlanabilir tek oyunculu oyun

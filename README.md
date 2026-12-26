@@ -96,9 +96,42 @@ Puan sisteminin katsayıları, oyun testleri ve adil rekabet değerlendirmesi ta
 - Sanal ve devredilemeyen oyun içi ödüller.
 - Ödül kazanma ve harcama geçmişi.
 
-Gerçek para ile bahis, nakit ödül veya oyuncular arasında nakde çevrilebilir bakiye bu projenin kapsamına dahil değildir.
+Gerçek para ile bahis, nakit ödül veya oyuncular arasında nakde çevrilebilir bakiye bu projenin kapsamına dahil değildir. Platform, kullanıcı deneyimini koruyarak reklam geliri elde edecek; reklam karşılığı verilecek ödüller yalnızca devredilemeyen ve nakde çevrilemeyen sanal oyun içi değerler olacaktır.
 
-## 7. Yönetim ve moderasyon paneli
+## 7. Reklam ve gelir modeli
+
+Okey Arena'nın sürdürülebilir gelir kaynaklarından biri reklam gösterimleri olacaktır. Reklam sistemi web ve mobil uygulamalar için ayrı sağlayıcılarla, ortak bir reklam politikası üzerinden yönetilecektir.
+
+### Reklam kanalları
+- **Web:** Yayın ve uygunluk koşulları sağlandığında Google AdSense.
+- **Android/iOS:** Mağaza uygulamaları yayınlandığında Google AdMob.
+- **Ödüllü reklam:** Oyuncunun açıkça başlattığı reklam karşılığında sınırlı sanal ödül veya kozmetik içerik.
+- **Yönetim:** Reklam alanlarını, sıklığını, aktif/pasif durumunu ve kampanya ayarlarını yönetebilecek yönetim araçları.
+
+### Reklam yerleşim ilkeleri
+- Aktif oyun eli sırasında reklam gösterilmeyecek.
+- Reklamlar lobi, oyun seçimi, oyun sonucu ve uygun bekleme ekranları gibi oyun akışını kesmeyen alanlarda yer alacak.
+- Ödüllü reklamlar isteğe bağlı olacak; reklam izlemeyen oyuncu temel oyun özelliklerinden mahrum bırakılmayacak.
+- Reklamlar taşları, zarları, hamleleri veya oyun sonucunu etkilemeyecek.
+- Yanlış tıklamaya yol açan yerleşimler, yanıltıcı kapatma düğmeleri ve aşırı reklam sıklığı kullanılmayacak.
+- Çocuklara ve hassas kullanıcı gruplarına yönelik reklam/mahremiyet gereklilikleri ayrıca değerlendirilecek.
+
+### Ödüller ve adil oyun
+- Reklam karşılığı ödüller yalnızca sanal, devredilemez ve nakde çevrilemez olacaktır.
+- Reklam izlemek dereceli maçlarda avantaj, ekstra hamle veya kazanma olasılığını değiştiren güç sağlamayacak.
+- Günlük ödül ve reklam izleme limitleri sunucu tarafında denetlenecek.
+- Reklam gösterimi ve ödül verilmesi kayıt altına alınacak; tekrar/istismar girişimleri önlenecek.
+
+### Yayın öncesi gereklilikler
+- Reklam sağlayıcısının güncel yayıncı politikalarına uyum.
+- Gizlilik politikası, çerez bildirimi ve gerekli kullanıcı izinleri.
+- Reklam/analitik tercihlerini yönetebilme ve ilgili veri saklama kuralları.
+- Reklam sağlayıcı hesaplarının ve uygulama kimliklerinin güvenli yapılandırılması.
+- Gerçek trafik ve reklam gösterimleriyle test; politika ihlali oluşturabilecek test tıklamalarından kaçınma.
+
+Reklam entegrasyonu, uygulama temel oyun akışları ve gizlilik metinleri hazır olduktan sonra etkinleştirilecek. Reklam sağlayıcı hesaplarının açılması ve yayıncı onayları kullanıcıya ait hesaplar üzerinden tamamlanacaktır.
+
+## 8. Yönetim ve moderasyon paneli
 
 Yönetici/yetkili rolleri ve işlem kayıtlarıyla:
 - Kullanıcıları, rollerini ve hesap durumlarını yönetme.
@@ -111,7 +144,7 @@ Yönetici/yetkili rolleri ve işlem kayıtlarıyla:
 
 Yönetici işlemleri denetim kaydına yazılacak; hassas işlemler yetki kontrolü olmadan yapılamayacaktır.
 
-## 8. Teknik mimari
+## 9. Teknik mimari
 
 Başlangıç için önerilen teknoloji seti:
 
@@ -136,7 +169,7 @@ Başlangıç için önerilen teknoloji seti:
 6. Her oyun modunun kuralları ve puanlaması ayrı test edilecek.
 7. API ve Socket olayları sürümlü ve belgeli tutulacak.
 
-## 9. Güvenlik, adalet ve gizlilik
+## 10. Güvenlik, adalet ve gizlilik
 
 - Parolalar güvenli parola özetiyle saklanacak; düz metin parola tutulmayacak.
 - Oturumlar ve kimlik doğrulama güvenli şekilde yönetilecek.
@@ -147,7 +180,7 @@ Başlangıç için önerilen teknoloji seti:
 - Üretim sırları ve anahtarlar depoya eklenmeyecek.
 - Yedekleme, hata izleme ve güvenlik güncellemeleri yayın öncesi kontrol edilecek.
 
-## 10. Web ve mobil deneyim
+## 11. Web ve mobil deneyim
 
 İlk dağıtım:
 - Masaüstü ve mobil tarayıcılarla uyumlu web uygulaması.
@@ -158,7 +191,7 @@ Başlangıç için önerilen teknoloji seti:
 Sonraki aşama:
 - İhtiyaç ve kullanım verileri doğrulandıktan sonra Android ve iOS mağaza uygulamaları.
 
-## 11. Geliştirme yol haritası
+## 12. Geliştirme yol haritası
 
 ### Aşama 0 — Proje temeli
 - [ ] Depo yapısı ve geliştirme kuralları
@@ -218,13 +251,18 @@ Sonraki aşama:
 
 ### Aşama 8 — Yönetim, güvenlik ve yayın
 - [ ] Yönetim/moderasyon paneli
+- [ ] Reklam alanları ve reklam yönetim ayarları
+- [ ] Web reklam sağlayıcısı entegrasyonu ve yayıncı uygunluk kontrolü
+- [ ] Ödüllü reklam akışı ve sanal ödül limitleri
+- [ ] Mobil uygulama için AdMob hazırlığı/entegrasyonu
+- [ ] Gizlilik, çerez ve reklam tercihleri
 - [ ] Güvenlik ve yük testleri
 - [ ] Gizlilik ve kullanım metinleri
 - [ ] Yedekleme ve izleme
 - [ ] PWA ve cihaz testleri
 - [ ] Üretim yayını ve sürüm kontrolü
 
-## 12. İlk teslimatın kabul kriterleri
+## 13. İlk teslimatın kabul kriterleri
 
 İlk çalışan Klasik Okey sürümü şu koşulları sağlamadan sonraki aşamaya geçilmiş sayılmayacak:
 - Dört oyuncunun taşları doğru dağıtılır.
@@ -236,7 +274,7 @@ Sonraki aşama:
 - Kurallar için otomatik testler başarılıdır.
 - Arayüz masaüstü ve telefon ekranlarında kullanılabilir.
 
-## 13. Çalışma yöntemi
+## 14. Çalışma yöntemi
 
 - İşler küçük, doğrulanabilir adımlara bölünecek.
 - Her aşama kod, test ve kısa dokümantasyonla tamamlanacak.
@@ -253,3 +291,5 @@ Sonraki aşama:
 **Planlama ve depo başlangıcı.** Henüz çalışan oyun motoru veya çevrimiçi oyun özelliği olduğu varsayılmamalıdır.
 
 **İlk teknik görev:** Depo iskeletini, geliştirme ortamını, temel tasarım sistemini ve test altyapısını kurmak; ardından Klasik Okey oyun motorunun ilk testlerini yazmak.
+
+**Gelir modeli kararı:** Web ve mobil reklam gelirleri ürün kapsamına eklendi. Reklamlar aktif oyun sırasında gösterilmeyecek; ödüllü reklamlar isteğe bağlı ve yalnızca sanal ödüller için kullanılacaktır.

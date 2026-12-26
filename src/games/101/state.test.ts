@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest'
+import {
+  createGameState101,
+  discard101FromHand,
+  draw101FromWall,
+  open101Double,
+  open101Melds,
+} from './state'
+import type { Tile } from '../okey/types'
+
+const tile = (color: Tile['color'], number: number, id: string): Tile => ({
+  id, color, number, isFakeJoker: false,
+})
+
+describe('101 Okey masa akışı', () => {
+  it('22/21/21/21 taş dağıtır ve 20 taşı ortada bırakır', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.31)
+    expect(state.players.map((player) => player.tiles.length)).toEqual([22, 21, 21, 21])
+    expect(state.wall).toHaveLength(20)
+    expect(state.hasDrawn).toBe(true)
+  })
+
+  it('ilk oyuncu taş çekmeden taş atabilir ve sıra ilerler', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.23)
+    const next = discard101FromHand(state, 'a', state.players[0].tiles[0].id)
+    expect(next.players[0].tiles).toHaveLength(21)
+    expect(next.currentPlayerIndex).toBe(1)
+    expect(next.hasDrawn).toBe(false)
+  })
+
+  it('sonraki oyuncu taş çekmeden atamaz', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.27)
+    const afterStart = discard101FromHand(state, 'a', state.players[0].tiles[0].id)
+    expect(() => discard101FromHand(afterStart, 'b', afterStart.players[1].tiles[0].id)).toThrow()
+  })
+
+  it('duvardan taş çekince eline bir taş ekler', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.29)
+    const afterStart = discard101FromHand(state, 'a', state.players[0].tiles[0].id)
+    const next = draw101FromWall(afterStart, 'b')
+    expect(next.players[1].tiles).toHaveLength(22)
+    expect(next.wall).toHaveLength(19)
+  })
+
+  it('geçerli 101 açılışını oyuncunun elinden masaya taşır', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.33)
+    const melds = [
+      [tile('red', 10, 'r10'), tile('red', 11, 'r11'), tile('red', 12, 'r12')],
+      [tile('blue', 10, 'b10'), tile('blue', 11, 'b11'), tile('blue', 12, 'b12')],
+      [tile('black', 11, 'k11'), tile('black', 12, 'k12'), tile('black', 13, 'k13')],
+    ]
+    state.players[0].tiles = [...melds.flat(), ...state.players[0].tiles]
+    const next = open101Melds(state, 'a', melds)
+    expect(next.players[0].opened).toBe(true)
+    expect(next.players[0].tableMelds).toHaveLength(3)
+    expect(next.players[0].tiles).toHaveLength(13)
+  })
+
+  it('aynı taşın birden fazla per olarak açılmasını reddeder', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.35)
+    const shared = tile('red', 10, 'shared')
+    const melds = [
+      [shared, tile('red', 11, 'r11'), tile('red', 12, 'r12')],
+      [shared, tile('blue', 10, 'b10'), tile('black', 10, 'k10')],
+    ]
+    state.players[0].tiles = [...melds.flat(), ...state.players[0].tiles]
+    expect(() => open101Melds(state, 'a', melds)).toThrow()
+  })
+
+  it('beş çiftle açılışı destekler', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.37)
+    const pairs = Array.from({ length: 5 }, (_, index) => [
+      tile('red', index + 1, `p${index}a`),
+      tile('red', index + 1, `p${index}b`),
+    ])
+    state.players[0].tiles = [...pairs.flat(), ...state.players[0].tiles]
+    const next = open101Double(state, 'a', pairs)
+    expect(next.players[0].opened).toBe(true)
+    expect(next.players[0].tablePairs).toHaveLength(5)
+  })
+})

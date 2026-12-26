@@ -34,12 +34,12 @@ describe('101 Okey kural motoru', () => {
     const melds = [
       [tile('red', 10), tile('red', 11), tile('red', 12)],
       [tile('blue', 10), tile('blue', 11), tile('blue', 12)],
-      [tile('black', 10), tile('black', 11), tile('black', 12)],
+      [tile('black', 11), tile('black', 12), tile('black', 13)],
     ]
     expect(canOpen101(melds, okey, indicator)).toBe(true)
   })
 
-  it('101 puanın altında açmayı reddeder', () => {
+  it('aynı taşı iki farklı per içinde kullanarak açmayı reddeder', () => {\n    const shared = tile('red', 10, 'shared')\n    const melds = [\n      [shared, tile('red', 11), tile('red', 12)],\n      [shared, tile('blue', 10), tile('black', 10)],\n    ]\n    expect(canOpen101(melds, okey, indicator)).toBe(false)\n  })\n\n  it('101 puanın altında açmayı reddeder', () => {
     const melds = [[tile('red', 1), tile('red', 2), tile('red', 3)]]
     expect(canOpen101(melds, okey, indicator)).toBe(false)
   })

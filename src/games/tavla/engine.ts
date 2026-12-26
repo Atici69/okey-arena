@@ -196,12 +196,46 @@ export function applyBackgammonMove(state: BackgammonState, move: BackgammonMove
 
 export function finishBackgammonTurn(state: BackgammonState): BackgammonState {
   if (state.winner) return state
-  if (state.dice.length > 0 && state.dice.some((die) => getLegalMovesForDie(state, state.currentPlayer, die).length > 0)) {
+  if (getLegalNextMoves(state).length > 0) {
     throw new Error('Kullanılabilir hamle varken tur bitirilemez.')
   }
   return {
     ...state,
     currentPlayer: state.currentPlayer === 'white' ? 'black' : 'white',
     dice: [],
+  }
+}
+
+export interface BackgammonResult {
+  winner: BackgammonPlayer
+  loser: BackgammonPlayer
+  type: 'single' | 'gammon' | 'backgammon'
+  multiplier: 1 | 2 | 3
+  points: number
+}
+
+export function getBackgammonResult(
+  state: BackgammonState,
+  stake = 1,
+): BackgammonResult | null {
+  if (!state.winner) return null
+  if (!Number.isInteger(stake) || stake < 1) throw new Error('Oyun puanı pozitif tam sayı olmalıdır.')
+  const winner = state.winner
+  const loser: BackgammonPlayer = winner === 'white' ? 'black' : 'white'
+  if (state.borneOff[loser] > 0) {
+    return { winner, loser, type: 'single', multiplier: 1, points: stake }
+  }
+
+  const winnerHomeChecker = state.points.some((point, index) =>
+    point.owner === loser && point.count > 0 && isHomeBoard(winner, index),
+  )
+  const isBackgammon = state.bar[loser] > 0 || winnerHomeChecker
+  const multiplier = isBackgammon ? 3 : 2
+  return {
+    winner,
+    loser,
+    type: isBackgammon ? 'backgammon' : 'gammon',
+    multiplier,
+    points: stake * multiplier,
   }
 }

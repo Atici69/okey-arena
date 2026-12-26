@@ -12,6 +12,9 @@ export interface BackgammonState {
   currentPlayer: BackgammonPlayer
   dice: number[]
   winner: BackgammonPlayer | null
+  cube: { value: number; owner: BackgammonPlayer | null }
+  pendingDoubleBy: BackgammonPlayer | null
+  resigned: boolean
 }
 
 export interface BackgammonMove {
@@ -43,6 +46,9 @@ export function createBackgammonState(firstPlayer: BackgammonPlayer = 'white'): 
     currentPlayer: firstPlayer,
     dice: [],
     winner: null,
+    cube: { value: 1, owner: null },
+    pendingDoubleBy: null,
+    resigned: false,
   }
 }
 
@@ -206,6 +212,22 @@ export function finishBackgammonTurn(state: BackgammonState): BackgammonState {
   }
 }
 
+export function offerBackgammonDouble(state: BackgammonState): BackgammonState {
+  if (state.winner) throw new Error('Oyun sona erdi.')
+  if (state.dice.length > 0) throw new Error('Katlama teklifi zar atmadan önce yapılmalıdır.')
+  if (state.pendingDoubleBy) throw new Error('Bekleyen bir katlama teklifi var.')
+  if (state.cube.value >= 64) throw new Error('Katlama küpü en yüksek değerde.')
+  if (state.cube.owner === state.currentPlayer) throw new Error('Katlama küpü rakibin teklifine kapalı.')
+  return { ...state, pendingDoubleBy: state.currentPlayer }
+}
+
+export function respondToBackgammonDouble(state: BackgammonState, accept: boolean): BackgammonState {
+  const offerer = state.pendingDoubleBy
+  if (!offerer) throw new Error('Yanıtlanacak katlama teklifi yok.')
+  const responder: BackgammonPlayer = offerer === 'white' ? 'black' : 'white'
+  if (accept) return { ...state, cube: { value: state.cube.value * 2, owner: responder }, pendingDoubleBy: null }
+  return { ...state, winner: offerer, pendingDoubleBy: null, resigned: true }
+}
 export interface BackgammonResult {
   winner: BackgammonPlayer
   loser: BackgammonPlayer
@@ -216,12 +238,13 @@ export interface BackgammonResult {
 
 export function getBackgammonResult(
   state: BackgammonState,
-  stake = 1,
+  stake = state.cube.value,
 ): BackgammonResult | null {
   if (!state.winner) return null
   if (!Number.isInteger(stake) || stake < 1) throw new Error('Oyun puanı pozitif tam sayı olmalıdır.')
   const winner = state.winner
   const loser: BackgammonPlayer = winner === 'white' ? 'black' : 'white'
+  if (state.resigned) return { winner, loser, type: 'single', multiplier: 1, points: stake }
   if (state.borneOff[loser] > 0) {
     return { winner, loser, type: 'single', multiplier: 1, points: stake }
   }

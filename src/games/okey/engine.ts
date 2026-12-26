@@ -168,6 +168,16 @@ function isValidMeld(tiles: Tile[], okey: Tile, _indicator: Tile): boolean {
  */
 export function canFinishHand(tiles: Tile[], okey: Tile, indicator: Tile): boolean {
   if (tiles.length !== 14) return false
+  const pairs = new Map<string, Tile[]>()
+  for (const tile of tiles) {
+    const faceColor = tile.isFakeJoker ? okey.color : tile.color
+    const faceNumber = tile.isFakeJoker ? okey.number : tile.number
+    const key = `${faceColor}:${faceNumber}`
+    pairs.set(key, [...(pairs.get(key) ?? []), tile])
+  }
+  const pairGroups = [...pairs.values()]
+  if (pairGroups.every((pair) => pair.length % 2 === 0) &&
+    pairGroups.reduce((total, pair) => total + pair.length / 2, 0) === 7) return true
   const meldMasks: number[] = []
   const limit = 1 << tiles.length
 

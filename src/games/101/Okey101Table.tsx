@@ -5,6 +5,7 @@ import type { BotDifficulty101 } from './bot'
 import {
   canOpen101,
   evaluateMeld101,
+  findPairs101,
 } from './engine'
 import {
   canUseDiscard101,
@@ -22,43 +23,17 @@ const HUMAN = 'you'
 const PLAYER_NAMES = ['Sen', 'Mavi', 'Kırmızı', 'Yeşil']
 
 function pairSelection(tiles: Tile[], okey: Tile): Tile[][] | null {
-  const face = (tile: Tile) => tile.isFakeJoker ? okey : tile
-  const remaining = [...tiles]
-  const pairs: Tile[][] = []
-  while (remaining.length >= 2) {
-    const first = remaining.shift()!
-    const firstFace = face(first)
-    const matchIndex = remaining.findIndex((tile) => {
-      const tileFace = face(tile)
-      return tileFace.color === firstFace.color && tileFace.number === firstFace.number
-    })
-    if (matchIndex < 0) return null
-    pairs.push([first, remaining.splice(matchIndex, 1)[0]])
-  }
-  return remaining.length === 0 && pairs.length >= 5 ? pairs : null
+  const pairs = findPairs101(tiles, okey)
+  if (!pairs || pairs.length < 5 || pairs.flat().length !== tiles.length) return null
+  return pairs
 }
 
 function findFivePairs(tiles: Tile[], requiredTileId: string, okey: Tile): Tile[][] | null {
-  const groups = new Map<string, Tile[]>()
-  for (const tile of tiles) {
-    const face = tile.isFakeJoker ? okey : tile
-    const key = `${face.color}:${face.number}`
-    groups.set(key, [...(groups.get(key) ?? []), tile])
-  }
-  const pairs = [...groups.values()]
-    .filter((group) => group.length >= 2)
-    .map((group) => {
-      const requiredIndex = group.findIndex((tile) => tile.id === requiredTileId)
-      if (requiredIndex < 0) return group.slice(0, 2)
-      const required = group[requiredIndex]
-      const partner = group.find((tile) => tile.id !== requiredTileId)
-      return partner ? [required, partner] : []
-    })
-  if (pairs.length < 5) return null
-  const requiredPair = pairs.findIndex((pair) => pair.some((tile) => tile.id === requiredTileId))
-  if (requiredPair < 0) return null
-  const selected = [pairs[requiredPair], ...pairs.filter((_, index) => index !== requiredPair).slice(0, 4)]
-  return selected.length === 5 ? selected : null
+  const pairs = findPairs101(tiles, okey, requiredTileId)
+  if (!pairs || pairs.length < 5) return null
+  const requiredPair = pairs.find((pair) => pair.some((tile) => tile.id === requiredTileId))
+  if (!requiredPair) return null
+  return [requiredPair, ...pairs.filter((pair) => pair !== requiredPair).slice(0, 4)]
 }
 
 function tileColorClass(tile: Tile): string {

@@ -40,7 +40,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
 
   const getOnlineSocket = () => {
     if (socketRef.current) return socketRef.current
-    const socket = io(import.meta.env.VITE_GAME_SERVER_URL || 'http://localhost:3001', { autoConnect: false, reconnection: true, reconnectionAttempts: 8 })
+    const socket = io((window as Window & { OKEY_ARENA_GAME_SERVER?: string }).OKEY_ARENA_GAME_SERVER || 'http://localhost:3001', { autoConnect: false, reconnection: true, reconnectionAttempts: 8 })
     socketRef.current = socket
     socket.on('connect', () => {
       setConnectionStatus('Bağlandı')
@@ -70,9 +70,11 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
     return socket
   }
 
-  const ensureOnlineConnection = (socket: Socket) => new Promise<void>((resolve) => {
+  const ensureOnlineConnection = (socket: Socket) => new Promise<void>((resolve, reject) => {
     if (socket.connected) return resolve()
-    socket.once('connect', () => resolve())
+    const timeout = window.setTimeout(() => reject(new Error('Bağlantı zaman aşımına uğradı.')), 10_000)
+    socket.once('connect', () => { window.clearTimeout(timeout); resolve() })
+    socket.once('connect_error', (error) => { window.clearTimeout(timeout); reject(error) })
     socket.connect()
   })
 
@@ -194,14 +196,17 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
   }, [botMode, difficulty, state])
 
   const offerDouble = () => {
+    if (onlineMode) { sendOnlineAction('game:double-offer'); return }
     try { setState((previous) => offerBackgammonDouble(previous)); setMessage('Katlama teklifi yapıldı. Rakibin yanıtı bekleniyor.') }
     catch (error) { setMessage(error instanceof Error ? error.message : 'Katlama teklifi yapılamadı.') }
   }
   const answerDouble = (accept: boolean) => {
+    if (onlineMode) { sendOnlineAction('game:double-response', { accept }); return }
     try { setState((previous) => respondToBackgammonDouble(previous, accept)); setSelected(null); setMessage(accept ? 'Katlama kabul edildi.' : 'Katlama reddedildi. Teklif sahibi kazandı.') }
     catch (error) { setMessage(error instanceof Error ? error.message : 'Katlama yanıtı verilemedi.') }
   }
   const roll = () => {
+    if (onlineMode) { sendOnlineAction('game:roll'); return }
     if (botMode && current === 'black') return
     try {
       setState((previous) => rollBackgammonDice(previous))
@@ -225,6 +230,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
   }
 
   const makeMove = (move: BackgammonMove) => {
+    if (onlineMode) { sendOnlineAction('game:move', { move }); setSelected(null); return }
     try {
       const next = applyBackgammonMove(state, move)
       setSelected(null)
@@ -246,6 +252,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
   }
 
   const endTurn = () => {
+    if (onlineMode) { sendOnlineAction('game:turn-end'); setSelected(null); return }
     try {
       setState((previous) => finishBackgammonTurn(previous))
       setSelected(null)
@@ -291,7 +298,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
       </div>
       <section className="bg-online-panel">
         <div className="bg-online-title"><strong>Çevrimiçi Tavla</strong><span>{connectionStatus}</span></div>
-        {!onlineMode ? <div className="bg-online-actions"><button onClick={createOnlineRoom} disabled={Boolean(roomId)}>Yeni masa oluştur</button><input aria-label="Masa kodu" maxLength={8} placeholder="8 karakterli masa kodu" value={roomCodeInput} disabled={Boolean(roomId)} onChange={(event) => setRoomCodeInput(event.target.value.toUpperCase())} /><button onClick={joinOnlineRoom} disabled={Boolean(roomId)}>Masaya katıl</button></div> : <div className="bg-online-room"><span>Masa kodu: <b>{roomId}</b></span><span>Sen: <b>{seat === 'white' ? 'Beyaz' : 'Siyah'}</b></span><button onClick={() => navigator.clipboard?.writeText(roomId)}>Kodu kopyala</button><button onClick={leaveOnlineRoom}>Masadan ayrıl</button></div>}
+        {!roomId ? <div className="bg-online-actions"><button onClick={createOnlineRoom} disabled={Boolean(roomId)}>Yeni masa oluştur</button><input aria-label="Masa kodu" maxLength={8} placeholder="8 karakterli masa kodu" value={roomCodeInput} disabled={Boolean(roomId)} onChange={(event) => setRoomCodeInput(event.target.value.toUpperCase())} /><button onClick={joinOnlineRoom} disabled={Boolean(roomId)}>Masaya katıl</button></div> : <div className="bg-online-room"><span>Masa kodu: <b>{roomId}</b></span><span>Sen: <b>{seat === 'white' ? 'Beyaz' : 'Siyah'}</b></span><button onClick={() => navigator.clipboard?.writeText(roomId)}>Kodu kopyala</button><button onClick={leaveOnlineRoom}>Masadan ayrıl</button></div>}
       </section>
       <section className="bg-board-shell">
         <div className="bg-board">

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import OkeyTable from './games/okey/OkeyTable'
 import {
   ArrowRight, Bell, ChevronDown, CircleHelp, Crown, Gamepad2, Gem,
   Gift, History, Home, Menu, MessageCircle, Search, ShieldCheck,
@@ -22,10 +23,16 @@ function App() {
   const [activeNav, setActiveNav] = useState('Keşfet')
   const [menuOpen, setMenuOpen] = useState(false)
   const [notice, setNotice] = useState('')
+  const [showTable, setShowTable] = useState(false)
 
   const chooseGame = (key: GameKey) => {
     setActiveGame(key)
-    setNotice(`${games.find((game) => game.key === key)?.name} seçildi. Oyun odaları yakında açılacak.`)
+    if (key === 'okey') {
+      setShowTable(true)
+      setNotice('Klasik Okey deneme masası açıldı.')
+    } else {
+      setNotice(`${games.find((game) => game.key === key)?.name} oyun modu geliştirme aşamasında.`)
+    }
   }
 
   return (
@@ -75,7 +82,7 @@ function App() {
           </div>
         </header>
 
-        <div className="content">
+        {showTable ? <OkeyTable onExit={() => setShowTable(false)} /> : <div className="content">
           <section className="welcome-row">
             <div><div className="eyebrow"><Sparkles size={14} /> ARENAYA HOŞ GELDİN</div><h1>Oyunun keyfi, <em>burada.</em></h1><p>Favori oyununu seç, masanı bul ve eğlenceye katıl.</p></div>
             <div className="welcome-actions"><div className="online-pill"><span /> <b>4.622</b> oyuncu çevrimiçi</div><button className="primary-button" onClick={() => setNotice('Hızlı eşleşme altyapısı hazırlanıyor.')} >Hemen oyna <ArrowRight size={17} /></button></div>
@@ -103,7 +110,7 @@ function App() {
             <div className="rank-panel"><div className="rank-head"><div><span className="eyebrow">REKABETİN ADRESİ</span><h3>Arena sıralaması</h3></div><Trophy size={21} /></div><div className="rank-empty"><div className="rank-cup"><Trophy size={22} /></div><strong>Zirve seni bekliyor</strong><p>Oyunlara katıl, puanlarını topla ve liderlik tablosunda yerini al.</p></div></div>
           </section>
           <footer><span>© 2026 Okey Arena</span><span>Adil oyun · Saygı · Eğlence</span><button onClick={() => setNotice('Gizlilik ve kullanım koşulları hazırlanıyor.')}>Gizlilik ve koşullar</button></footer>
-        </div>
+        </div>}
       </main>
       {notice && <div className="toast" role="status">{notice}<button aria-label="Bildirimi kapat" onClick={() => setNotice('')}><X size={15} /></button></div>}
     </div>

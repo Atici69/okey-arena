@@ -222,7 +222,7 @@ Sonraki aşama:
 - [x] Açılmış oyuncunun kendi veya rakip perine geçerli taş işlemesi
 - [ ] İşleme sonrası el bitişi ve tam sıra akışı
 - [x] Eldeki taşların temel ceza puanı hesabı
-- [ ] Tam el sonu ve kazanan puanlaması
+- [x] Normal bitişte kazanan tespiti ve varsayılan el ceza puanları (açmış oyuncu elde kalan taş toplamı, açmamış oyuncu 202; masa varyantları ayrıca yapılandırılacak)
 - [x] Yerel 101 masa ekranı ve üç temel botun otomatik turu (ilk demo)
 - [x] Botların doğal perlerle 101 açılışı araması ve açılmış perlere taş işleme (ilk strateji)
 - [x] Botların seri/grup bağlantılarını koruyan taş atma ve gerçek okeyi elde tutma önceliği
@@ -303,6 +303,6 @@ Sonraki aşama:
 
 **Son doğrulama:** GitHub Actions üzerinde TypeScript derlemesi ve Vitest otomatik testleri çalıştırılmaktadır. Her yeni değişiklik, başarılı CI sonucu görülmeden tamamlandı sayılmaz.
 
-**Sıradaki teknik görevler:** 101 Okey'de joker destekli bot stratejileri, el sonu/ceza puanlaması ve kuralların tam varyant testlerini tamamlamak; kalan işleme/bitirme kurallarını ve yerel masa arayüzünü tamamlamak; Tavla'da mobil kullanım ve tam maç akışını iyileştirmek. Klasik Okey'de sonuç/puanlama ve bot seviyeleri de tamamlanacak.
+**Sıradaki teknik görevler:** 101 Okey'de joker destekli bot stratejileri, özel bitiş türleri ve kuralların tam varyant testlerini tamamlamak; kalan işleme/bitirme kurallarını ve yerel masa arayüzünü tamamlamak; Tavla'da mobil kullanım ve tam maç akışını iyileştirmek. Klasik Okey'de sonuç/puanlama ve bot seviyeleri de tamamlanacak.
 
 **Gelir modeli kararı:** Web ve mobil reklam gelirleri ürün kapsamına eklendi. Reklamlar aktif oyun sırasında gösterilmeyecek; ödüllü reklamlar isteğe bağlı ve yalnızca sanal ödüller için kullanılacaktır.

@@ -130,7 +130,7 @@ function discardRisk101(tile: Tile, hand: Tile[], indicator: Tile, okey?: Tile, 
   let connectionValue = 0
   for (const other of hand) {
     if (other.id === tile.id) continue
-    const otherFace = effectiveFace(other, okey)
+    const otherFace = effectiveFace(other, okey ?? indicator)
     if (!otherFace) continue
 
     if (face.color === otherFace.color && Math.abs(face.number - otherFace.number) <= 2) {

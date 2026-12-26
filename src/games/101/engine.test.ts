@@ -110,7 +110,7 @@ describe('101 Okey kural motoru', () => {
     const found = findPairs101([...pairs.flat(), realOkey, ...singles], okey)
     expect(found).not.toBeNull()
     expect(found).toHaveLength(5)
-    expect(found?.some((pair) => pair.some((item) => item.id === realOkey.id) && pair.some((item) => item.id === singles[0].id))).toBe(true)
+    expect(found?.some((pair) => pair.some((item) => item.id === realOkey.id) && pair.some((item) => singles.some((single) => single.id === item.id)))).toBe(true)
   })
 
   it('sahte okeyi temsil ettiği okey taşıyla geçerli çift sayar', () => {

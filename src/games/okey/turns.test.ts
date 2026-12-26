@@ -56,7 +56,7 @@ describe('Klasik Okey tur yönetimi', () => {
   it('önceki oyuncunun attığı taşı almayı destekler', () => {
     const afterFirst = discardFromHand(fixture(), 'a', 'a-0')
     const drawn = drawFromDiscard(afterFirst, 'b')
-    expect(drawn.hands[1].some((item) => item.id === 'a-0')).toBe(true)
+    expect(drawn.hands[1].tiles.some((item) => item.id === 'a-0')).toBe(true)
     expect(drawn.discard).toHaveLength(0)
   })
 

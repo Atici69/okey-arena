@@ -196,6 +196,6 @@ describe('101 Okey masa akışı', () => {
       { playerId: 'a', opened: true, tiles: [tile('red', 3, 'a3')], tableMelds: [], tablePairs: [] },
       { playerId: 'b', opened: false, tiles: [tile('blue', 8, 'b8')], tableMelds: [], tablePairs: [] },
     ]
-    expect(calculateRound101Scores(players, 'a', tile('yellow', 5, 'indicator'))).toEqual({ a: 0, b: 202 })
+    expect(calculateRound101Scores(players, 'a', tile('yellow', 6, 'okey'))).toEqual({ a: 0, b: 202 })
   })
 })

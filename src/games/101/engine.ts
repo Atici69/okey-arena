@@ -106,17 +106,24 @@ export function canOpen101(
   return total >= minimumPoints
 }
 
-/** A standard double-opening pair consists of two identical face tiles. */
-export function isPair101(tiles: Tile[]): boolean {
-  return tiles.length === 2 &&
-    !tiles.some((tile) => tile.isFakeJoker) &&
-    tiles[0].color === tiles[1].color &&
-    tiles[0].number === tiles[1].number &&
-    tiles[0].id !== tiles[1].id
+/** A fake joker is the fixed face of this hand's okey, not a free wildcard. */
+function pairFace(tile: Tile, okey?: Tile): { color: Tile['color']; number: number } | null {
+  if (tile.isFakeJoker) {
+    return okey ? { color: okey.color, number: okey.number } : null
+  }
+  return { color: tile.color, number: tile.number }
 }
 
-export function canOpenDouble101(pairs: Tile[][], minimumPairs = 5): boolean {
-  if (minimumPairs < 1 || pairs.length < minimumPairs || !pairs.every(isPair101)) return false
+/** A double-opening pair consists of two physical tiles with the same represented face. */
+export function isPair101(tiles: Tile[], okey?: Tile): boolean {
+  if (tiles.length !== 2 || tiles[0].id === tiles[1].id) return false
+  const first = pairFace(tiles[0], okey)
+  const second = pairFace(tiles[1], okey)
+  return Boolean(first && second && first.color === second.color && first.number === second.number)
+}
+
+export function canOpenDouble101(pairs: Tile[][], minimumPairs = 5, okey?: Tile): boolean {
+  if (minimumPairs < 1 || pairs.length < minimumPairs || !pairs.every((pair) => isPair101(pair, okey))) return false
   const tileIds = pairs.flat().map((tile) => tile.id)
   return new Set(tileIds).size === tileIds.length
 }

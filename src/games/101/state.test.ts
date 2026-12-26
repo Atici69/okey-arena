@@ -57,6 +57,17 @@ describe('101 Okey masa akışı', () => {
     expect(next.players[0].tiles).toHaveLength(13)
   })
 
+  it('açılışta atılacak taş kalmıyorsa eli tamamen açmayı reddeder', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.34)
+    const melds = [
+      [tile('red', 10, 'r10'), tile('red', 11, 'r11'), tile('red', 12, 'r12')],
+      [tile('blue', 10, 'b10'), tile('blue', 11, 'b11'), tile('blue', 12, 'b12')],
+      [tile('black', 10, 'k10'), tile('black', 11, 'k11'), tile('black', 12, 'k12')],
+    ]
+    state.players[0].tiles = melds.flat()
+    expect(() => open101Melds(state, 'a', melds)).toThrow('atmak için elinde en az bir taş kalmalıdır')
+  })
+
   it('aynı taşın birden fazla per olarak açılmasını reddeder', () => {
     const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.35)
     const shared = tile('red', 10, 'shared')

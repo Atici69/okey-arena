@@ -219,10 +219,13 @@ Sonraki aşama:
 - [x] 101 puanla açma ve beş çiftle açma kontrolleri (ilk sürüm)
 - [x] 22/21 taş dağıtımı, taş çekme/atma ve tur sırası (ilk sürüm)
 - [x] 101 açılışı ve çift açılışın oyuncu elinden masaya taşınması
-- [x] Açılmış oyuncunun kendi veya rakip perine geçerli taş işlemesi\n- [ ] İşleme sonrası el bitişi ve tam sıra akışı
+- [x] Açılmış oyuncunun kendi veya rakip perine geçerli taş işlemesi
+- [ ] İşleme sonrası el bitişi ve tam sıra akışı
 - [x] Eldeki taşların temel ceza puanı hesabı
 - [ ] Tam el sonu ve kazanan puanlaması
-- [x] Yerel 101 masa ekranı ve üç temel botun otomatik turu (ilk demo)\n- [ ] Botların açılış/işleme stratejileri ve tam oyun sonu testleri
+- [x] Yerel 101 masa ekranı ve üç temel botun otomatik turu (ilk demo)
+- [x] Botların doğal perlerle 101 açılışı araması ve açılmış perlere taş işleme (ilk strateji)
+- [ ] Joker destekli gelişmiş bot stratejisi ve tam oyun sonu testleri
 
 ### Aşama 4 — Tavla
 - [x] 24 noktalı tahta, 15'er pul, bar ve toplanan pul durum modeli
@@ -230,7 +233,8 @@ Sonraki aşama:
 - [x] Tek pul kırma ve kırık pulun bara alınması
 - [x] Kırık pulun yeniden giriş hamleleri
 - [x] Temel pul toplama ve aşırı zar kontrolü
-- [x] İki zarın birlikte kullanılma zorunluluğu, en uzun hamle dizisi ve yüksek zar kuralı (ilk sürüm)\n- [x] Yerel iki oyunculu etkileşimli Tavla masası (ilk demo)
+- [x] İki zarın birlikte kullanılma zorunluluğu, en uzun hamle dizisi ve yüksek zar kuralı (ilk sürüm)
+- [x] Yerel iki oyunculu etkileşimli Tavla masası (ilk demo)
 - [x] Tek oyun, mars ve katmerli mars puan hesaplama
 - [ ] İsteğe bağlı katlama küpü
 - [ ] Yapay zekâ ve test senaryoları
@@ -294,10 +298,10 @@ Sonraki aşama:
 
 ## Şu anki durum
 
-**Çalışan yerel prototip aşaması.** Klasik Okey için taş seti, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. 101 Okey için yerel masa ekranı eklendi: taş çekme/atma, per hazırlama, 101 açma, çift açma ve açılmış perlere taş işleme destekleniyor; üç temel bot otomatik tur oynuyor. Kural modülü per/grup doğrulama, jokerli per değerlendirme, açılış ve temel ceza hesabını test ediyor. Botların açılış/işleme stratejileri ve tam el sonu puanlaması henüz tamamlanmadı. Tavla için 24 noktalı tahta, başlangıç pulları, zar/çift zar, zar başına hamle doğrulama, kırma, bar girişi, temel toplama, iki zarın birlikte kullanımı, en uzun hamle dizisi, yüksek zar zorunluluğu ve tek oyun/mars/katmerli mars puanlaması eklendi. Aynı cihazda iki oyunculu etkileşimli yerel Tavla masası da arayüze bağlandı; çevrimiçi eşleşme ve katlama küpü henüz eklenmedi. Dört kişilik yerel demo masası botları otomatik oynatır; hem insan hem bot için kazanan tespiti ve oyun bitiş kilidi vardır. Bot, elinde bitirebileceği 14 taş varsa kazandıran taşı öncelikli atar. Bu sürüm henüz çevrimiçi çok oyunculu değildir; puanlama, gelişmiş bot seviyeleri ve tam oyun akışı geliştirme aşamasındadır.
+**Çalışan yerel prototip aşaması.** Klasik Okey için taş seti, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. 101 Okey için yerel masa ekranı eklendi: taş çekme/atma, per hazırlama, 101 açma, çift açma ve açılmış perlere taş işleme destekleniyor. Üç bot artık doğal per kombinasyonlarıyla 101 açılışı arıyor, açılmışsa kendi perlerine uygun taş işlemeyi deniyor ve yüksek ceza puanlı taşı atıyor. Bu ilk strateji jokerleri açılışta esnek kullanmayı henüz kapsamıyor; tam el sonu puanlaması ve kural varyantları da tamamlanmadı. Tavla için 24 noktalı tahta, başlangıç pulları, zar/çift zar, zar başına hamle doğrulama, kırma, bar girişi, temel toplama, iki zarın birlikte kullanımı, en uzun hamle dizisi, yüksek zar zorunluluğu ve tek oyun/mars/katmerli mars puanlaması eklendi. Aynı cihazda iki oyunculu etkileşimli yerel Tavla masası da arayüze bağlandı; çevrimiçi eşleşme ve katlama küpü henüz eklenmedi. Dört kişilik yerel demo masası botları otomatik oynatır; hem insan hem bot için kazanan tespiti ve oyun bitiş kilidi vardır. Bot, elinde bitirebileceği 14 taş varsa kazandıran taşı öncelikli atar. Bu sürüm henüz çevrimiçi çok oyunculu değildir; puanlama, gelişmiş bot seviyeleri ve tam oyun akışı geliştirme aşamasındadır.
 
 **Son doğrulama:** GitHub Actions üzerinde TypeScript derlemesi ve Vitest otomatik testleri çalıştırılmaktadır. Her yeni değişiklik, başarılı CI sonucu görülmeden tamamlandı sayılmaz.
 
-**Sıradaki teknik görevler:** 101 Okey'de bot açılış stratejileri, el sonu/ceza puanlaması ve kuralların tam varyant testlerini tamamlamak; 101 Okey'in kalan işleme/bitirme kurallarını ve yerel masa arayüzünü tamamlamak; Tavla'da mobil kullanım ve tam maç akışını iyileştirmek. Klasik Okey'de sonuç/puanlama ve bot seviyeleri de tamamlanacak.
+**Sıradaki teknik görevler:** 101 Okey'de joker destekli bot stratejileri, el sonu/ceza puanlaması ve kuralların tam varyant testlerini tamamlamak; kalan işleme/bitirme kurallarını ve yerel masa arayüzünü tamamlamak; Tavla'da mobil kullanım ve tam maç akışını iyileştirmek. Klasik Okey'de sonuç/puanlama ve bot seviyeleri de tamamlanacak.
 
 **Gelir modeli kararı:** Web ve mobil reklam gelirleri ürün kapsamına eklendi. Reklamlar aktif oyun sırasında gösterilmeyecek; ödüllü reklamlar isteğe bağlı ve yalnızca sanal ödüller için kullanılacaktır.

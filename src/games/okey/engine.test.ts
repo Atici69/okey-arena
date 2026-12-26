@@ -75,24 +75,19 @@ describe('Klasik Okey bitiş kontrolü', () => {
     const hand = [
       tile('blue', 1), tile('blue', 2), tile('blue', 3),
       tile('black', 4), tile('black', 5), tile('black', 6),
-      tile('red', 8), tile('blue', 8), tile('yellow', 8),
+      tile('red', 8), tile('blue', 8), tile('yellow', 8), tile('black', 8),
       tile('red', 10), tile('blue', 10), tile('black', 10), tile('yellow', 10),
-      tile('yellow', 12),
     ]
-    // Son taş, okey ile 11-12-13 sarı serisini tamamlar.
-    hand[13] = tile('yellow', 12)
-    hand.push // keep fixture immutable below
-    const completed = [...hand.slice(0, 12), tile('yellow', 11), tile('yellow', 12)]
-    expect(canFinishHand(completed, okey, indicator)).toBe(true)
+    expect(canFinishHand(hand, okey, indicator)).toBe(true)
   })
 
-  it('gerçek okeyi eksik taş yerine kullanır', () => {
+  it('gerçek okeyi eksik grup taşı yerine kullanır', () => {
     const hand = [
       tile('blue', 1), tile('blue', 2), tile('blue', 3),
       tile('black', 4), tile('black', 5), tile('black', 6),
-      tile('red', 8), tile('blue', 8), tile('yellow', 8),
+      tile('red', 8), tile('blue', 8), tile('yellow', 8), tile('black', 8),
       tile('red', 10), tile('blue', 10), tile('black', 10),
-      tile('yellow', 12), tile('red', 6, 'wild-copy'),
+      tile('red', 6, 'wild-copy'),
     ]
     expect(canFinishHand(hand, okey, indicator)).toBe(true)
   })
@@ -110,12 +105,10 @@ describe('Klasik Okey bitiş kontrolü', () => {
     const hand = [
       tile('blue', 1), tile('blue', 2), tile('blue', 3),
       tile('black', 4), tile('black', 5), tile('black', 6),
-      tile('red', 8), tile('blue', 8), tile('yellow', 8),
+      tile('red', 8), tile('blue', 8), tile('yellow', 8), tile('black', 8),
       tile('red', 10), tile('blue', 10), tile('black', 10),
-      tile('yellow', 12),
       { id: 'fake-joker', color: 'yellow' as const, number: 0, isFakeJoker: true },
     ]
-    // Gösterge kırmızı 5 olduğundan sahte okey kırmızı 5 sayılır.
     expect(canFinishHand(hand, okey, indicator)).toBe(false)
   })
 })

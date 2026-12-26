@@ -1,6 +1,8 @@
 import { evaluateMeld101, tilePenalty101 } from './engine'
 import type { Tile } from '../okey/types'
 
+export type BotDifficulty101 = 'easy' | 'medium' | 'hard'
+
 export interface BotOpening101 {
   melds: Tile[][]
   points: number
@@ -116,7 +118,7 @@ export function findBotOpening101(
   return best
 }
 
-function discardRisk101(tile: Tile, hand: Tile[], indicator: Tile, okey?: Tile): number {
+function discardRisk101(tile: Tile, hand: Tile[], indicator: Tile, okey?: Tile, difficulty: BotDifficulty101 = 'medium'): number {
   const face = effectiveFace(tile, indicator)
   if (!face) return Number.POSITIVE_INFINITY
 
@@ -137,7 +139,8 @@ function discardRisk101(tile: Tile, hand: Tile[], indicator: Tile, okey?: Tile):
     }
   }
 
-  return tilePenalty101(tile, indicator) - Math.min(connectionValue, 18)
+  const connectionWeight = difficulty === 'hard' ? 1.8 : difficulty === 'easy' ? 0.35 : 1
+  return tilePenalty101(tile, indicator) - Math.min(connectionValue * connectionWeight, difficulty === 'hard' ? 28 : 18)
 }
 
 export function chooseBotDiscard101(hand: Tile[], indicator: Tile, okey?: Tile): Tile | null {

@@ -115,13 +115,7 @@ export function rollBackgammonDice(
   return { ...state, dice: first === second ? [first, first, first, first] : [first, second] }
 }
 
-export function applyBackgammonMove(state: BackgammonState, move: BackgammonMove): BackgammonState {
-  if (state.winner) throw new Error('Oyun sona erdi.')
-  if (!state.dice.includes(move.die)) throw new Error('Bu zar kullanılabilir zarlar arasında değil.')
-  if (!getLegalMovesForDie(state, state.currentPlayer, move.die).some((legal) =>
-    legal.from === move.from && legal.to === move.to,
-  )) throw new Error('Geçersiz tavla hamlesi.')
-
+function applyMoveUnchecked(state: BackgammonState, move: BackgammonMove): BackgammonState {
   const next: BackgammonState = {
     ...state,
     points: state.points.map((point) => ({ ...point })),
@@ -159,6 +153,45 @@ export function applyBackgammonMove(state: BackgammonState, move: BackgammonMove
   next.dice.splice(next.dice.indexOf(move.die), 1)
   if (next.borneOff[player] === 15) next.winner = player
   return next
+}
+
+export function getLegalTurnSequences(state: BackgammonState): BackgammonMove[][] {
+  if (state.winner || state.dice.length === 0) return [[]]
+  const sequences: BackgammonMove[][] = []
+  for (const die of [...new Set(state.dice)]) {
+    for (const move of getLegalMovesForDie(state, state.currentPlayer, die)) {
+      const next = applyMoveUnchecked(state, move)
+      for (const tail of getLegalTurnSequences(next)) sequences.push([move, ...tail])
+    }
+  }
+  if (sequences.length === 0) return [[]]
+  const maximumMoves = Math.max(...sequences.map((sequence) => sequence.length))
+  let best = sequences.filter((sequence) => sequence.length === maximumMoves)
+
+  // If only one of two different dice can be played, the higher die is compulsory.
+  if (state.dice.length === 2 && new Set(state.dice).size === 2 && maximumMoves === 1) {
+    const higherDie = Math.max(...state.dice)
+    if (getLegalMovesForDie(state, state.currentPlayer, higherDie).length > 0) {
+      best = best.filter((sequence) => sequence[0]?.die === higherDie)
+    }
+  }
+  return best
+}
+
+export function getLegalNextMoves(state: BackgammonState): BackgammonMove[] {
+  const firstMoves = getLegalTurnSequences(state)
+    .filter((sequence) => sequence.length > 0)
+    .map((sequence) => sequence[0])
+  const unique = new Map(firstMoves.map((move) => [`${move.from}->${move.to}:${move.die}`, move]))
+  return [...unique.values()]
+}
+
+export function applyBackgammonMove(state: BackgammonState, move: BackgammonMove): BackgammonState {
+  const isAllowed = getLegalNextMoves(state).some((legal) =>
+    legal.from === move.from && legal.to === move.to && legal.die === move.die,
+  )
+  if (!isAllowed) throw new Error('Geçersiz hamle veya zar kullanım sırası.')
+  return applyMoveUnchecked(state, move)
 }
 
 export function finishBackgammonTurn(state: BackgammonState): BackgammonState {

@@ -118,8 +118,9 @@ function pairFace(tile: Tile, okey: Tile): { color: Tile['color']; number: numbe
 }
 
 /** One real okey can complete a pair with any single non-wild tile. */
-export function isPair101(tiles: Tile[], okey: Tile): boolean {
+export function isPair101(tiles: Tile[], okey?: Tile): boolean {
   if (tiles.length !== 2 || tiles[0].id === tiles[1].id) return false
+  if (!okey) return !tiles.some((tile) => tile.isFakeJoker) && tiles[0].color === tiles[1].color && tiles[0].number === tiles[1].number
   const first = pairFace(tiles[0], okey)
   const second = pairFace(tiles[1], okey)
   if (!first && !second) return false
@@ -150,7 +151,7 @@ export function findPairs101(tiles: Tile[], okey: Tile, requiredTileId?: string)
     if (group.length % 2 === 1) singles.push(group[group.length - 1])
   }
 
-  if (requiredTileId && singles.some((tile) => tile.id === requiredTileId) && wildcards.length > 0) {
+  if (requiredTileId) {\n    const requiredWildcardIndex = wildcards.findIndex((tile) => tile.id === requiredTileId)\n    if (requiredWildcardIndex > 0) wildcards.unshift(wildcards.splice(requiredWildcardIndex, 1)[0])\n  }\n\n  if (requiredTileId && singles.some((tile) => tile.id === requiredTileId) && wildcards.length > 0) {
     const requiredIndex = singles.findIndex((tile) => tile.id === requiredTileId)
     const [required] = singles.splice(requiredIndex, 1)
     const wildcard = wildcards.shift()!
@@ -171,7 +172,7 @@ export function findPairs101(tiles: Tile[], okey: Tile, requiredTileId?: string)
 }
 
 export function canOpenDouble101(pairs: Tile[][], minimumPairs = 5, okey?: Tile): boolean {
-  if (minimumPairs < 1 || pairs.length < minimumPairs || !okey || !pairs.every((pair) => isPair101(pair, okey))) return false
+  if (minimumPairs < 1 || pairs.length < minimumPairs || !pairs.every((pair) => isPair101(pair, okey))) return false
   const tileIds = pairs.flat().map((tile) => tile.id)
   return new Set(tileIds).size === tileIds.length
 }

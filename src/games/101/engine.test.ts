@@ -113,6 +113,18 @@ describe('101 Okey kural motoru', () => {
     expect(found?.some((pair) => pair.some((item) => item.id === realOkey.id) && pair.some((item) => singles.some((single) => single.id === item.id)))).toBe(true)
   })
 
+  it('iki gerçek okeyi iki ayrı taşla çiftleyerek beş çift oluşturur', () => {
+    const jokers = [tile('red', 6, 'real-pair-joker-a'), tile('red', 6, 'real-pair-joker-b')]
+    const naturalPairs = Array.from({ length: 4 }, (_, index) => [
+      tile('blue', index + 1, `two-joker-pair-${index}-a`),
+      tile('blue', index + 1, `two-joker-pair-${index}-b`),
+    ])
+    const found = findPairs101([...jokers, ...naturalPairs.flat()], okey)
+    expect(found).toHaveLength(5)
+    expect(found?.flat()).toHaveLength(10)
+    expect(found?.filter((pair) => pair.some((item) => jokers.some((joker) => joker.id === item.id)))).toHaveLength(2)
+  })
+
   it('sahte okeyi temsil ettiği okey taşıyla geçerli çift sayar', () => {
     const fake: Tile = { id: 'fake-pair', color: 'yellow', number: 0, isFakeJoker: true }
     const representedOkey = tile('red', 6, 'represented-okey')

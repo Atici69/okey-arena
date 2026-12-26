@@ -21,7 +21,7 @@ Okey Arena; modern, şık ve gerçekçi bir oyun deneyimini web tarayıcıların
 
 ### 2.1 Klasik Okey
 - Dört oyunculu masa ve 106 taşlık takım.
-- Taş dağıtımı, gösterge, okey ve sahte okey kuralları.
+- Taş dağıtımı, gösterge ve okey kuralları; sahte okey göstergeyi değil okey taşının yüzünü temsil eder.
 - Taş çekme, önceki oyuncunun attığı taşı alma ve taş atma.
 - Geçerli dizilimler, 12-13-1 özel serisi, yedi çiftle bitiş ve normal bitiş.
 - Oyun/masa ayarları ve yapılandırılabilir puanlama.
@@ -29,8 +29,10 @@ Okey Arena; modern, şık ve gerçekçi bir oyun deneyimini web tarayıcıların
 
 ### 2.2 101 Okey
 - Dört oyunculu masa ve 106 taşlık takım.
-- Seri ve grup/per oluşturma.
+- Seri ve grup/per oluşturma; sahte okey okey taşının yüzünü temsil eder ve ceza puanı bu sayıdan hesaplanır.
 - 101 puanla açma, çift açma ve masaya işleme.
+- Atılan taşı yalnızca aynı turda geçerli açılışta veya masadaki pere işlemede kullanabilecek oyuncu alabilir; alınan taş aynı turda kullanılmalıdır.
+- 101 serilerinde 12-13-1 dönüşü geçerli değildir.
 - Açma koşulları, elden bitme ve diğer bitiş türleri.
 - Taş sayımı, açamama/elde kalma cezaları ve sonuç hesaplama.
 - Masa başlamadan önce açıkça gösterilen kural seçenekleri.
@@ -206,7 +208,7 @@ Sonraki aşama:
 - [x] El kontrolü ve bitiş doğrulaması (14 taşlık per kontrolü, yedi çift, 12-13-1 geçerli; 13-1-2 geçersiz)
 - [x] Normal bitiş ve okey atarak bitiş için varsayılan sonuç/ceza puanı (normal 2, okey atışı 4; masa varyantları ayrıca yapılandırılacak)
 - [x] Dört kişilik yerel oyun ekranı (3 otomatik bilgisayar rakibiyle demo)
-- [x] Kural motoru testleri (dağıtım, bitiş ve tur testleri)
+- [x] Kural motoru testleri (dağıtım, yedi çift, 12-13-1 / 13-1-2 bitişi, sahte okey ve tur testleri)
 
 ### Aşama 2 — Bilgisayar rakipleri
 - [x] Temel bilgisayar rakibi (taş potansiyeli ve otomatik tur)
@@ -226,6 +228,8 @@ Sonraki aşama:
 - [x] Normal bitişte kazanan tespiti ve varsayılan el ceza puanları (açmış oyuncu elde kalan taş toplamı, açmamış oyuncu 202; masa varyantları ayrıca yapılandırılacak)
 - [x] Yerel 101 masa ekranı ve üç temel botun otomatik turu (ilk demo)
 - [x] Botların doğal perlerle 101 açılışı araması ve açılmış perlere taş işleme (ilk strateji)
+- [x] Atılan taşı yalnızca aynı turda açılışta/işlemede kullanma kuralının bot ve oyuncu akışında uygulanması
+- [x] Sahte okeyin okey yüzüyle değerlendirilmesi ve 101 ceza puanına doğru yansıması
 - [x] Botların seri/grup bağlantılarını koruyan taş atma ve gerçek okeyi elde tutma önceliği
 - [x] Botun 101 açılışında gerçek okeyi joker olarak kullanabilmesi (ilk strateji ve test)
 - [ ] Çift açılışında joker varyantları, özel bitiş türleri ve tam oyun sonu testleri

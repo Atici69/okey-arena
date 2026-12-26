@@ -123,7 +123,37 @@ export function findBotOpening101(
   return best
 }
 
-export function chooseBotDiscard101(hand: Tile[], indicator: Tile): Tile | null {
+function discardRisk101(tile: Tile, hand: Tile[], indicator: Tile, okey?: Tile): number {
+  const face = effectiveFace(tile, indicator)
+  if (!face) return Number.POSITIVE_INFINITY
+
+  // Keep the real okey whenever possible: it can complete many different melds.
+  const isRealOkey = Boolean(okey && !tile.isFakeJoker &&
+    tile.color === okey.color && tile.number === okey.number)
+  if (isRealOkey) return -1000
+
+  let connectionValue = 0
+  for (const other of hand) {
+    if (other.id === tile.id) continue
+    const otherFace = effectiveFace(other, indicator)
+    if (!otherFace) continue
+
+    if (face.color === otherFace.color && Math.abs(face.number - otherFace.number) <= 2) {
+      connectionValue += 5
+    }
+    if (face.number === otherFace.number && face.color !== otherFace.color) {
+      connectionValue += 4
+    }
+  }
+
+  // Higher penalty tiles are attractive discards, but tiles connected to
+  // possible runs/groups are protected so the bot does not break useful hands.
+  return tilePenalty101(tile, indicator) - Math.min(connectionValue, 18)
+}
+
+export function chooseBotDiscard101(hand: Tile[], indicator: Tile, okey?: Tile): Tile | null {
   if (hand.length === 0) return null
-  return [...hand].sort((a, b) => tilePenalty101(b, indicator) - tilePenalty101(a, indicator))[0]
+  return [...hand].sort(
+    (a, b) => discardRisk101(b, hand, indicator, okey) - discardRisk101(a, hand, indicator, okey),
+  )[0]
 }

@@ -2,9 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Tile } from '../okey/types'
 import {
   canOpen101,
-  canOpenDouble101,
   evaluateMeld101,
-  isPair101,
   tilePenalty101,
 } from './engine'
 import {

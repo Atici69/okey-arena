@@ -74,6 +74,24 @@ describe('Klasik Okey tur yönetimi', () => {
     expect(() => discardFromHand(fixture(), 'a', 'not-in-hand')).toThrow('Atılacak taş oyuncunun elinde bulunamadı.')
   })
 
+
+  it('gerçek okey atarak bitişte ceza puanlarını ikiye katlar', () => {
+    const state = fixture()
+    const winningOkey = { id: 'winning-okey', color: 'blue' as const, number: 8, isFakeJoker: false }
+    state.hands[0].tiles[0] = winningOkey
+    const next = discardFromHand(state, 'a', winningOkey.id, true, winningOkey)
+    expect(next.result).toEqual({
+      winnerId: 'a',
+      finishType: 'okey',
+      penalties: { a: 0, b: 4, c: 4, d: 4 },
+    })
+  })
+
+  it('kazanan oyuncu masada değilse sonuç üretmez', async () => {
+    const { calculateOkeyRoundResult } = await import('./turns')
+    expect(() => calculateOkeyRoundResult(['a', 'b', 'c', 'd'], 'x', tile('finish'), tile('okey'))).toThrow()
+  })
+
   it('oyuncu ve el verileri önceki durumdan bağımsız kopyalanır', () => {
     const state = fixture()
     const next = discardFromHand(state, 'a', 'a-0')
@@ -82,9 +100,14 @@ describe('Klasik Okey tur yönetimi', () => {
     expect(next.hands[0].tiles).toHaveLength(14)
   })
   it('kazanan oyuncuyu kaydeder ve oyunu bitirir', () => {
-    const next = discardFromHand(fixture(), 'a', 'a-0', true)
+    const next = discardFromHand(fixture(), 'a', 'a-0', true, { id: 'okey', color: 'blue', number: 8, isFakeJoker: false })
     expect(next.finished).toBe(true)
     expect(next.winnerId).toBe('a')
+    expect(next.result).toEqual({
+      winnerId: 'a',
+      finishType: 'normal',
+      penalties: { a: 0, b: 2, c: 2, d: 2 },
+    })
     expect(() => drawFromWall(next, 'b')).toThrow('Oyun sona erdi.')
   })
 

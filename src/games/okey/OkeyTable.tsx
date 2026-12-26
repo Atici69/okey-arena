@@ -88,7 +88,7 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
     const remaining = hand.filter((item) => item.id !== selected)
     if (remaining.length === hand.length) return
     const won = canFinishHand(remaining, okey, indicator)
-    const next = discardFromHand(game, 'you', selected, won)
+    const next = discardFromHand(game, 'you', selected, won, okey)
     setGame(next)
     setSelected(null)
     setTurn((value) => value + 1)
@@ -133,6 +133,11 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
         </div>
         <div className="table-seat seat-bottom"><span className="seat-avatar player-avatar">S</span><div><b>Sen</b><small>{game.winnerId === 'you' ? 'ELİ KAZANDIN' : game.finished ? 'EL BİTTİ' : isHumanTurn ? 'Sıra sende' : 'Sıranı bekle'}</small></div><span className="seat-count">{hand.length} taş</span></div>
       </div>
+      {game.result && <section className="okey-round-result">
+        <div><strong>EL SONUCU</strong><span>{game.result.winnerId === 'you' ? 'Tebrikler, eli kazandın!' : game.result.winnerId === 'bot-1' ? 'Arda eli kazandı.' : game.result.winnerId === 'bot-2' ? 'Deniz eli kazandı.' : 'Emre eli kazandı.'}</span></div>
+        <small>{game.result.finishType === 'okey' ? 'OKEY ATARAK BİTİŞ · ÇİFTE CEZA' : 'NORMAL BİTİŞ'} · Ceza puanları</small>
+        <div className="okey-round-scores">{game.playerIds.map((playerId) => <div key={playerId}><span>{playerId === 'you' ? 'Sen' : playerId === 'bot-1' ? 'Arda' : playerId === 'bot-2' ? 'Deniz' : 'Emre'}</span><b>{game.result?.penalties[playerId] ?? 0} puan</b></div>)}</div>
+      </section>}
       <div className="hand-panel">
         <div className="hand-heading"><div><span className="eyebrow">OYUNCU ELİ</span><h3>Taşların <small>{hand.length} / 15</small></h3></div><button className="sort-hand" onClick={() => setGame((current) => ({ ...current, hands: current.hands.map((item) => item.playerId === 'you' ? { ...item, tiles: sortHand(item.tiles) } : item) }))}>Taşları sırala</button></div>
         <div className="player-hand">

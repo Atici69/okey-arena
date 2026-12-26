@@ -28,7 +28,11 @@ function combinations<T>(items: T[], count: number): T[][] {
   return result
 }
 
-/** Finds a high-scoring set of disjoint natural melds for a bot's first opening. */
+function isRealOkey(tile: Tile, okey: Tile): boolean {
+  return !tile.isFakeJoker && tile.color === okey.color && tile.number === okey.number
+}
+
+/** Finds disjoint opening melds; real okey tiles may fill any missing face. */
 export function findBotOpening101(
   hand: Tile[],
   okey: Tile,
@@ -36,16 +40,20 @@ export function findBotOpening101(
   minimumPoints = 101,
 ): BotOpening101 | null {
   const candidates: BotOpening101[] = []
+  const wildcards = hand.filter((tile) => isRealOkey(tile, okey))
   const buckets = new Map<string, Tile[]>()
-
   for (const tile of hand) {
-    // Real okey is kept as a flexible resource for later turns; this first
-    // strategy deliberately builds deterministic natural melds.
-    if (!tile.isFakeJoker && tile.color === okey.color && tile.number === okey.number) continue
+    if (isRealOkey(tile, okey)) continue
     const face = effectiveFace(tile, indicator)
     if (!face) continue
     const key = `${face.color}:${face.number}`
     buckets.set(key, [...(buckets.get(key) ?? []), tile])
+  }
+
+  const addCandidate = (meld: Tile[]) => {
+    if (meld.length < 3 || new Set(meld.map((tile) => tile.id)).size !== meld.length) return
+    const evaluation = evaluateMeld101(meld, okey, indicator)
+    if (evaluation.valid) candidates.push({ melds: [meld], points: evaluation.points })
   }
 
   const colors: Tile['color'][] = ['red', 'blue', 'black', 'yellow']
@@ -53,27 +61,12 @@ export function findBotOpening101(
     for (let start = 1; start <= 13; start += 1) {
       const selected: Tile[] = []
       const buildRuns = (number: number) => {
-        if (number > 13) {
-          if (selected.length >= 3) {
-            for (let length = 3; length <= selected.length; length += 1) {
-              const meld = selected.slice(0, length)
-              const evaluation = evaluateMeld101(meld, okey, indicator)
-              if (evaluation.valid) candidates.push({ melds: [meld], points: evaluation.points })
-            }
-          }
-          return
-        }
-        const options = buckets.get(`${color}:${number}`) ?? []
-        if (options.length === 0) {
-          if (selected.length >= 3) {
-            for (let length = 3; length <= selected.length; length += 1) {
-              const meld = selected.slice(0, length)
-              const evaluation = evaluateMeld101(meld, okey, indicator)
-              if (evaluation.valid) candidates.push({ melds: [meld], points: evaluation.points })
-            }
-          }
-          return
-        }
+        if (selected.length >= 3) addCandidate([...selected])
+        if (number > 13) return
+        const options = [
+          ...(buckets.get(`${color}:${number}`) ?? []),
+          ...wildcards,
+        ].filter((tile) => !selected.some((chosen) => chosen.id === tile.id))
         for (const tile of options) {
           selected.push(tile)
           buildRuns(number + 1)
@@ -85,12 +78,12 @@ export function findBotOpening101(
   }
 
   for (let number = 1; number <= 13; number += 1) {
-    const byColor = colors.flatMap((color) => buckets.get(`${color}:${number}`) ?? [])
+    const options = [
+      ...colors.flatMap((color) => buckets.get(`${color}:${number}`) ?? []),
+      ...wildcards,
+    ]
     for (const size of [3, 4]) {
-      for (const meld of combinations(byColor, size)) {
-        const evaluation = evaluateMeld101(meld, okey, indicator)
-        if (evaluation.valid) candidates.push({ melds: [meld], points: evaluation.points })
-      }
+      for (const meld of combinations(options, size)) addCandidate(meld)
     }
   }
 
@@ -127,10 +120,8 @@ function discardRisk101(tile: Tile, hand: Tile[], indicator: Tile, okey?: Tile):
   const face = effectiveFace(tile, indicator)
   if (!face) return Number.POSITIVE_INFINITY
 
-  // Keep the real okey whenever possible: it can complete many different melds.
-  const isRealOkey = Boolean(okey && !tile.isFakeJoker &&
-    tile.color === okey.color && tile.number === okey.number)
-  if (isRealOkey) return -1000
+  const realOkey = Boolean(okey && isRealOkey(tile, okey))
+  if (realOkey) return -1000
 
   let connectionValue = 0
   for (const other of hand) {
@@ -146,8 +137,6 @@ function discardRisk101(tile: Tile, hand: Tile[], indicator: Tile, okey?: Tile):
     }
   }
 
-  // Higher penalty tiles are attractive discards, but tiles connected to
-  // possible runs/groups are protected so the bot does not break useful hands.
   return tilePenalty101(tile, indicator) - Math.min(connectionValue, 18)
 }
 

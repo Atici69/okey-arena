@@ -1,0 +1,169 @@
+import { canOpen101, canOpenDouble101 } from './engine'
+import { createRound, shuffleTiles } from '../okey/engine'
+import type { Tile } from '../okey/types'
+
+export interface Player101 {
+  playerId: string
+  tiles: Tile[]
+  opened: boolean
+  tableMelds: Tile[][]
+  tablePairs: Tile[][]
+}
+
+export interface GameState101 {
+  playerIds: string[]
+  players: Player101[]
+  indicator: Tile
+  okey: Tile
+  wall: Tile[]
+  discard: Tile[]
+  currentPlayerIndex: number
+  hasDrawn: boolean
+  finished: boolean
+  winnerId: string | null
+}
+
+function copyState(state: GameState101): GameState101 {
+  return {
+    ...state,
+    playerIds: [...state.playerIds],
+    players: state.players.map((player) => ({
+      ...player,
+      tiles: [...player.tiles],
+      tableMelds: player.tableMelds.map((meld) => [...meld]),
+      tablePairs: player.tablePairs.map((pair) => [...pair]),
+    })),
+    wall: [...state.wall],
+    discard: [...state.discard],
+  }
+}
+
+export function createGameState101(
+  playerIds: string[],
+  firstPlayerId: string,
+  random: () => number = Math.random,
+): GameState101 {
+  if (playerIds.length !== 4 || new Set(playerIds).size !== 4) {
+    throw new Error('101 Okey masası dört farklı oyuncudan oluşmalıdır.')
+  }
+  const firstIndex = playerIds.indexOf(firstPlayerId)
+  if (firstIndex < 0) throw new Error('İlk oyuncu masada bulunmalıdır.')
+
+  const round = createRound(random)
+  const shuffled = shuffleTiles(round.tiles, random)
+  let cursor = 0
+  const players = playerIds.map((playerId, index) => {
+    const count = index === firstIndex ? 22 : 21
+    const tiles = shuffled.slice(cursor, cursor + count)
+    cursor += count
+    return { playerId, tiles, opened: false, tableMelds: [], tablePairs: [] }
+  })
+
+  return {
+    playerIds: [...playerIds],
+    players,
+    indicator: round.indicator,
+    okey: round.okey,
+    wall: shuffled.slice(cursor),
+    discard: [],
+    currentPlayerIndex: firstIndex,
+    // The starting player receives 22 tiles and discards without drawing.
+    hasDrawn: true,
+    finished: false,
+    winnerId: null,
+  }
+}
+
+function assertCurrentTurn(state: GameState101, playerId: string): void {
+  if (state.finished) throw new Error('Oyun sona erdi.')
+  if (state.playerIds[state.currentPlayerIndex] !== playerId) throw new Error('Sıra bu oyuncuda değil.')
+}
+
+export function draw101FromWall(state: GameState101, playerId: string): GameState101 {
+  assertCurrentTurn(state, playerId)
+  if (state.hasDrawn) throw new Error('Bu tur zaten taş çekildi.')
+  if (state.wall.length === 0) throw new Error('Ortadaki taşlar bitti.')
+  const next = copyState(state)
+  next.players[next.currentPlayerIndex].tiles.push(next.wall.shift()!)
+  next.hasDrawn = true
+  return next
+}
+
+export function draw101FromDiscard(state: GameState101, playerId: string): GameState101 {
+  assertCurrentTurn(state, playerId)
+  if (state.hasDrawn) throw new Error('Bu tur zaten taş çekildi.')
+  if (state.discard.length === 0) throw new Error('Alınabilecek atılmış taş yok.')
+  const next = copyState(state)
+  next.players[next.currentPlayerIndex].tiles.push(next.discard.pop()!)
+  next.hasDrawn = true
+  return next
+}
+
+export function open101Melds(
+  state: GameState101,
+  playerId: string,
+  melds: Tile[][],
+): GameState101 {
+  assertCurrentTurn(state, playerId)
+  if (!state.hasDrawn) throw new Error('Per açmadan önce bu tur taş çekilmelidir.')
+  const player = state.players[state.currentPlayerIndex]
+  if (player.opened) throw new Error('Oyuncu bu elde zaten açılış yaptı.')
+  const available = new Map(player.tiles.map((tile) => [tile.id, tile]))
+  const flattened = melds.flat()
+  if (flattened.some((tile) => !available.has(tile.id))) throw new Error('Açılacak taşlar oyuncunun elinde bulunmalıdır.')
+  if (!canOpen101(melds, state.okey, state.indicator)) throw new Error('Perlerin toplamı 101 puana ulaşmıyor veya geçersiz per var.')
+
+  const next = copyState(state)
+  const nextPlayer = next.players[next.currentPlayerIndex]
+  const usedIds = new Set(flattened.map((tile) => tile.id))
+  nextPlayer.tiles = nextPlayer.tiles.filter((tile) => !usedIds.has(tile.id))
+  nextPlayer.tableMelds.push(...melds.map((meld) => [...meld]))
+  nextPlayer.opened = true
+  return next
+}
+
+export function open101Double(
+  state: GameState101,
+  playerId: string,
+  pairs: Tile[][],
+): GameState101 {
+  assertCurrentTurn(state, playerId)
+  if (!state.hasDrawn) throw new Error('Çift açmadan önce bu tur taş çekilmelidir.')
+  const player = state.players[state.currentPlayerIndex]
+  if (player.opened) throw new Error('Oyuncu bu elde zaten açılış yaptı.')
+  const available = new Map(player.tiles.map((tile) => [tile.id, tile]))
+  const flattened = pairs.flat()
+  if (flattened.some((tile) => !available.has(tile.id))) throw new Error('Açılacak çiftler oyuncunun elinde bulunmalıdır.')
+  if (!canOpenDouble101(pairs)) throw new Error('Çift açılışı için en az beş geçerli çift gerekir.')
+
+  const next = copyState(state)
+  const nextPlayer = next.players[next.currentPlayerIndex]
+  const usedIds = new Set(flattened.map((tile) => tile.id))
+  nextPlayer.tiles = nextPlayer.tiles.filter((tile) => !usedIds.has(tile.id))
+  nextPlayer.tablePairs.push(...pairs.map((pair) => [...pair]))
+  nextPlayer.opened = true
+  return next
+}
+
+export function discard101FromHand(
+  state: GameState101,
+  playerId: string,
+  tileId: string,
+): GameState101 {
+  assertCurrentTurn(state, playerId)
+  if (!state.hasDrawn) throw new Error('Taş atmadan önce taş çekilmelidir.')
+  const next = copyState(state)
+  const player = next.players[next.currentPlayerIndex]
+  const tileIndex = player.tiles.findIndex((tile) => tile.id === tileId)
+  if (tileIndex < 0) throw new Error('Atılacak taş oyuncunun elinde bulunamadı.')
+  const [discarded] = player.tiles.splice(tileIndex, 1)
+  next.discard.push(discarded)
+  if (player.opened && player.tiles.length === 0) {
+    next.finished = true
+    next.winnerId = playerId
+    return next
+  }
+  next.currentPlayerIndex = (next.currentPlayerIndex + 1) % next.playerIds.length
+  next.hasDrawn = false
+  return next
+}

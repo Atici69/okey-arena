@@ -53,7 +53,7 @@ export function createRound(random: () => number = Math.random): OkeyRound {
   const tiles = shuffleTiles(createTileSet(), random)
   const indicator = tiles.find((tile) => !tile.isFakeJoker)!
   const okey = getNextTile(indicator)
-  return { tiles, indicator, okey }
+  return { tiles: tiles.filter((tile) => tile.id !== indicator.id), indicator, okey }
 }
 
 export function dealHands(round: OkeyRound, playerIds: string[], firstPlayerId: string): PlayerHand[] {
@@ -67,17 +67,11 @@ export function dealHands(round: OkeyRound, playerIds: string[], firstPlayerId: 
   const hands = new Map(playerIds.map((playerId) => [playerId, [] as Tile[]]))
   let cursor = 0
 
-  for (let pass = 0; pass < 5; pass += 1) {
-    for (const playerId of playerIds) {
-      hands.get(playerId)!.push(round.tiles[cursor++])
-    }
-  }
   for (const playerId of playerIds) {
-    hands.get(playerId)!.push(round.tiles[cursor++])
+    const count = playerId === firstPlayerId ? 15 : 14
+    hands.get(playerId)!.push(...round.tiles.slice(cursor, cursor + count))
+    cursor += count
   }
-
-  const firstHand = hands.get(firstPlayerId)!
-  firstHand.push(round.tiles[cursor++], round.tiles[cursor++])
 
   return playerIds.map((playerId) => ({
     playerId,

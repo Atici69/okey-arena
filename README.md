@@ -225,6 +225,7 @@ Sonraki aşama:
 - [ ] Tam el sonu ve kazanan puanlaması
 - [x] Yerel 101 masa ekranı ve üç temel botun otomatik turu (ilk demo)
 - [x] Botların doğal perlerle 101 açılışı araması ve açılmış perlere taş işleme (ilk strateji)
+- [x] Botların seri/grup bağlantılarını koruyan taş atma ve gerçek okeyi elde tutma önceliği
 - [ ] Joker destekli gelişmiş bot stratejisi ve tam oyun sonu testleri
 
 ### Aşama 4 — Tavla

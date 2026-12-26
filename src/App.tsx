@@ -24,7 +24,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const [showTable, setShowTable] = useState(false)
-  const [showPreview, setShowPreview] = useState<GameKey | null>(null)
+  const [showPreview, setShowPreview] = useState<Exclude<GameKey, 'okey'> | null>(null)
 
   const chooseGame = (key: GameKey) => {
     setActiveGame(key)

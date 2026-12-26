@@ -121,10 +121,10 @@ export function canOpenDouble101(pairs: Tile[][], minimumPairs = 5): boolean {
   return new Set(tileIds).size === tileIds.length
 }
 
-export function tilePenalty101(tile: Tile, indicator: Tile): number {
+export function tilePenalty101(tile: Tile, okey: Tile): number {
   return naturalTile(tile, okey).number
 }
 
-export function handPenalty101(tiles: Tile[], indicator: Tile): number {
-  return tiles.reduce((total, tile) => total + tilePenalty101(tile, indicator), 0)
+export function handPenalty101(tiles: Tile[], okey: Tile): number {
+  return tiles.reduce((total, tile) => total + tilePenalty101(tile, okey), 0)
 }

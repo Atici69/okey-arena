@@ -77,6 +77,16 @@ after(async () => {
   }
 })
 
+
+test('health endpoint reports service readiness without exposing room details', async () => {
+  const response = await fetch(`${endpoint}/health`)
+  assert.equal(response.status, 200)
+  const body = await response.json() as Record<string, unknown>
+  assert.equal(body.ok, true)
+  assert.equal(body.service, 'okey-arena-game-server')
+  assert.equal(typeof body.activeRooms, 'number')
+})
+
 test('iki farklı istemci aynı Tavla masasına katılır ve sunucu sırasını doğrular', async () => {
   const host = await connectClient()
   const guest = await connectClient()
@@ -85,6 +95,9 @@ test('iki farklı istemci aynı Tavla masasına katılır ve sunucu sırasını 
   assert.match(created.roomId, /^[A-F0-9]{8}$/)
   assert.equal(created.player, 'white')
   assert.equal(typeof created.seatToken, 'string')
+  const duplicateRoom = await emitAck<Record<string, any>>(host, 'room:create')
+  assert.equal(duplicateRoom.ok, false)
+  assert.equal(duplicateRoom.error, 'Zaten bir masadasınız.')
 
   const joined = await emitAck<Record<string, any>>(guest, 'room:join', { roomId: created.roomId })
   assert.equal(joined.ok, true)

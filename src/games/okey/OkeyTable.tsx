@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, CircleHelp, RotateCcw, Send, Sparkles } from 'lucide-react'
-import { createRound, dealHands, sortHand } from './engine'
+import { createRound, dealRound, sortHand } from './engine'
 import type { Tile, TileColor } from './types'
 
 const colors: Record<TileColor, string> = { red: '#cf5148', blue: '#4384bd', black: '#303a35', yellow: '#d59a38' }
 
 function makeDemo() {
   const round = createRound()
-  const hands = dealHands(round, ['you', 'bot-1', 'bot-2', 'bot-3'], 'you')
+  const dealt = dealRound(round, ['you', 'bot-1', 'bot-2', 'bot-3'], 'you')
   return {
-    hand: sortHand(hands[0].tiles),
-    wall: round.tiles.slice(57),
+    hand: sortHand(dealt.hands[0].tiles),
+    wall: dealt.wall,
     indicator: round.indicator,
     okey: round.okey,
   }

@@ -249,7 +249,6 @@ Sonraki aşama:
 - [ ] İsteğe bağlı katlama küpü
 - [x] Kolay/orta/zor seviyeli yerel bilgisayar rakibi ve yasal hamle dizisi seçimi
 - [x] Bilgisayara karşı / iki oyunculu maç seçimi ve bot stratejisi testleri
-- [ ] İsteğe bağlı katlama küpü
 
 ### Aşama 5 — Hesap ve sosyal altyapı
 - [ ] Kayıt, giriş ve misafir deneyimi

@@ -24,10 +24,34 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
   const [difficulty, setDifficulty] = useState<BackgammonDifficulty>('medium')
   const [selected, setSelected] = useState<number | 'bar' | null>(null)
   const [message, setMessage] = useState('Beyaz başlıyor. Zarları at ve hamleni seç.')
+  const [matchScore, setMatchScore] = useState({ white: 0, black: 0 })
+  const [matchWinner, setMatchWinner] = useState<'white' | 'black' | null>(null)
   const legalMoves = useMemo(() => getLegalNextMoves(state), [state])
   const current = state.currentPlayer
   const movesFromSelected = legalMoves.filter((move) => move.from === selected)
   const result = getBackgammonResult(state)
+
+  const startNextGame = () => {
+    if (!result) return
+    const updated = { ...matchScore, [result.winner]: matchScore[result.winner] + result.points }
+    setMatchScore(updated)
+    setSelected(null)
+    if (updated[result.winner] >= 5) {
+      setMatchWinner(result.winner)
+      setMessage(`${result.winner === 'white' ? 'Beyaz' : 'Siyah'} maçı kazandı!`)
+      return
+    }
+    setState(createBackgammonState(result.winner === 'white' ? 'black' : 'white'))
+    setMessage('Yeni oyun başladı. İlk zar sırası değişti.')
+  }
+
+  const resetMatch = () => {
+    setMatchScore({ white: 0, black: 0 })
+    setMatchWinner(null)
+    setState(createBackgammonState())
+    setSelected(null)
+    setMessage('Yeni maç başladı. Beyaz başlıyor.')
+  }
 
   useEffect(() => {
     if (!botMode || state.currentPlayer !== 'black' || state.winner) return
@@ -135,8 +159,8 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
     <div className="content bg-game">
       <button className="text-button" onClick={onExit}>← Oyunlara dön</button>
       <div className="bg-game-heading">
-        <div><div className="eyebrow">OKEY ARENA · TAVLA</div><h1>Tavla masası</h1><p>{message}</p><div className="bg-mode-controls"><button className={botMode ? 'active' : ''} onClick={() => { setBotMode(true); setState(createBackgammonState()); setSelected(null); setMessage('Beyaz sensin. Siyah bilgisayar rakibi.') }}>Bilgisayara karşı</button><button className={!botMode ? 'active' : ''} onClick={() => { setBotMode(false); setState(createBackgammonState()); setSelected(null); setMessage('Yerel iki oyunculu oyun başladı.') }}>İki oyuncu</button>{botMode && <select aria-label="Bot seviyesi" value={difficulty} onChange={(event) => setDifficulty(event.target.value as BackgammonDifficulty)}><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select>}</div></div>
-        <div className="bg-turn-pill"><i className={current === 'white' ? 'white-dot' : 'black-dot'} />{current === 'white' ? 'Beyaz' : 'Siyah'} sırası</div>
+        <div><div className="eyebrow">OKEY ARENA · TAVLA</div><h1>Tavla masası</h1><p>{message}</p><div className="bg-mode-controls"><button className={botMode ? 'active' : ''} onClick={() => { setBotMode(true); resetMatch(); setMessage('Beyaz sensin. Siyah bilgisayar rakibi.') }}>Bilgisayara karşı</button><button className={!botMode ? 'active' : ''} onClick={() => { setBotMode(false); resetMatch(); setMessage('Yerel iki oyunculu oyun başladı.') }}>İki oyuncu</button>{botMode && <select aria-label="Bot seviyesi" value={difficulty} onChange={(event) => setDifficulty(event.target.value as BackgammonDifficulty)}><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select>}</div></div>
+        <div className="bg-turn-pill"><i className={current === 'white' ? 'white-dot' : 'black-dot'} />{current === 'white' ? 'Beyaz' : 'Siyah'} sırası · Maç {matchScore.white}–{matchScore.black} (5 puan)</div>
       </div>
       <section className="bg-board-shell">
         <div className="bg-board">
@@ -166,7 +190,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
         </div>
       </section>
       <div className="bg-legend"><span><i className="bg-checker checker-white" /> Beyaz: {state.points.reduce((sum, point) => sum + (point.owner === 'white' ? point.count : 0), 0)} pul</span><span><i className="bg-checker checker-black" /> Siyah: {state.points.reduce((sum, point) => sum + (point.owner === 'black' ? point.count : 0), 0)} pul</span></div>
-      {result && <div className="bg-result"><strong>{result.winner === 'white' ? 'Beyaz' : 'Siyah'} kazandı!</strong><span>{result.type} · {result.points} puan</span><button onClick={() => { setState(createBackgammonState()); setSelected(null); setMessage('Yeni oyun başladı. Beyaz başlıyor.') }}>Yeni oyun</button></div>}
+      {result && <div className="bg-result"><strong>{result.winner === 'white' ? 'Beyaz' : 'Siyah'} kazandı!</strong><span>{result.type === 'single' ? 'Tek oyun' : result.type === 'gammon' ? 'Mars' : 'Katmerli mars'} · {result.points} puan</span>{matchWinner ? <><strong>{matchWinner === 'white' ? 'Beyaz' : 'Siyah'} maçı kazandı!</strong><button onClick={resetMatch}>Yeni maç</button></> : <button onClick={startNextGame}>Sonraki oyun</button>}</div>}
       <p className="table-note">{botMode ? "Bilgisayar rakibi seçilen seviyede yasal hamleler yapar." : "Bu sürüm aynı cihazda iki oyunculu yerel demodur."} Çevrimiçi eşleşme ve sunucu tabanlı oyun henüz eklenmedi.</p>
     </div>
   )

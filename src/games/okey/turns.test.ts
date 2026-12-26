@@ -81,4 +81,11 @@ describe('Klasik Okey tur yönetimi', () => {
     expect(state.hands[0].tiles).toHaveLength(15)
     expect(next.hands[0].tiles).toHaveLength(14)
   })
+  it('kazanan oyuncuyu kaydeder ve oyunu bitirir', () => {
+    const next = discardFromHand(fixture(), 'a', 'a-0', true)
+    expect(next.finished).toBe(true)
+    expect(next.winnerId).toBe('a')
+    expect(() => drawFromWall(next, 'b')).toThrow('Oyun sona erdi.')
+  })
+
 })

@@ -144,48 +144,42 @@ export function findPairs101(tiles: Tile[], okey: Tile, requiredTileId?: string)
 
   const pairs: Tile[][] = []
   if (requiredTileId) {
-    const requiredWildcardIndex = wildcards.findIndex((tile) => tile.id === requiredTileId)
-    if (requiredWildcardIndex >= 0) {
-      const [required] = wildcards.splice(requiredWildcardIndex, 1)
-      const partnerGroup = [...groups.values()].find((group) => group.length % 2 === 1)
-        ?? [...groups.values()].find((group) => group.length > 0)
-      if (!partnerGroup) return null
-      const partnerIndex = partnerGroup.length % 2 === 1 ? partnerGroup.length - 1 : 0
-      const [partner] = partnerGroup.splice(partnerIndex, 1)
-      pairs.push([required, partner])
+    const wildcardIndex = wildcards.findIndex((tile) => tile.id === requiredTileId)
+    if (wildcardIndex >= 0) {
+      wildcards.unshift(...wildcards.splice(wildcardIndex, 1))
     } else {
-      let requiredTile: Tile | undefined
+      let required: Tile | undefined
       let partner: Tile | undefined
       for (const group of groups.values()) {
-        const requiredIndex = group.findIndex((tile) => tile.id === requiredTileId)
-        if (requiredIndex < 0) continue
-        requiredTile = group.splice(requiredIndex, 1)[0]
-        if (group.length > 0) {
-          partner = group.shift()
-        } else if (wildcards.length > 0) {
-          partner = wildcards.shift()
-        }
+        const index = group.findIndex((tile) => tile.id === requiredTileId)
+        if (index < 0) continue
+        required = group.splice(index, 1)[0]
+        if (group.length > 0) partner = group.shift()
+        else if (wildcards.length > 0) partner = wildcards.shift()
         break
       }
-      if (!requiredTile || !partner) return null
-      pairs.push([requiredTile, partner])
+      if (!required || !partner) return null
+      pairs.push([required, partner])
     }
   }
 
-  const singles: Tile[] = []
+  for (const wildcard of wildcards) {
+    const availableGroups = [...groups.values()].filter((group) => group.length > 0)
+    const partnerGroup = availableGroups.find((group) => group.length % 2 === 1)
+      ?? availableGroups[0]
+    if (!partnerGroup) break
+    const partnerIndex = partnerGroup.length % 2 === 1 ? partnerGroup.length - 1 : 0
+    const [partner] = partnerGroup.splice(partnerIndex, 1)
+    pairs.push([wildcard, partner])
+  }
+
   for (const group of groups.values()) {
     for (let index = 0; index + 1 < group.length; index += 2) {
       pairs.push([group[index], group[index + 1]])
     }
-    if (group.length % 2 === 1) singles.push(group[group.length - 1])
   }
 
-  for (const wildcard of wildcards) {
-    if (singles.length === 0) break
-    const [partner] = singles.splice(0, 1)
-    pairs.push([wildcard, partner])
-  }
-
+  if (requiredTileId && !pairs.some((pair) => pair.some((tile) => tile.id === requiredTileId))) return null
   return pairs
 }
 

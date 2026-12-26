@@ -49,6 +49,8 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
           if (!response?.ok) { setConnectionStatus('Yeniden bağlanılamadı'); setMessage(response?.error || 'Masa bağlantısı geri alınamadı.'); return }
           seatTokenRef.current = response.seatToken
           setState(response.state)
+          if (response.matchScore) setMatchScore(response.matchScore)
+          if (response.matchWinner !== undefined) setMatchWinner(response.matchWinner)
           setSeat(response.player)
           setMessage('Masa bağlantısı yeniden kuruldu.')
         })
@@ -57,7 +59,11 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
     socket.on('disconnect', () => setConnectionStatus('Bağlantı kesildi · yeniden deneniyor'))
     socket.on('connect_error', () => setConnectionStatus('Sunucuya bağlanılamıyor'))
     socket.on('room:state', (payload: any) => {
-      if (payload?.roomId === roomIdRef.current && payload.state) setState(payload.state)
+      if (payload?.roomId === roomIdRef.current && payload.state) {
+        setState(payload.state)
+        if (payload.matchScore) setMatchScore(payload.matchScore)
+        if (payload.matchWinner !== undefined) setMatchWinner(payload.matchWinner)
+      }
     })
     socket.on('room:closed', (payload: any) => {
       setConnectionStatus('Masa kapandı')
@@ -90,6 +96,8 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
         setRoomId(response.roomId)
         setSeat(response.player)
         setState(response.state)
+        if (response.matchScore) setMatchScore(response.matchScore)
+        if (response.matchWinner !== undefined) setMatchWinner(response.matchWinner)
         setOnlineMode(true)
         setBotMode(false)
         setMessage('Masa hazır. Oda kodunu arkadaşınla paylaş.')
@@ -138,6 +146,8 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
     socket.emit(event, payload, (response: any) => {
       if (!response?.ok) { setMessage(response?.error || 'İşlem sunucu tarafından reddedildi.'); return }
       if (response.state) setState(response.state)
+      if (response.matchScore) setMatchScore(response.matchScore)
+      if (response.matchWinner !== undefined) setMatchWinner(response.matchWinner)
     })
   }
 
@@ -148,6 +158,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
   const result = getBackgammonResult(state)
 
   const startNextGame = () => {
+    if (onlineMode) { sendOnlineAction('game:next'); setSelected(null); return }
     if (!result) return
     const updated = { ...matchScore, [result.winner]: matchScore[result.winner] + result.points }
     setMatchScore(updated)
@@ -329,7 +340,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
       </section>
       <div className="bg-legend"><span><i className="bg-checker checker-white" /> Beyaz: {state.points.reduce((sum, point) => sum + (point.owner === 'white' ? point.count : 0), 0)} pul</span><span><i className="bg-checker checker-black" /> Siyah: {state.points.reduce((sum, point) => sum + (point.owner === 'black' ? point.count : 0), 0)} pul</span></div>
       {state.pendingDoubleBy && <div className="bg-result"><strong>{state.pendingDoubleBy === "white" ? "Beyaz" : "Siyah"} katlama teklif etti.</strong><span>Küp {state.cube.value} → {state.cube.value * 2} puan</span><button disabled={onlineMode && seat === state.pendingDoubleBy} onClick={() => answerDouble(true)}>Kabul et</button><button disabled={onlineMode && seat === state.pendingDoubleBy} onClick={() => answerDouble(false)}>Reddet</button></div>}
-      {result && <div className="bg-result"><strong>{result.winner === 'white' ? 'Beyaz' : 'Siyah'} kazandı!</strong><span>{state.resigned ? 'Katlama reddedildi' : result.type === 'single' ? 'Tek oyun' : result.type === 'gammon' ? 'Mars' : 'Katmerli mars'} · {result.points} puan</span>{matchWinner ? <><strong>{matchWinner === 'white' ? 'Beyaz' : 'Siyah'} maçı kazandı!</strong><button onClick={resetMatch}>Yeni maç</button></> : <button onClick={startNextGame}>Sonraki oyun</button>}</div>}
+      {result && <div className="bg-result"><strong>{result.winner === 'white' ? 'Beyaz' : 'Siyah'} kazandı!</strong><span>{state.resigned ? 'Katlama reddedildi' : result.type === 'single' ? 'Tek oyun' : result.type === 'gammon' ? 'Mars' : 'Katmerli mars'} · {result.points} puan</span>{matchWinner ? <><strong>{matchWinner === 'white' ? 'Beyaz' : 'Siyah'} maçı kazandı!</strong><button onClick={onlineMode ? leaveOnlineRoom : resetMatch}>{onlineMode ? 'Masadan ayrıl' : 'Yeni maç'}</button></> : <button onClick={startNextGame}>Sonraki oyun</button>}</div>}
       <p className="table-note">{onlineMode ? 'Hamleler sunucuda doğrulanır ve masadaki iki oyuncuya eşzamanlı iletilir.' : botMode ? 'Bilgisayar rakibi seçilen seviyede yasal hamleler yapar.' : 'Bu sürüm aynı cihazda iki oyunculu yerel demodur.'}</p>
     </div>
   )

@@ -10,10 +10,10 @@ import {
 
 type GameKey = 'okey' | '101' | 'tavla'
 
-const games: { key: GameKey; name: string; subtitle: string; players: string; tag: string; icon: string }[] = [
-  { key: 'okey', name: 'Klasik Okey', subtitle: 'Taşlarını diz, doğru anı yakala.', players: '2.486 oyuncu masada', tag: 'En sevilen', icon: '◈' },
-  { key: '101', name: '101 Okey', subtitle: 'Serilerini aç, stratejini konuştur.', players: '1.274 oyuncu masada', tag: 'Strateji', icon: '▦' },
-  { key: 'tavla', name: 'Tavla', subtitle: 'Zarların sesini duy, rakibini geç.', players: '862 oyuncu masada', tag: 'Klasik', icon: '⚄' },
+const games: { key: GameKey; name: string; subtitle: string; tag: string; icon: string }[] = [
+  { key: 'okey', name: 'Klasik Okey', subtitle: 'Taşlarını diz, doğru anı yakala.', tag: 'En sevilen', icon: '◈' },
+  { key: '101', name: '101 Okey', subtitle: 'Serilerini aç, stratejini konuştur.', tag: 'Strateji', icon: '▦' },
+  { key: 'tavla', name: 'Tavla', subtitle: 'Zarların sesini duy, rakibini geç.', tag: 'Klasik', icon: '⚄' },
 ]
 
 const sampleTiles = [
@@ -89,7 +89,7 @@ function App() {
         {showTable ? <OkeyTable onExit={() => setShowTable(false)} /> : showPreview === '101' ? <Okey101Table onExit={() => setShowPreview(null)} /> : showPreview === 'tavla' ? <BackgammonTable onExit={() => setShowPreview(null)} /> : showPreview ? <GamePreview game={showPreview} onExit={() => setShowPreview(null)} /> : <div className="content">
           <section className="welcome-row">
             <div><div className="eyebrow"><Sparkles size={14} /> ARENAYA HOŞ GELDİN</div><h1>Oyunun keyfi, <em>burada.</em></h1><p>Favori oyununu seç, masanı bul ve eğlenceye katıl.</p></div>
-            <div className="welcome-actions"><div className="online-pill"><span /> <b>4.622</b> oyuncu çevrimiçi</div><button className="primary-button" onClick={() => setNotice('Hızlı eşleşme altyapısı hazırlanıyor.')} >Hemen oyna <ArrowRight size={17} /></button></div>
+            <div className="welcome-actions"><div className="online-pill"><span /> Canlı oyuncu verisi bekleniyor</div><button className="primary-button" onClick={() => setNotice('Hızlı eşleşme altyapısı hazırlanıyor.')} >Hemen oyna <ArrowRight size={17} /></button></div>
           </section>
 
           <section className="hero-panel">
@@ -103,7 +103,7 @@ function App() {
             <div className="game-grid">
               {games.map((game, index) => <button key={game.key} className={`game-card game-${game.key} ${activeGame === game.key ? 'game-active' : ''}`} onClick={() => chooseGame(game.key)}>
                 <div className="game-card-top"><span className="game-symbol">{game.icon}</span><span className="game-tag">{game.tag}</span></div>
-                <div className="game-card-content"><h3>{game.name}</h3><p>{game.subtitle}</p><div className="game-card-foot"><span><i />{game.players}</span><span className="round-arrow"><ArrowRight size={17} /></span></div></div>
+                <div className="game-card-content"><h3>{game.name}</h3><p>{game.subtitle}</p><div className="game-card-foot"><span><i />Çevrimiçi eşleşme yakında</span><span className="round-arrow"><ArrowRight size={17} /></span></div></div>
                 {index === 0 && <div className="mini-tile mini-one">7</div>}{index === 1 && <div className="mini-tile mini-two">10</div>}{index === 2 && <div className="dice-art">⚄</div>}
               </button>)}
             </div>

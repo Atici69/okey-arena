@@ -204,7 +204,7 @@ Sonraki aşama:
 - [x] Gösterge/okey belirleme
 - [x] Dağıtım, sıra, çekme ve atma (yerel oyun motoru)
 - [x] El kontrolü ve bitiş doğrulaması (14 taşlık bitiş kontrolü)
-- [ ] Sonuç ve puan hesaplama
+- [x] Normal bitiş ve okey atarak bitiş için varsayılan sonuç/ceza puanı (normal 2, okey atışı 4; masa varyantları ayrıca yapılandırılacak)
 - [x] Dört kişilik yerel oyun ekranı (3 otomatik bilgisayar rakibiyle demo)
 - [x] Kural motoru testleri (dağıtım, bitiş ve tur testleri)
 

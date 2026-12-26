@@ -36,6 +36,23 @@ function pairSelection(tiles: Tile[]): Tile[][] | null {
   return remaining.length === 0 && pairs.length >= 5 ? pairs : null
 }
 
+function findFivePairs(tiles: Tile[], requiredTileId: string): Tile[][] | null {
+  const groups = new Map<string, Tile[]>()
+  for (const tile of tiles) {
+    if (tile.isFakeJoker) continue
+    const key = `${tile.color}:${tile.number}`
+    groups.set(key, [...(groups.get(key) ?? []), tile])
+  }
+  const pairs = [...groups.values()]
+    .filter((group) => group.length >= 2)
+    .map((group) => group.slice(0, 2))
+  if (pairs.length < 5) return null
+  const requiredPair = pairs.findIndex((pair) => pair.some((tile) => tile.id === requiredTileId))
+  if (requiredPair < 0) return null
+  const selected = [pairs[requiredPair], ...pairs.filter((_, index) => index !== requiredPair).slice(0, 4)]
+  return selected.length === 5 ? selected : null
+}
+
 function tileColorClass(tile: Tile): string {
   return tile.isFakeJoker ? 'tile-joker' : `tile-${tile.color}`
 }
@@ -88,6 +105,12 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
           if (opening) {
             next = open101Melds(next, botId, opening.melds)
             bot = next.players[next.currentPlayerIndex]
+          } else if (next.discardDrawnTileId) {
+            const pairs = findFivePairs(bot.tiles, next.discardDrawnTileId)
+            if (pairs) {
+              next = open101Double(next, botId, pairs)
+              bot = next.players[next.currentPlayerIndex]
+            }
           }
         }
 

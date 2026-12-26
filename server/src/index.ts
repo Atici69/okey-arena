@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { Server } from 'socket.io'
 import {
   applyBackgammonMove,
@@ -12,6 +12,7 @@ import {
   type BackgammonPlayer,
   type BackgammonState,
 } from '../../src/games/tavla/engine'
+import { createSeatToken, isSeatExpired, SocketRateLimiter } from './security'
 
 type Seat = { socketId: string; token: string; disconnectedAt: number | null }
 type Room = {
@@ -52,14 +53,21 @@ function ackError(ack: Ack | undefined, message: string) {
   ack?.({ ok: false, error: message })
 }
 function attachSeat(room: Room, player: BackgammonPlayer, socketId: string) {
-  const token = randomBytes(24).toString('base64url')
+  const token = createSeatToken()
   room.seats[player] = { socketId, token, disconnectedAt: null }
   return token
 }
 
 io.on('connection', (socket) => {
+  const rateLimiter = new SocketRateLimiter()
+  socket.use((_packet, next) => {
+    if (rateLimiter.allow(socket.id)) return next()
+    next(new Error('Çok fazla işlem gönderildi. Lütfen biraz bekleyin.'))
+  })
+
   socket.on('room:create', (_payload: unknown, ack?: Ack) => {
-    const id = randomBytes(4).toString('hex').toUpperCase()
+    let id = randomBytes(4).toString('hex').toUpperCase()
+    while (rooms.has(id)) id = randomBytes(4).toString('hex').toUpperCase()
     const room: Room = {
       id,
       state: createBackgammonState(),
@@ -91,8 +99,10 @@ io.on('connection', (socket) => {
     if (seat.disconnectedAt === null && seat.socketId !== socket.id) return ackError(ack, 'Bu oyuncu zaten bağlı.')
     seat.socketId = socket.id
     seat.disconnectedAt = null
+    // Rotate on every successful reclaim so a previously used token cannot be replayed.
+    seat.token = createSeatToken()
     void socket.join(room.id)
-    ack?.({ ok: true, ...publicRoom(room), player })
+    ack?.({ ok: true, ...publicRoom(room), player, seatToken: seat.token })
     broadcast(room)
   })
 
@@ -155,6 +165,7 @@ io.on('connection', (socket) => {
   })
 
   socket.on('disconnect', () => {
+    rateLimiter.forget(socket.id)
     for (const room of rooms.values()) {
       const player = seatOf(room, socket.id)
       if (!player) continue
@@ -169,7 +180,7 @@ setInterval(() => {
   for (const [id, room] of rooms) {
     const expired = (['white', 'black'] as const).some((player) => {
       const seat = room.seats[player]
-      return seat?.disconnectedAt !== null && seat !== null && now - seat.disconnectedAt > 120_000
+      return seat !== null && isSeatExpired(seat.disconnectedAt, now, 120_000)
     })
     if (expired || now - room.createdAt > 6 * 60 * 60 * 1000) {
       io.to(id).emit('room:closed', { reason: 'Masa süresi sona erdi.' })

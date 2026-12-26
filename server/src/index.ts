@@ -36,6 +36,9 @@ function seatOf(room: Room, socketId: string): BackgammonPlayer | null {
   if (room.seats.black?.socketId === socketId) return 'black'
   return null
 }
+function hasSeat(socketId: string) {
+  return [...rooms.values()].some((room) => seatOf(room, socketId) !== null)
+}
 function publicRoom(room: Room) {
   return {
     roomId: room.id,
@@ -66,6 +69,7 @@ io.on('connection', (socket) => {
   })
 
   socket.on('room:create', (_payload: unknown, ack?: Ack) => {
+    if (hasSeat(socket.id)) return ackError(ack, 'Zaten bir masadasınız.')
     let id = randomBytes(4).toString('hex').toUpperCase()
     while (rooms.has(id)) id = randomBytes(4).toString('hex').toUpperCase()
     const room: Room = {
@@ -81,6 +85,7 @@ io.on('connection', (socket) => {
   })
 
   socket.on('room:join', (payload: { roomId?: string }, ack?: Ack) => {
+    if (hasSeat(socket.id)) return ackError(ack, 'Önce mevcut masadan ayrılmalısınız.')
     const room = rooms.get(payload?.roomId?.toUpperCase() ?? '')
     if (!room) return ackError(ack, 'Masa bulunamadı.')
     if (room.seats.black) return ackError(ack, 'Masa dolu.')
@@ -96,6 +101,10 @@ io.on('connection', (socket) => {
     const player = (['white', 'black'] as const).find((side) => room.seats[side]?.token === payload.seatToken)
     if (!player) return ackError(ack, 'Koltuk anahtarı geçersiz.')
     const seat = room.seats[player]!
+    const currentSeat = seatOf(room, socket.id)
+    const belongsToAnotherRoom = [...rooms.values()].some((candidate) => candidate.id !== room.id && seatOf(candidate, socket.id) !== null)
+    if (currentSeat !== null && currentSeat !== player) return ackError(ack, 'Bu bağlantı başka bir koltuğu kullanıyor.')
+    if (belongsToAnotherRoom) return ackError(ack, 'Önce mevcut masadan ayrılmalısınız.')
     if (seat.disconnectedAt === null && seat.socketId !== socket.id) return ackError(ack, 'Bu oyuncu zaten bağlı.')
     seat.socketId = socket.id
     seat.disconnectedAt = null

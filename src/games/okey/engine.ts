@@ -176,7 +176,7 @@ export function canFinishHand(tiles: Tile[], okey: Tile, indicator: Tile): boole
     pairs.set(key, [...(pairs.get(key) ?? []), tile])
   }
   const pairGroups = [...pairs.values()]
-  if (pairGroups.every((pair) => pair.length % 2 === 0) &&
+  if (pairGroups.every((pair) => pair.length === 2 || pair.length === 4) &&
     pairGroups.reduce((total, pair) => total + pair.length / 2, 0) === 7) return true
   const meldMasks: number[] = []
   const limit = 1 << tiles.length

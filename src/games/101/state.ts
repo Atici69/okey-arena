@@ -1,4 +1,4 @@
-import { canOpen101, canOpenDouble101, evaluateMeld101 } from './engine'
+import { canOpen101, canOpenDouble101, evaluateMeld101, handPenalty101 } from './engine'
 import { createRound, shuffleTiles } from '../okey/engine'
 import type { Tile } from '../okey/types'
 
@@ -8,6 +8,13 @@ export interface Player101 {
   opened: boolean
   tableMelds: Tile[][]
   tablePairs: Tile[][]
+}
+
+export interface RoundResult101 {
+  winnerId: string
+  reason: 'finish'
+  /** Penalty points for this hand; lower is better. */
+  scores: Record<string, number>
 }
 
 export interface GameState101 {
@@ -21,6 +28,7 @@ export interface GameState101 {
   hasDrawn: boolean
   finished: boolean
   winnerId: string | null
+  roundResult: RoundResult101 | null
 }
 
 function copyState(state: GameState101): GameState101 {
@@ -35,7 +43,28 @@ function copyState(state: GameState101): GameState101 {
     })),
     wall: [...state.wall],
     discard: [...state.discard],
+    roundResult: state.roundResult ? { ...state.roundResult, scores: { ...state.roundResult.scores } } : null,
   }
+}
+
+/**
+ * Default hand-end scoring: winner receives 0; players who opened receive
+ * the face-value total of tiles left in hand; unopened players receive 202.
+ * Keep this policy isolated so table-specific variants can be added later.
+ */
+export function calculateRound101Scores(
+  players: Player101[],
+  winnerId: string,
+  indicator: Tile,
+): Record<string, number> {
+  return Object.fromEntries(players.map((player) => [
+    player.playerId,
+    player.playerId === winnerId
+      ? 0
+      : player.opened
+        ? handPenalty101(player.tiles, indicator)
+        : 202,
+  ]))
 }
 
 export function createGameState101(
@@ -71,6 +100,7 @@ export function createGameState101(
     hasDrawn: true,
     finished: false,
     winnerId: null,
+    roundResult: null,
   }
 }
 
@@ -194,6 +224,11 @@ export function discard101FromHand(
   if (player.opened && player.tiles.length === 0) {
     next.finished = true
     next.winnerId = playerId
+    next.roundResult = {
+      winnerId: playerId,
+      reason: 'finish',
+      scores: calculateRound101Scores(next.players, playerId, next.indicator),
+    }
     return next
   }
   next.currentPlayerIndex = (next.currentPlayerIndex + 1) % next.playerIds.length

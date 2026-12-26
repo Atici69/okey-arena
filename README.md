@@ -223,7 +223,8 @@ Sonraki aşama:
 - [x] 22/21 taş dağıtımı, taş çekme/atma ve tur sırası (ilk sürüm)
 - [x] 101 açılışı ve çift açılışın oyuncu elinden masaya taşınması
 - [x] Açılmış oyuncunun kendi veya rakip perine geçerli taş işlemesi
-- [x] Atılan taşı yalnızca aynı turda açılışta/işlemede kullanabilme kuralı (insan ve bot akışı)\n- [ ] İşleme sonrası el bitişi ve tam sıra akışı
+- [x] Atılan taşı yalnızca aynı turda açılışta/işlemede kullanabilme kuralı (insan ve bot akışı)
+- [ ] İşleme sonrası el bitişi ve tam sıra akışı
 - [x] Eldeki taşların temel ceza puanı hesabı (sahte okey, okey taşının sayısı üzerinden)
 - [x] Normal bitişte kazanan tespiti ve varsayılan el ceza puanları (açmış oyuncu elde kalan taş toplamı, açmamış oyuncu 202; masa varyantları ayrıca yapılandırılacak)
 - [x] Yerel 101 masa ekranı ve üç temel botun otomatik turu (ilk demo)

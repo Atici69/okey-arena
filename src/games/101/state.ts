@@ -62,7 +62,7 @@ export function calculateRound101Scores(
     player.playerId === winnerId
       ? 0
       : player.opened
-        ? handPenalty101(player.tiles, indicator)
+        ? handPenalty101(player.tiles, okey)
         : 202,
   ]))
 }
@@ -227,7 +227,7 @@ export function discard101FromHand(
     next.roundResult = {
       winnerId: playerId,
       reason: 'finish',
-      scores: calculateRound101Scores(next.players, playerId, next.indicator),
+      scores: calculateRound101Scores(next.players, playerId, next.okey),
     }
     return next
   }

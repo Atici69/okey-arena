@@ -226,14 +226,15 @@ Sonraki aşama:
 - [x] Atılan taşı yalnızca aynı turda açılışta/işlemede kullanabilme kuralı (insan ve bot akışı)
 - [ ] İşleme sonrası el bitişi ve tam sıra akışı
 - [x] Eldeki taşların temel ceza puanı hesabı (sahte okey, okey taşının sayısı üzerinden)
-- [x] Normal bitişte kazanan tespiti ve varsayılan el ceza puanları (açmış oyuncu elde kalan taş toplamı, açmamış oyuncu 202; masa varyantları ayrıca yapılandırılacak)
+- [x] Normal bitişte kazanan tespiti ve varsayılan el ceza puanları (seri açan oyuncu elde kalan taş toplamı, çift açan oyuncu iki katı, açmamış oyuncu 202; masa varyantları ayrıca yapılandırılacak)
 - [x] Yerel 101 masa ekranı ve üç temel botun otomatik turu (ilk demo)
 - [x] Botların doğal perlerle 101 açılışı araması ve açılmış perlere taş işleme (ilk strateji)
 - [x] Atılan taşı yalnızca aynı turda açılışta/işlemede kullanma kuralının bot ve oyuncu akışında uygulanması
 - [x] Sahte okeyin okey yüzüyle değerlendirilmesi ve 101 ceza puanına doğru yansıması
 - [x] Botların seri/grup bağlantılarını koruyan taş atma ve gerçek okeyi elde tutma önceliği
 - [x] Botun 101 açılışında gerçek okeyi joker olarak kullanabilmesi (ilk strateji ve test)
-- [ ] Çift açılışında joker varyantları, özel bitiş türleri ve tam oyun sonu testleri
+- [x] Çift açılışında sahte okeyin yalnızca gerçek okey yüzüyle eşleşmesi ve çift açanın iki kat cezası
+- [ ] Gerçek okeyin çiftte kullanımı, özel bitiş türleri ve tam oyun sonu varyant testleri
 
 ### Aşama 4 — Tavla
 - [x] 24 noktalı tahta, 15'er pul, bar ve toplanan pul durum modeli

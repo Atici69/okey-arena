@@ -128,4 +128,44 @@ describe('Tavla oyun motoru', () => {
     expect(next.currentPlayer).toBe('black')
     expect(next.dice).toEqual([])
   })
+
+  it('iç sahadaki son pulu tam zarla toplar ve oyunu bitirir', () => {
+    const state = createBackgammonState()
+    state.points = Array.from({ length: 24 }, () => ({ owner: null, count: 0 }))
+    state.points[23] = { owner: 'white', count: 1 }
+    state.borneOff.white = 14
+    state.dice = [1]
+    const next = applyBackgammonMove(state, { from: 23, to: 'off', die: 1 })
+    expect(next.borneOff.white).toBe(15)
+    expect(next.winner).toBe('white')
+  })
+
+  it('yüksek zarla pul toplamayı yalnızca daha uzakta pul yoksa kabul eder', () => {
+    const state = createBackgammonState()
+    state.points = Array.from({ length: 24 }, () => ({ owner: null, count: 0 }))
+    state.points[20] = { owner: 'white', count: 1 }
+    state.points[21] = { owner: 'white', count: 1 }
+    state.borneOff.white = 13
+    state.dice = [6]
+    expect(getLegalMovesForDie(state, 'white', 6)).toContainEqual({
+      from: 20, to: 'off', die: 6,
+    })
+
+    state.points[19] = { owner: 'white', count: 1 }
+    expect(getLegalMovesForDie(state, 'white', 6)).not.toContainEqual({
+      from: 20, to: 'off', die: 6,
+    })
+  })
+
+  it('kırık pul varken tahtadaki diğer pulları hareket ettirmeye izin vermez', () => {
+    const state = createBackgammonState()
+    state.points = Array.from({ length: 24 }, () => ({ owner: null, count: 0 }))
+    state.points[10] = { owner: 'white', count: 2 }
+    state.bar.white = 1
+    state.dice = [3, 4]
+    const moves = getLegalNextMoves(state)
+    expect(moves.length).toBeGreaterThan(0)
+    expect(moves.every((move) => move.from === 'bar')).toBe(true)
+  })
+
 })

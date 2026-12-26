@@ -217,7 +217,7 @@ export function offerBackgammonDouble(state: BackgammonState): BackgammonState {
   if (state.dice.length > 0) throw new Error('Katlama teklifi zar atmadan önce yapılmalıdır.')
   if (state.pendingDoubleBy) throw new Error('Bekleyen bir katlama teklifi var.')
   if (state.cube.value >= 64) throw new Error('Katlama küpü en yüksek değerde.')
-  if (state.cube.owner === state.currentPlayer) throw new Error('Katlama küpü rakibin teklifine kapalı.')
+  if (state.cube.owner !== null && state.cube.owner !== state.currentPlayer) throw new Error('Katlama küpünün sahibi yalnızca kendisi yeniden katlayabilir.')
   return { ...state, pendingDoubleBy: state.currentPlayer }
 }
 

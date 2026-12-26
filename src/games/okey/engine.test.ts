@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  canFinishHand,\n  createRound,
+  canFinishHand,
+  createRound,
   createTileSet,
   dealHands,
   dealRound,

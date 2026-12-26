@@ -55,7 +55,6 @@ describe('101 bot strategy', () => {
 
   it('values a fake joker as the okey tile rather than the indicator', () => {
     const fake = { id: 'fake', color: 'yellow' as const, number: 0, isFakeJoker: true }
-    const hand = [fake, tile('red', 4, 'r4'), tile('blue', 2, 'b2')]
     const opening = findBotOpening101([
       tile('red', 3, 'run-3'), tile('red', 4, 'run-4'), tile('red', 5, 'run-5'), fake, tile('red', 7, 'run-7'), tile('red', 8, 'run-8'), tile('red', 9, 'run-9'),
       tile('blue', 10, 'b10'), tile('blue', 11, 'b11'), tile('blue', 12, 'b12'),

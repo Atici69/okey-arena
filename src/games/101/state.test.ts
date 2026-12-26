@@ -78,6 +78,25 @@ describe('101 Okey masa akışı', () => {
     expect(() => draw101FromDiscard(state, 'b')).toThrow('aynı turda')
   })
 
+  it('açılmış oyuncu rakibin masadaki perine işleyebileceği taşı da alabilir', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.451)
+    const discarded = tile('blue', 13, 'opponent-meld-discard')
+    state.currentPlayerIndex = 1
+    state.hasDrawn = false
+    state.discard = [discarded]
+    state.players[1].opened = true
+    state.players[2].opened = true
+    state.players[2].tableMelds = [[
+      tile('blue', 10, 'opponent-blue-10'),
+      tile('blue', 11, 'opponent-blue-11'),
+      tile('blue', 12, 'opponent-blue-12'),
+    ]]
+    const next = draw101FromDiscard(state, 'b')
+    expect(next.players[1].tiles.some((item) => item.id === discarded.id)).toBe(true)
+    const processed = lay101OnMeld(next, 'b', discarded.id, 'c', 0)
+    expect(processed.players[2].tableMelds[0].some((item) => item.id === discarded.id)).toBe(true)
+  })
+
   it('masadaki pere aynı turda işlenebilecek atılmış taşı alır', () => {
     const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.45)
     const discarded = tile('red', 13, 'discarded-usable')

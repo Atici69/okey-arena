@@ -43,7 +43,7 @@ Okey Arena; modern, şık ve gerçekçi bir oyun deneyimini web tarayıcıların
 - Kapı oluşturma, tek pul kırma ve kırılan pulu oyuna sokma.
 - Zorunlu hamle ve iki zarın da kullanılabildiği durumların doğrulanması.
 - Toplama, mars ve katmerli mars sonuçları.
-- İsteğe bağlı katlama küpü; varsayılan olarak kapalı ve masa ayarına bağlı.
+- Katlama küpü: zar öncesi teklif, kabul/red, 2–64 değerleri ve standart sahiplik/yeniden katlama kuralı (Crawford kuralı kapsam dışı).
 
 **Kural doğruluğu:** Her oyun modu için kurallar bağımsız test senaryolarıyla doğrulanacak. Masa seçenekleri oyun başlamadan önce sabitlenecek; devam eden oyunda geriye dönük kural değişikliği yapılamayacak.
 

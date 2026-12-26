@@ -1,2 +1,255 @@
-# okey-arena
-Klasik Okey, 101 Okey ve Tavla – Online sosyal oyun platformu
+# Okey Arena
+
+**Klasik Okey • 101 Okey • Tavla • Online Sosyal Oyun Platformu**
+
+Okey Arena; modern, şık ve gerçekçi bir oyun deneyimini web tarayıcılarında ve telefonlarda sunmayı hedefleyen, üç oyun modunu tek hesapta birleştiren sosyal masa oyunları platformudur.
+
+> **Ürün ilkesi:** Önce doğru kurallar ve akıcı oynanış; ardından çevrimiçi topluluk, rekabet ve kişiselleştirme. Gerçek para bahisleri kapsam dışıdır. Puanlar ve ödüller oyun içi, sanal değerlerdir.
+
+---
+
+## 1. Ürün vizyonu
+
+- Tek hesapla Klasik Okey, 101 Okey ve Tavla oynayabilmek.
+- Bilgisayara karşı çevrimdışı/tek oyunculu deneyim sunmak.
+- İnternet üzerinden gerçek oyuncularla güvenilir masalar kurmak.
+- Arkadaşlık, sohbet, lig, turnuva ve başarı sistemleriyle topluluk oluşturmak.
+- Telefon, tablet ve masaüstünde tutarlı ve erişilebilir arayüz sağlamak.
+- Oyun kurallarını sunucu tarafında doğrulayarak hileyi ve tutarsız sonuçları önlemek.
+
+## 2. Oyun modları
+
+### 2.1 Klasik Okey
+- Dört oyunculu masa ve 106 taşlık takım.
+- Taş dağıtımı, gösterge, okey ve sahte okey kuralları.
+- Taş çekme, önceki oyuncunun attığı taşı alma ve taş atma.
+- Geçerli dizilimler, normal bitiş ve çifte bitiş.
+- Oyun/masa ayarları ve yapılandırılabilir puanlama.
+- Hamle geçmişi ve oyun sonunda sonuç özeti.
+
+### 2.2 101 Okey
+- Dört oyunculu masa ve 106 taşlık takım.
+- Seri ve grup/per oluşturma.
+- 101 puanla açma, çift açma ve masaya işleme.
+- Açma koşulları, elden bitme ve diğer bitiş türleri.
+- Taş sayımı, açamama/elde kalma cezaları ve sonuç hesaplama.
+- Masa başlamadan önce açıkça gösterilen kural seçenekleri.
+
+### 2.3 Tavla
+- İki oyunculu standart tavla tahtası.
+- Zar üretimi, çift zar ve geçerli hamle kontrolü.
+- Kapı oluşturma, tek pul kırma ve kırılan pulu oyuna sokma.
+- Zorunlu hamle ve iki zarın da kullanılabildiği durumların doğrulanması.
+- Toplama, mars ve katmerli mars sonuçları.
+- İsteğe bağlı katlama küpü; varsayılan olarak kapalı ve masa ayarına bağlı.
+
+**Kural doğruluğu:** Her oyun modu için kurallar bağımsız test senaryolarıyla doğrulanacak. Masa seçenekleri oyun başlamadan önce sabitlenecek; devam eden oyunda geriye dönük kural değişikliği yapılamayacak.
+
+## 3. Oyun modları ve eşleşme
+
+Her oyun için:
+- Bilgisayara karşı oyun: kolay, orta ve zor seviyeler.
+- İnternetten rastgele oyuncularla eşleşme.
+- Özel masa oluşturma ve davet koduyla katılma.
+- Arkadaş daveti ve dolu/özel masa seçenekleri.
+- Bağlantı kopması, yeniden bağlanma ve süre aşımı yönetimi.
+- Oyuncu ayrılması, masadan çıkarılma ve oyunun güvenli tamamlanması.
+
+Yapay zekâ rakipleri kurallara uygun hamle yapacak. Zorluk seviyeleri yalnızca hileli bilgiye değil, farklı karar kalitesi ve stratejiye dayanacak.
+
+## 4. Sosyal özellikler
+
+- Oyuncu profili, avatar ve görünen kullanıcı adı.
+- Arkadaş ekleme, istekleri kabul/ret ve arkadaş listesi.
+- Çevrimiçi, meşgul ve çevrimdışı durumları.
+- Arkadaşını masaya davet etme.
+- Masa içi canlı sohbet, hazır mesajlar ve emojiler.
+- İlerleyen aşamada izin kontrollü özel mesajlaşma.
+- Oyuncuyu sessize alma, engelleme ve şikâyet etme.
+- Spam, taciz ve uygunsuz içerik için moderasyon araçları.
+
+Sohbet ve kullanıcı etkileşimleri gizlilik, güvenlik ve topluluk kurallarıyla birlikte tasarlanacaktır.
+
+## 5. Puan, seviye ve rekabet
+
+Puan türleri birbirinden ayrılacaktır:
+- **Oyun sonucu:** İlgili oyunun kendi kurallarına göre hesaplanır.
+- **Dereceli lig puanı:** Klasik Okey, 101 Okey ve Tavla için ayrı tutulur.
+- **XP / profil seviyesi:** Platform genelindeki ilerlemeyi gösterir; doğrudan oyun sonucunun yerine geçmez.
+- **Görev ve başarılar:** Günlük/haftalık görevler ve kazanılabilir rozetler.
+
+Planlanan ligler: Bronz, Gümüş, Altın, Elmas ve Usta.
+
+- Oyun bazında haftalık ve sezonluk liderlik tabloları.
+- Maç geçmişi, galibiyet, beraberlik (uygunsa), mağlubiyet ve oyun istatistikleri.
+- Dereceli ve derecesiz masa ayrımı.
+- Adil eşleştirme ve şüpheli sonuçların incelenmesi.
+- Turnuva ve özel etkinlik altyapısı.
+
+Puan sisteminin katsayıları, oyun testleri ve adil rekabet değerlendirmesi tamamlandıktan sonra belirlenecektir.
+
+## 6. Görevler, ödüller ve kişiselleştirme
+
+- Günlük giriş ödülü ve görevler.
+- Oyun bazında başarı rozetleri.
+- Profil çerçeveleri, avatar seçenekleri ve masa/taş temaları.
+- Sanal ve devredilemeyen oyun içi ödüller.
+- Ödül kazanma ve harcama geçmişi.
+
+Gerçek para ile bahis, nakit ödül veya oyuncular arasında nakde çevrilebilir bakiye bu projenin kapsamına dahil değildir.
+
+## 7. Yönetim ve moderasyon paneli
+
+Yönetici/yetkili rolleri ve işlem kayıtlarıyla:
+- Kullanıcıları, rollerini ve hesap durumlarını yönetme.
+- Aktif masaları ve oyun oturumlarını izleme.
+- Şikâyetleri ve sohbet moderasyon kuyruğunu inceleme.
+- Geçici susturma, uzaklaştırma ve itiraz süreçleri.
+- Turnuva, görev, rozet ve oyun ayarlarını yönetme.
+- Hile/olağandışı davranış sinyallerini inceleme.
+- Sistem sağlığı, hata kayıtları ve temel kullanım raporları.
+
+Yönetici işlemleri denetim kaydına yazılacak; hassas işlemler yetki kontrolü olmadan yapılamayacaktır.
+
+## 8. Teknik mimari
+
+Başlangıç için önerilen teknoloji seti:
+
+| Katman | Teknoloji / yaklaşım |
+|---|---|
+| Web arayüzü | React + TypeScript |
+| Arayüz tasarımı | Responsive tasarım, erişilebilir bileşenler |
+| Sunucu | Node.js + TypeScript |
+| Gerçek zamanlı iletişim | Socket.IO |
+| Veritabanı | PostgreSQL |
+| Veri erişimi | Tip güvenli ORM/migration yaklaşımı |
+| Oturum ve önbellek | İhtiyaca göre Redis |
+| Test | Birim, entegrasyon ve uçtan uca testler |
+| Dağıtım | Ortam değişkenleri, CI ve sürümlü dağıtım |
+
+### Mimari kurallar
+1. Oyun motorları arayüzden ve ağ katmanından bağımsız modüller olacak.
+2. Sunucu, her hamleyi mevcut oyun durumuna göre doğrulayacak.
+3. Zar/taş dağıtımı gibi rastgelelik gerektiren işlemler güvenilir sunucuda üretilecek.
+4. İstemciye yalnızca o oyuncunun görmesine izin verilen bilgiler gönderilecek.
+5. Oyun durumu, hamleler ve sonuçlar gerektiğinde yeniden kurulabilecek şekilde kaydedilecek.
+6. Her oyun modunun kuralları ve puanlaması ayrı test edilecek.
+7. API ve Socket olayları sürümlü ve belgeli tutulacak.
+
+## 9. Güvenlik, adalet ve gizlilik
+
+- Parolalar güvenli parola özetiyle saklanacak; düz metin parola tutulmayacak.
+- Oturumlar ve kimlik doğrulama güvenli şekilde yönetilecek.
+- Yetkilendirme hem HTTP/API hem gerçek zamanlı olaylarda uygulanacak.
+- Hamle, sıra, taş ve zar doğrulaması sunucu tarafında yapılacak.
+- Hız sınırı, spam önleme ve kötüye kullanım kontrolleri uygulanacak.
+- Kişisel veriler asgari düzeyde toplanacak; saklama ve silme politikaları belgelenecek.
+- Üretim sırları ve anahtarlar depoya eklenmeyecek.
+- Yedekleme, hata izleme ve güvenlik güncellemeleri yayın öncesi kontrol edilecek.
+
+## 10. Web ve mobil deneyim
+
+İlk dağıtım:
+- Masaüstü ve mobil tarayıcılarla uyumlu web uygulaması.
+- Ana ekrana eklenebilir PWA deneyimi.
+- Dokunmatik taş/pul hareketleri ve küçük ekran düzeni.
+- Yatay/dikey ekran davranışlarının test edilmesi.
+
+Sonraki aşama:
+- İhtiyaç ve kullanım verileri doğrulandıktan sonra Android ve iOS mağaza uygulamaları.
+
+## 11. Geliştirme yol haritası
+
+### Aşama 0 — Proje temeli
+- [ ] Depo yapısı ve geliştirme kuralları
+- [ ] Mimari karar kayıtları
+- [ ] Tasarım sistemi ve responsive iskelet
+- [ ] CI, kod kalitesi ve test altyapısı
+
+### Aşama 1 — Klasik Okey MVP
+- [ ] Taş modeli ve 106 taşlık takım
+- [ ] Gösterge/okey belirleme
+- [ ] Dağıtım, sıra, çekme ve atma
+- [ ] El kontrolü ve bitiş doğrulaması
+- [ ] Sonuç ve puan hesaplama
+- [ ] Dört kişilik yerel oyun ekranı
+- [ ] Kural motoru testleri
+
+### Aşama 2 — Bilgisayar rakipleri
+- [ ] Kurallara uygun temel rakip
+- [ ] Kolay/orta/zor karar seviyeleri
+- [ ] Hamle seçimi testleri
+- [ ] Tamamlanabilir tek oyunculu oyun
+
+### Aşama 3 — 101 Okey
+- [ ] Per ve puan hesaplama
+- [ ] Açma/çift açma kontrolleri
+- [ ] İşleme ve bitiş kuralları
+- [ ] Ceza ve el sonu hesaplama
+- [ ] Yapay zekâ ve test senaryoları
+
+### Aşama 4 — Tavla
+- [ ] Tahta ve pul durum modeli
+- [ ] Zar ve geçerli hamle üretimi
+- [ ] Kırma, giriş ve toplama kuralları
+- [ ] Mars/katmerli mars hesaplama
+- [ ] İsteğe bağlı katlama küpü
+- [ ] Yapay zekâ ve test senaryoları
+
+### Aşama 5 — Hesap ve sosyal altyapı
+- [ ] Kayıt, giriş ve misafir deneyimi
+- [ ] Profil ve avatar
+- [ ] Arkadaşlık ve davetler
+- [ ] Sohbet, sessize alma ve şikâyet
+
+### Aşama 6 — Çevrimiçi çok oyunculu
+- [ ] Oda/masa oluşturma ve eşleşme
+- [ ] Gerçek zamanlı oyun oturumları
+- [ ] Sunucu taraflı hamle doğrulama
+- [ ] Yeniden bağlanma ve süre yönetimi
+- [ ] Oyun geçmişi ve sonuçların güvenli kaydı
+
+### Aşama 7 — Puan ve topluluk
+- [ ] XP ve profil seviyesi
+- [ ] Oyun bazlı lig puanları
+- [ ] Liderlik tabloları
+- [ ] Günlük/haftalık görevler ve rozetler
+- [ ] Turnuva altyapısı
+
+### Aşama 8 — Yönetim, güvenlik ve yayın
+- [ ] Yönetim/moderasyon paneli
+- [ ] Güvenlik ve yük testleri
+- [ ] Gizlilik ve kullanım metinleri
+- [ ] Yedekleme ve izleme
+- [ ] PWA ve cihaz testleri
+- [ ] Üretim yayını ve sürüm kontrolü
+
+## 12. İlk teslimatın kabul kriterleri
+
+İlk çalışan Klasik Okey sürümü şu koşulları sağlamadan sonraki aşamaya geçilmiş sayılmayacak:
+- Dört oyuncunun taşları doğru dağıtılır.
+- Gösterge ve okey her oyunda doğru belirlenir.
+- Sıra ve çekme/atma kuralları ihlal edilemez.
+- Geçersiz bitiş sunucu/oyun motoru tarafından reddedilir.
+- Geçerli bitiş doğru tanınır ve sonuç hesaplanır.
+- Oyun yeniden başlatıldığında yeni ve tutarlı bir taş dağılımı oluşur.
+- Kurallar için otomatik testler başarılıdır.
+- Arayüz masaüstü ve telefon ekranlarında kullanılabilir.
+
+## 13. Çalışma yöntemi
+
+- İşler küçük, doğrulanabilir adımlara bölünecek.
+- Her aşama kod, test ve kısa dokümantasyonla tamamlanacak.
+- Büyük değişiklikler ayrı dal ve inceleme üzerinden ilerleyecek.
+- Tamamlanmayan işler tamamlandı olarak işaretlenmeyecek.
+- Çalışan özellikler korunacak; gereksiz yeniden yazım yapılmayacak.
+- Kullanıcıdan rutin ilerleme komutu beklenmeden sıradaki güvenli görev sürdürülecek.
+- Yayına alma, ödeme/ödül politikası ve son ürün kararları kullanıcı onayına sunulacak.
+
+---
+
+## Şu anki durum
+
+**Planlama ve depo başlangıcı.** Henüz çalışan oyun motoru veya çevrimiçi oyun özelliği olduğu varsayılmamalıdır.
+
+**İlk teknik görev:** Depo iskeletini, geliştirme ortamını, temel tasarım sistemini ve test altyapısını kurmak; ardından Klasik Okey oyun motorunun ilk testlerini yazmak.

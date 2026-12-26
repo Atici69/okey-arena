@@ -143,7 +143,7 @@ function isValidRunWithWildcards(tiles: Tile[], wildCount: number): boolean {
   return remainingWilds <= canExtendLeft + canExtendRight
 }
 
-function isValidMeld(tiles: Tile[], okey: Tile, indicator: Tile): boolean {
+function isValidMeld(tiles: Tile[], okey: Tile, _indicator: Tile): boolean {
   const wildcards = tiles.filter((tile) => isOkeyTile(tile, okey))
   const naturals = tiles.filter((tile) => !isOkeyTile(tile, okey)).map((tile) =>
     tile.isFakeJoker ? { ...tile, color: okey.color, number: okey.number, isFakeJoker: false } : tile,

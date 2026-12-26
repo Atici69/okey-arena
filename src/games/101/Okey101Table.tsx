@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Tile } from '../okey/types'
+import { chooseBotDiscard101, findBotOpening101 } from './bot'
 import {
   canOpen101,
   evaluateMeld101,
-  tilePenalty101,
 } from './engine'
 import {
   createGameState101,

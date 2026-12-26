@@ -64,7 +64,7 @@ export function calculateRound101Scores(
     player.playerId === winnerId
       ? 0
       : player.opened
-        ? handPenalty101(player.tiles, okey)
+        ? handPenalty101(player.tiles, okey) * (player.tablePairs.length > 0 ? 2 : 1)
         : 202,
   ]))
 }

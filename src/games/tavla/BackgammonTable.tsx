@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { io, type Socket } from 'socket.io-client'
 import {
   applyBackgammonMove,
   createBackgammonState,
@@ -28,6 +29,117 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
   const [message, setMessage] = useState('Beyaz başlıyor. Zarları at ve hamleni seç.')
   const [matchScore, setMatchScore] = useState({ white: 0, black: 0 })
   const [matchWinner, setMatchWinner] = useState<'white' | 'black' | null>(null)
+  const [onlineMode, setOnlineMode] = useState(false)
+  const [roomCodeInput, setRoomCodeInput] = useState('')
+  const [roomId, setRoomId] = useState('')
+  const [seat, setSeat] = useState<'white' | 'black' | null>(null)
+  const [connectionStatus, setConnectionStatus] = useState('Bağlantı yok')
+  const socketRef = useRef<Socket | null>(null)
+  const seatTokenRef = useRef<string | null>(null)
+  const roomIdRef = useRef('')
+
+  const getOnlineSocket = () => {
+    if (socketRef.current) return socketRef.current
+    const socket = io(import.meta.env.VITE_GAME_SERVER_URL || 'http://localhost:3001', { autoConnect: false, reconnection: true, reconnectionAttempts: 8 })
+    socketRef.current = socket
+    socket.on('connect', () => {
+      setConnectionStatus('Bağlandı')
+      if (seatTokenRef.current && roomIdRef.current) {
+        socket.emit('room:reconnect', { roomId: roomIdRef.current, seatToken: seatTokenRef.current }, (response: any) => {
+          if (!response?.ok) { setConnectionStatus('Yeniden bağlanılamadı'); setMessage(response?.error || 'Masa bağlantısı geri alınamadı.'); return }
+          seatTokenRef.current = response.seatToken
+          setState(response.state)
+          setSeat(response.player)
+          setMessage('Masa bağlantısı yeniden kuruldu.')
+        })
+      }
+    })
+    socket.on('disconnect', () => setConnectionStatus('Bağlantı kesildi · yeniden deneniyor'))
+    socket.on('connect_error', () => setConnectionStatus('Sunucuya bağlanılamıyor'))
+    socket.on('room:state', (payload: any) => {
+      if (payload?.roomId === roomIdRef.current && payload.state) setState(payload.state)
+    })
+    socket.on('room:closed', (payload: any) => {
+      setConnectionStatus('Masa kapandı')
+      setMessage(payload?.reason || 'Masa kapatıldı.')
+      seatTokenRef.current = null
+      roomIdRef.current = ''
+      setRoomId('')
+      setSeat(null)
+    })
+    return socket
+  }
+
+  const ensureOnlineConnection = (socket: Socket) => new Promise<void>((resolve) => {
+    if (socket.connected) return resolve()
+    socket.once('connect', () => resolve())
+    socket.connect()
+  })
+
+  const createOnlineRoom = async () => {
+    const socket = getOnlineSocket()
+    setConnectionStatus('Bağlanıyor…')
+    try {
+      await ensureOnlineConnection(socket)
+      socket.emit('room:create', {}, (response: any) => {
+        if (!response?.ok) { setMessage(response?.error || 'Masa oluşturulamadı.'); return }
+        seatTokenRef.current = response.seatToken
+        roomIdRef.current = response.roomId
+        setRoomId(response.roomId)
+        setSeat(response.player)
+        setState(response.state)
+        setOnlineMode(true)
+        setBotMode(false)
+        setMessage('Masa hazır. Oda kodunu arkadaşınla paylaş.')
+      })
+    } catch { setConnectionStatus('Bağlantı kurulamadı'); setMessage('Oyun sunucusuna bağlanılamadı.') }
+  }
+
+  const joinOnlineRoom = async () => {
+    const code = roomCodeInput.trim().toUpperCase()
+    if (!/^[A-F0-9]{8}$/.test(code)) { setMessage('8 karakterli geçerli masa kodunu gir.'); return }
+    const socket = getOnlineSocket()
+    setConnectionStatus('Bağlanıyor…')
+    try {
+      await ensureOnlineConnection(socket)
+      socket.emit('room:join', { roomId: code }, (response: any) => {
+        if (!response?.ok) { setMessage(response?.error || 'Masaya katılınamadı.'); return }
+        seatTokenRef.current = response.seatToken
+        roomIdRef.current = response.roomId
+        setRoomId(response.roomId)
+        setSeat(response.player)
+        setState(response.state)
+        setOnlineMode(true)
+        setBotMode(false)
+        setMessage('Masaya katıldın. Oyun sırasını bekle.')
+      })
+    } catch { setConnectionStatus('Bağlantı kurulamadı'); setMessage('Oyun sunucusuna bağlanılamadı.') }
+  }
+
+  const leaveOnlineRoom = () => {
+    socketRef.current?.disconnect()
+    socketRef.current = null
+    seatTokenRef.current = null
+    roomIdRef.current = ''
+    setRoomId('')
+    setSeat(null)
+    setOnlineMode(false)
+    setConnectionStatus('Bağlantı yok')
+    setState(createBackgammonState())
+    setSelected(null)
+    setMessage('Yerel oyun moduna döndün.')
+  }
+
+  const sendOnlineAction = (event: string, payload: Record<string, unknown> = {}) => {
+    const socket = socketRef.current
+    if (!socket?.connected) { setMessage('Sunucu bağlantısı yok. Yeniden bağlanması bekleniyor.'); return }
+    socket.emit(event, payload, (response: any) => {
+      if (!response?.ok) { setMessage(response?.error || 'İşlem sunucu tarafından reddedildi.'); return }
+      if (response.state) setState(response.state)
+    })
+  }
+
+  useEffect(() => () => { socketRef.current?.disconnect() }, [])
   const legalMoves = useMemo(() => getLegalNextMoves(state), [state])
   const current = state.currentPlayer
   const movesFromSelected = legalMoves.filter((move) => move.from === selected)
@@ -174,9 +286,13 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
     <div className="content bg-game">
       <button className="text-button" onClick={onExit}>← Oyunlara dön</button>
       <div className="bg-game-heading">
-        <div><div className="eyebrow">OKEY ARENA · TAVLA</div><h1>Tavla masası</h1><p>{message}</p><div className="bg-mode-controls"><button className={botMode ? 'active' : ''} onClick={() => { setBotMode(true); resetMatch(); setMessage('Beyaz sensin. Siyah bilgisayar rakibi.') }}>Bilgisayara karşı</button><button className={!botMode ? 'active' : ''} onClick={() => { setBotMode(false); resetMatch(); setMessage('Yerel iki oyunculu oyun başladı.') }}>İki oyuncu</button>{botMode && <select aria-label="Bot seviyesi" value={difficulty} onChange={(event) => setDifficulty(event.target.value as BackgammonDifficulty)}><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select>}</div></div>
+        <div><div className="eyebrow">OKEY ARENA · TAVLA</div><h1>Tavla masası</h1><p>{message}</p><div className="bg-mode-controls"><button className={onlineMode ? 'active' : ''} onClick={() => { setOnlineMode(false); setBotMode(false); }}>Çevrimiçi masa</button><button className={botMode ? 'active' : ''} onClick={() => { setBotMode(true); resetMatch(); setMessage('Beyaz sensin. Siyah bilgisayar rakibi.') }}>Bilgisayara karşı</button><button className={!botMode ? 'active' : ''} onClick={() => { setBotMode(false); resetMatch(); setMessage('Yerel iki oyunculu oyun başladı.') }}>İki oyuncu</button>{botMode && <select aria-label="Bot seviyesi" value={difficulty} onChange={(event) => setDifficulty(event.target.value as BackgammonDifficulty)}><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select>}</div></div>
         <div className="bg-turn-pill"><i className={current === 'white' ? 'white-dot' : 'black-dot'} />{current === 'white' ? 'Beyaz' : 'Siyah'} sırası · Maç {matchScore.white}–{matchScore.black} · Küp ×{state.cube.value}</div>
       </div>
+      <section className="bg-online-panel">
+        <div className="bg-online-title"><strong>Çevrimiçi Tavla</strong><span>{connectionStatus}</span></div>
+        {!onlineMode ? <div className="bg-online-actions"><button onClick={createOnlineRoom}>Yeni masa oluştur</button><input aria-label="Masa kodu" maxLength={8} placeholder="8 karakterli masa kodu" value={roomCodeInput} onChange={(event) => setRoomCodeInput(event.target.value.toUpperCase())} /><button onClick={joinOnlineRoom}>Masaya katıl</button></div> : <div className="bg-online-room"><span>Masa kodu: <b>{roomId}</b></span><span>Sen: <b>{seat === 'white' ? 'Beyaz' : 'Siyah'}</b></span><button onClick={() => navigator.clipboard?.writeText(roomId)}>Kodu kopyala</button><button onClick={leaveOnlineRoom}>Masadan ayrıl</button></div>}
+      </section>
       <section className="bg-board-shell">
         <div className="bg-board">
           <div className="bg-row">{topPoints.map((index) => renderPoint(index, true))}</div>
@@ -207,7 +323,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
       <div className="bg-legend"><span><i className="bg-checker checker-white" /> Beyaz: {state.points.reduce((sum, point) => sum + (point.owner === 'white' ? point.count : 0), 0)} pul</span><span><i className="bg-checker checker-black" /> Siyah: {state.points.reduce((sum, point) => sum + (point.owner === 'black' ? point.count : 0), 0)} pul</span></div>
       {state.pendingDoubleBy && <div className="bg-result"><strong>{state.pendingDoubleBy === "white" ? "Beyaz" : "Siyah"} katlama teklif etti.</strong><span>Küp {state.cube.value} → {state.cube.value * 2} puan</span><button onClick={() => answerDouble(true)}>Kabul et</button><button onClick={() => answerDouble(false)}>Reddet</button></div>}
       {result && <div className="bg-result"><strong>{result.winner === 'white' ? 'Beyaz' : 'Siyah'} kazandı!</strong><span>{state.resigned ? 'Katlama reddedildi' : result.type === 'single' ? 'Tek oyun' : result.type === 'gammon' ? 'Mars' : 'Katmerli mars'} · {result.points} puan</span>{matchWinner ? <><strong>{matchWinner === 'white' ? 'Beyaz' : 'Siyah'} maçı kazandı!</strong><button onClick={resetMatch}>Yeni maç</button></> : <button onClick={startNextGame}>Sonraki oyun</button>}</div>}
-      <p className="table-note">{botMode ? "Bilgisayar rakibi seçilen seviyede yasal hamleler yapar." : "Bu sürüm aynı cihazda iki oyunculu yerel demodur."} Çevrimiçi eşleşme ve sunucu tabanlı oyun henüz eklenmedi.</p>
+      <p className="table-note">{onlineMode ? 'Hamleler sunucuda doğrulanır ve masadaki iki oyuncuya eşzamanlı iletilir.' : botMode ? 'Bilgisayar rakibi seçilen seviyede yasal hamleler yapar.' : 'Bu sürüm aynı cihazda iki oyunculu yerel demodur.'}</p>
     </div>
   )
 }

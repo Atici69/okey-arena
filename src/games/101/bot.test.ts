@@ -76,6 +76,16 @@ describe('101 bot strategy', () => {
     expect(chooseBotDiscard101(hand, indicator, okey)?.id).toBe('isolated-13')
   })
 
+  it('hard zorlukta yüksek değerli bağlantılı taşı orta seviyeye göre daha iyi korur', () => {
+    const hand = [
+      tile('red', 11, 'red-11'),
+      tile('red', 13, 'red-13'),
+      tile('blue', 7, 'blue-7'),
+    ]
+    expect(chooseBotDiscard101(hand, indicator, okey, 'medium')?.id).toBe('red-13')
+    expect(chooseBotDiscard101(hand, indicator, okey, 'hard')?.id).toBe('blue-7')
+  })
+
   it('keeps the real okey when another tile can be discarded', () => {
     const hand = [
       tile('yellow', 13, 'real-okey'),

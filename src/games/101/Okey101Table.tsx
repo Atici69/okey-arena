@@ -1,0 +1,261 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { Tile } from '../okey/types'
+import {
+  canOpen101,
+  canOpenDouble101,
+  evaluateMeld101,
+  isPair101,
+  tilePenalty101,
+} from './engine'
+import {
+  createGameState101,
+  discard101FromHand,
+  draw101FromDiscard,
+  draw101FromWall,
+  lay101OnMeld,
+  open101Double,
+  open101Melds,
+  type GameState101,
+} from './state'
+
+const HUMAN = 'you'
+const PLAYER_NAMES = ['Sen', 'Mavi', 'Kırmızı', 'Yeşil']
+
+function pairSelection(tiles: Tile[]): Tile[][] | null {
+  const remaining = [...tiles]
+  const pairs: Tile[][] = []
+  while (remaining.length >= 2) {
+    const first = remaining.shift()!
+    const matchIndex = remaining.findIndex((tile) =>
+      tile.color === first.color && tile.number === first.number &&
+      !tile.isFakeJoker && !first.isFakeJoker,
+    )
+    if (matchIndex < 0) return null
+    pairs.push([first, remaining.splice(matchIndex, 1)[0]])
+  }
+  return remaining.length === 0 && pairs.length >= 5 ? pairs : null
+}
+
+function tileColorClass(tile: Tile): string {
+  return tile.isFakeJoker ? 'tile-joker' : `tile-${tile.color}`
+}
+
+export default function Okey101Table({ onExit }: { onExit: () => void }) {
+  const [game, setGame] = useState<GameState101>(() =>
+    createGameState101([HUMAN, 'bot-blue', 'bot-red', 'bot-green'], HUMAN),
+  )
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [stagedMelds, setStagedMelds] = useState<Tile[][]>([])
+  const [message, setMessage] = useState('İlk oyuncu sensin. 22 taşın var; ilk hamlende taş çekmeden taş at.')
+  const current = game.players[game.currentPlayerIndex]
+  const human = game.players.find((player) => player.playerId === HUMAN)!
+  const selectedTiles = useMemo(
+    () => human.tiles.filter((tile) => selectedIds.includes(tile.id)),
+    [human.tiles, selectedIds],
+  )
+  const stagedIds = new Set(stagedMelds.flat().map((tile) => tile.id))
+  const pendingPairs = pairSelection(selectedTiles)
+  const stagedPoints = stagedMelds.reduce(
+    (sum, meld) => sum + evaluateMeld101(meld, game.okey, game.indicator).points,
+    0,
+  )
+  const canOpenStaged = canOpen101(stagedMelds, game.okey, game.indicator)
+  const isHumanTurn = current.playerId === HUMAN && !game.finished
+
+  useEffect(() => {
+    if (game.finished || current.playerId === HUMAN) return
+    const timer = window.setTimeout(() => {
+      try {
+        let next = game
+        const botId = current.playerId
+        if (!next.hasDrawn) {
+          next = next.wall.length > 0
+            ? draw101FromWall(next, botId)
+            : next.discard.length > 0
+              ? draw101FromDiscard(next, botId)
+              : next
+        }
+        const bot = next.players[next.currentPlayerIndex]
+        if (!next.hasDrawn || bot.tiles.length === 0) {
+          setMessage('Ortadaki taşlar bitti. Bu demo eli burada durdu.')
+          return
+        }
+        const discard = [...bot.tiles].sort(
+          (a, b) => tilePenalty101(b, next.indicator) - tilePenalty101(a, next.indicator),
+        )[0]
+        next = discard101FromHand(next, botId, discard.id)
+        setGame(next)
+        setMessage(`${PLAYER_NAMES[next.currentPlayerIndex]} sırası. Taşını çek.`)
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : 'Bilgisayar oyuncusu hamle yapamadı.')
+      }
+    }, 550)
+    return () => window.clearTimeout(timer)
+  }, [game, current.playerId])
+
+  const drawWall = () => {
+    try {
+      setGame((previous) => draw101FromWall(previous, HUMAN))
+      setSelectedIds([])
+      setMessage('Taş çektin. Per oluşturabilir, açabilir veya taş atabilirsin.')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Taş çekilemedi.')
+    }
+  }
+
+  const drawDiscard = () => {
+    try {
+      setGame((previous) => draw101FromDiscard(previous, HUMAN))
+      setSelectedIds([])
+      setMessage('Atılan taşı aldın. Hamleni tamamla.')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Atılan taş alınamadı.')
+    }
+  }
+
+  const toggleTile = (tile: Tile) => {
+    if (!isHumanTurn || !game.hasDrawn || stagedIds.has(tile.id)) return
+    setSelectedIds((previous) =>
+      previous.includes(tile.id)
+        ? previous.filter((id) => id !== tile.id)
+        : [...previous, tile.id],
+    )
+  }
+
+  const stageMeld = () => {
+    const evaluation = evaluateMeld101(selectedTiles, game.okey, game.indicator)
+    if (!evaluation.valid) {
+      setMessage('Seçtiğin taşlar geçerli bir seri veya grup oluşturmuyor.')
+      return
+    }
+    setStagedMelds((previous) => [...previous, selectedTiles])
+    setSelectedIds([])
+    setMessage(`Per eklendi. Toplam açılış puanın: ${stagedPoints + evaluation.points}`)
+  }
+
+  const openStaged = () => {
+    try {
+      setGame((previous) => open101Melds(previous, HUMAN, stagedMelds))
+      setStagedMelds([])
+      setSelectedIds([])
+      setMessage('101 açılışın kabul edildi. Artık masadaki perlere taş işleyebilirsin.')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Açılış yapılamadı.')
+    }
+  }
+
+  const openPairs = () => {
+    if (!pendingPairs) {
+      setMessage('Çift açmak için en az beş gerçek çift seçmelisin.')
+      return
+    }
+    try {
+      setGame((previous) => open101Double(previous, HUMAN, pendingPairs))
+      setSelectedIds([])
+      setStagedMelds([])
+      setMessage('Çift açılışın kabul edildi. Sıra sonunda taş atmalısın.')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Çift açılamadı.')
+    }
+  }
+
+  const processOnMeld = (targetPlayerId: string, meldIndex: number) => {
+    if (selectedTiles.length !== 1) {
+      setMessage('İşlemek için elinden yalnızca bir taş seç.')
+      return
+    }
+    try {
+      setGame((previous) => lay101OnMeld(previous, HUMAN, selectedTiles[0].id, targetPlayerId, meldIndex))
+      setSelectedIds([])
+      setMessage('Taşın masadaki pere işlendi.')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Taş işlenemedi.')
+    }
+  }
+
+  const discardSelected = () => {
+    if (selectedTiles.length !== 1) {
+      setMessage('Taş atmak için elinden bir taş seç.')
+      return
+    }
+    try {
+      const next = discard101FromHand(game, HUMAN, selectedTiles[0].id)
+      setGame(next)
+      setSelectedIds([])
+      setStagedMelds([])
+      setMessage(next.finished ? 'Tebrikler, eli kazandın!' : 'Taşını attın. Bilgisayar oyuncuları oynuyor.')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Taş atılamadı.')
+    }
+  }
+
+  const restart = () => {
+    setGame(createGameState101([HUMAN, 'bot-blue', 'bot-red', 'bot-green'], HUMAN))
+    setSelectedIds([])
+    setStagedMelds([])
+    setMessage('Yeni el başladı. 22 taşın var; ilk hamlende taş çekmeden taş at.')
+  }
+
+  const allTableMelds = game.players.flatMap((player) =>
+    player.tableMelds.map((meld, index) => ({ player, meld, index })),
+  )
+
+  return (
+    <div className="content game-101-table">
+      <div className="table-toolbar"><button className="text-button" onClick={onExit}>← Oyunlara dön</button><span>101 OKEY · YEREL DEMO</span><button className="text-button" onClick={restart}>Yeni el</button></div>
+      <div className="welcome-row"><div><div className="eyebrow">OKEY ARENA · 101 OKEY</div><h1>101 Okey masası</h1><p>Üç bilgisayar rakibine karşı yerel deneme eli.</p></div><div className="game-tag">4 OYUNCU</div></div>
+      <section className="101-status-panel">
+        <div className="101-status-main"><strong>{game.finished ? 'EL TAMAMLANDI' : isHumanTurn ? 'SENİN SIRAN' : 'RAKİP OYNUYOR'}</strong><span>{message}</span></div>
+        <div className="101-indicator"><small>GÖSTERGE</small><b className={tileColorClass(game.indicator)}>{game.indicator.number}</b><small>OKEY: {game.okey.color.toUpperCase()} {game.okey.number}</small></div>
+      </section>
+      <section className="101-opponents">
+        {game.players.slice(1).map((player, index) => (
+          <div key={player.playerId} className={`101-opponent ${current.playerId === player.playerId ? 'opponent-active' : ''}`}>
+            <span className={`101-avatar avatar-${index}`}>{PLAYER_NAMES[index + 1][0]}</span>
+            <div><strong>{PLAYER_NAMES[index + 1]}</strong><small>{player.tiles.length} taş · {player.opened ? 'Açtı' : 'Açmadı'}</small></div>
+            <i />
+          </div>
+        ))}
+      </section>
+      <section className="101-table-area">
+        <div className="101-table-head"><strong>MASADAKİ PERLER</strong><small>{allTableMelds.length} per açıldı</small></div>
+        <div className="101-melds">
+          {allTableMelds.length === 0 ? <span className="101-empty">Henüz açılan per yok. İlk açılış için toplam 101 puan gerekir.</span> :
+            allTableMelds.map(({ player, meld, index }) => (
+              <div className="101-meld" key={`${player.playerId}-${index}`}>
+                <small>{player.playerId === HUMAN ? 'Sen' : PLAYER_NAMES[game.players.indexOf(player)]}</small>
+                <div>{meld.map((tile) => <b className={tileColorClass(tile)} key={tile.id}>{tile.number}</b>)}</div>
+                {isHumanTurn && human.opened && <button disabled={selectedTiles.length !== 1} onClick={() => processOnMeld(player.playerId, index)}>Seçili taşı işle</button>}
+              </div>
+            ))
+          }
+        </div>
+      </section>
+      {stagedMelds.length > 0 && <section className="101-staged">
+        <div><strong>AÇILIŞ İÇİN HAZIRLANAN PERLER</strong><b>{stagedPoints} PUAN</b></div>
+        {stagedMelds.map((meld, index) => <span key={index}>{meld.map((tile) => tile.number).join(' · ')}</span>)}
+        <button onClick={() => setStagedMelds([])}>Perleri temizle</button>
+      </section>}
+      <section className="101-hand-panel">
+        <div className="101-hand-heading"><div><strong>TAŞLARIN</strong><small>{human.tiles.length} taş · {human.opened ? 'Açılış yaptın' : 'Henüz açmadın'}</small></div><span>{game.wall.length} taş ortada</span></div>
+        <div className="101-hand">
+          {human.tiles.map((tile) => (
+            <button key={tile.id} className={`101-tile ${tileColorClass(tile)} ${selectedIds.includes(tile.id) ? 'tile-picked' : ''} ${stagedIds.has(tile.id) ? 'tile-staged' : ''}`} onClick={() => toggleTile(tile)} disabled={!isHumanTurn || !game.hasDrawn || stagedIds.has(tile.id)}>
+              <b>{tile.isFakeJoker ? '★' : tile.number}</b><small>{tile.isFakeJoker ? 'SAHTE OKEY' : tile.color.toUpperCase()}</small>
+            </button>
+          ))}
+        </div>
+        <div className="101-controls">
+          <button onClick={drawWall} disabled={!isHumanTurn || game.hasDrawn || game.wall.length === 0}>Ortadan taş çek</button>
+          <button onClick={drawDiscard} disabled={!isHumanTurn || game.hasDrawn || game.discard.length === 0}>Atılanı al {game.discard.length ? `(${game.discard[game.discard.length - 1].number})` : ''}</button>
+          <button onClick={stageMeld} disabled={!isHumanTurn || !game.hasDrawn || selectedTiles.length < 3}>Seçili perleri ekle</button>
+          <button onClick={openStaged} disabled={!isHumanTurn || !canOpenStaged}>101 aç ({stagedPoints})</button>
+          <button onClick={openPairs} disabled={!isHumanTurn || !game.hasDrawn || !pendingPairs}>Çift aç</button>
+          <button className="101-discard-button" onClick={discardSelected} disabled={!isHumanTurn || !game.hasDrawn || selectedTiles.length !== 1 || stagedIds.has(selectedTiles[0]?.id)}>Taş at</button>
+        </div>
+      </section>
+      <div className="101-discard-pile"><span>SON ATILAN</span><b>{game.discard.length ? game.discard[game.discard.length - 1].number : '—'}</b><small>{game.discard.length} taş atıldı</small></div>
+      <p className="table-note">Bu yerel deneme sürümünde insan oyuncu ve üç temel bot bulunur. Botlar henüz 101 açılışı yapmaz; çevrimiçi çok oyunculu ve tam turnuva kuralları geliştirme aşamasındadır.</p>
+    </div>
+  )
+}

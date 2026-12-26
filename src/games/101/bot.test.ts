@@ -35,8 +35,20 @@ describe('101 bot strategy', () => {
     expect(opening).toBeNull()
   })
 
-  it('discards the highest penalty tile first', () => {
-    const hand = [tile('red', 2, 'low'), tile('blue', 13, 'high')]
-    expect(chooseBotDiscard101(hand, indicator)?.id).toBe('high')
+  it('discards an isolated high tile instead of breaking a connected run', () => {
+    const hand = [
+      tile('red', 11, 'run-11'),
+      tile('red', 12, 'run-12'),
+      tile('blue', 13, 'isolated-13'),
+    ]
+    expect(chooseBotDiscard101(hand, indicator, okey)?.id).toBe('isolated-13')
+  })
+
+  it('keeps the real okey when another tile can be discarded', () => {
+    const hand = [
+      tile('yellow', 13, 'real-okey'),
+      tile('red', 2, 'low'),
+    ]
+    expect(chooseBotDiscard101(hand, indicator, okey)?.id).toBe('low')
   })
 })

@@ -170,6 +170,41 @@ describe('101 Okey masa akışı', () => {
     expect(() => open101Melds(state, 'a', melds)).toThrow()
   })
 
+  it('çift açan oyuncu bir turda en fazla iki taşı serilere işleyebilir', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.415)
+    state.players[0].opened = true
+    state.players[0].tablePairs = [[tile('yellow', 1, 'pair-a'), tile('yellow', 1, 'pair-b')]]
+    state.players[0].tableMelds = [[
+      tile('red', 10, 'double-table-10'),
+      tile('red', 11, 'double-table-11'),
+      tile('red', 12, 'double-table-12'),
+    ]]
+    state.players[0].tiles = [
+      tile('red', 13, 'double-hand-13'),
+      tile('blue', 10, 'double-hand-b10'),
+      tile('black', 10, 'double-hand-k10'),
+    ]
+    const once = lay101OnMeld(state, 'a', 'double-hand-13', 'a', 0)
+    const twice = lay101OnMeld(once, 'a', 'double-hand-b10', 'a', 0)
+    expect(() => lay101OnMeld(twice, 'a', 'double-hand-k10', 'a', 0)).toThrow('en fazla iki taş')
+  })
+
+  it('çift açanın işleme sayacı yeni turda sıfırlanır', () => {
+    const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.416)
+    state.players[0].opened = true
+    state.players[0].tablePairs = [[tile('yellow', 1, 'reset-pair-a'), tile('yellow', 1, 'reset-pair-b')]]
+    state.players[0].tableMelds = [[tile('red', 10, 'reset-r10'), tile('red', 11, 'reset-r11'), tile('red', 12, 'reset-r12')]]
+    state.players[0].tiles = [tile('red', 13, 'reset-hand-13'), tile('blue', 10, 'reset-hand-b10')]
+    const once = lay101OnMeld(state, 'a', 'reset-hand-13', 'a', 0)
+    const ended = discard101FromHand(once, 'a', 'reset-hand-b10')
+    const drawn = draw101FromWall(ended, 'b')
+    const bEnded = discard101FromHand(drawn, 'b', drawn.players[1].tiles[0].id)
+    const aDrawn = draw101FromWall(bEnded, 'c')
+    const nextTurn = discard101FromHand(aDrawn, 'c', aDrawn.players[2].tiles[0].id)
+    const aAgain = draw101FromWall(nextTurn, 'd')
+    expect(aAgain.processedMeldTilesThisTurn).toBe(0)
+  })
+
   it('açılmış oyuncu kendi veya rakibin geçerli perine taş işler', () => {
     const state = createGameState101(['a', 'b', 'c', 'd'], 'a', () => 0.41)
     state.players[0].opened = true

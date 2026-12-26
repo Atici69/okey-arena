@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, CircleHelp, RotateCcw, Send, Sparkles } from 'lucide-react'
-import { createRound, dealRound, sortHand } from './engine'
+import { canFinishHand, createRound, dealRound, sortHand } from './engine'
 import type { Tile, TileColor } from './types'
 
 const colors: Record<TileColor, string> = { red: '#cf5148', blue: '#4384bd', black: '#303a35', yellow: '#d59a38' }
@@ -27,6 +27,7 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
   const [message, setMessage] = useState('Sıra sende. Ortadan taş çek veya önceki oyuncunun attığı taşı al.')
   const [hasDrawn, setHasDrawn] = useState(false)
   const [turn, setTurn] = useState(1)
+  const [hasWon, setHasWon] = useState(false)
 
   const draw = (fromDiscard = false) => {
     if (hasDrawn) {
@@ -102,20 +103,20 @@ export default function OkeyTable({ onExit }: { onExit: () => void }) {
           <div className="table-center-label">ORTA ALAN</div>
           <div className="table-piles">
             <button className="draw-stack" onClick={() => draw(false)} disabled={hasDrawn || wall.length === 0}><span>▥</span><b>{wall.length}</b><small>TAŞ ÇEK</small></button>
-            <div className="indicator-stack"><small>GÖSTERGE</small><div className="demo-tile"><b style={{ color: colors[indicator.color] }}>{indicator.number}</b></div><small>OKEY: <b style={{ color: colors[okey.color] }}>{okey.number} {initial.okey.color.toUpperCase()}</b></small></div>
+            <div className="indicator-stack"><small>GÖSTERGE</small><div className="demo-tile"><b style={{ color: colors[indicator.color] }}>{indicator.number}</b></div><small>OKEY: <b style={{ color: colors[okey.color] }}>{okey.number} {okey.color.toUpperCase()}</b></small></div>
             <button className="discard-stack" onClick={() => draw(true)} disabled={hasDrawn || discard.length === 0}><span>{discard.length ? discard[discard.length - 1].number : '—'}</span><small>ATILAN TAŞ</small></button>
           </div>
           <div className="table-turn">EL {turn} <span>·</span> {hasDrawn ? 'TAŞ ATMA SIRASI' : 'TAŞ ÇEKME SIRASI'}</div>
         </div>
-        <div className="table-seat seat-bottom"><span className="seat-avatar player-avatar">S</span><div><b>Sen</b><small>Oyuncu · Sıra sende</small></div><span className="seat-count">{hand.length} taş</span></div>
+        <div className="table-seat seat-bottom"><span className="seat-avatar player-avatar">S</span><div><b>Sen</b><small>{hasWon ? 'ELİ KAZANDIN' : 'Oyuncu · Sıra sende'}</small></div><span className="seat-count">{hand.length} taş</span></div>
       </div>
       <div className="hand-panel">
         <div className="hand-heading"><div><span className="eyebrow">OYUNCU ELİ</span><h3>Taşların <small>{hand.length} / 15</small></h3></div><button className="sort-hand" onClick={() => setHand((items) => sortHand(items))}>Taşları sırala</button></div>
         <div className="player-hand">
           {hand.map((tile) => <button key={tile.id} className={`hand-tile ${selected === tile.id ? 'tile-selected' : ''} ${tile.isFakeJoker ? 'fake-joker' : ''}`} onClick={() => setSelected((current) => current === tile.id ? null : tile.id)} aria-pressed={selected === tile.id}><b style={{ color: tile.isFakeJoker ? '#997c39' : colors[tile.color] }}>{tile.isFakeJoker ? '★' : tile.number}</b><small>{tile.isFakeJoker ? 'SAHTE' : tile.color.toUpperCase()}</small></button>)}
         </div>
-        <div className="hand-controls"><div className="table-message"><Sparkles size={15} />{message}</div><button className="throw-button" onClick={throwTile} disabled={!hasDrawn || !selected}><Send size={15} /> Taşı at</button></div>
-        <div className="table-note"><CircleHelp size={13} /> Bu sürüm yerel arayüz demosudur. Bot hamleleri, gerçek Okey bitiş kontrolü ve çevrimiçi masa sonraki geliştirme aşamalarındadır.</div>
+        <div className="hand-controls"><div className="table-message"><Sparkles size={15} />{message}</div><button className="throw-button" onClick={throwTile} disabled={!hasDrawn || !selected || hasWon}><Send size={15} /> {hasWon ? 'El kazanıldı' : 'Taşı at'}</button></div>
+        <div className="table-note"><CircleHelp size={13} /> Bu sürüm yerel arayüz demosudur. 14 taşla bitiş kontrolü etkin; bot hamleleri ve çevrimiçi masa sonraki aşamadadır.</div>
       </div>
     </section>
   )

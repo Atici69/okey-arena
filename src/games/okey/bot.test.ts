@@ -30,6 +30,12 @@ describe('Klasik Okey bilgisayar oyuncusu', () => {
     expect(tilePotential(hand[0], hand, okey)).toBeGreaterThan(tilePotential(hand[2], hand, okey))
   })
 
+  it('sahte okeyin bağlantı değerini gösterge yerine okey yüzüne göre hesaplar', () => {
+    const fake = { id: 'fake', color: 'yellow' as const, number: 0, isFakeJoker: true }
+    const hand = [fake, tile('red', 5, 'r5'), tile('red', 7, 'r7'), tile('black', 2, 'loose')]
+    expect(tilePotential(fake, hand, okey, indicator)).toBeGreaterThan(tilePotential(hand[3], hand, okey, indicator))
+  })
+
   it('gerçek okeyi atılacak taş olarak seçmez', () => {
     const wild = tile('wild', 'yellow', 1)
     const hand = [wild, tile('loose', 'black', 12), tile('loose-2', 'blue', 2)]

@@ -62,6 +62,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
   )
   const canOpenStaged = canOpen101(stagedMelds, game.okey, game.indicator)
   const isHumanTurn = current.playerId === HUMAN && !game.finished
+  const doubleProcessingLimitReached = human.tablePairs.length > 0 && game.processedMeldTilesThisTurn >= 2
 
   useEffect(() => {
     if (game.finished || current.playerId === HUMAN) return
@@ -110,6 +111,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
             }
           }
           for (const meld of [...bot.tableMelds]) {
+            if (bot.tablePairs.length > 0 && next.processedMeldTilesThisTurn >= 2) break
             const tileToLay = bot.tiles.find((tile) =>
               evaluateMeld101([...meld, tile], next.okey, next.indicator).valid,
             )
@@ -273,7 +275,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
               <div className="game101-meld" key={`${player.playerId}-${index}`}>
                 <small>{player.playerId === HUMAN ? 'Sen' : PLAYER_NAMES[game.players.indexOf(player)]}</small>
                 <div>{meld.map((tile) => <b className={tileColorClass(tile)} key={tile.id}>{tile.number}</b>)}</div>
-                {isHumanTurn && human.opened && <button disabled={selectedTiles.length !== 1} onClick={() => processOnMeld(player.playerId, index)}>Seçili taşı işle</button>}
+                {isHumanTurn && human.opened && <button disabled={selectedTiles.length !== 1 || doubleProcessingLimitReached} onClick={() => processOnMeld(player.playerId, index)}>Seçili taşı işle</button>}
               </div>
             ))
           }
@@ -285,7 +287,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
         <button onClick={() => setStagedMelds([])}>Perleri temizle</button>
       </section>}
       <section className="game101-hand-panel">
-        <div className="game101-hand-heading"><div><strong>TAŞLARIN</strong><small>{human.tiles.length} taş · {human.opened ? 'Açılış yaptın' : 'Henüz açmadın'}</small></div><span>{game.wall.length} taş ortada</span></div>
+        <div className="game101-hand-heading"><div><strong>TAŞLARIN</strong><small>{human.tiles.length} taş · {human.opened ? (human.tablePairs.length > 0 ? `Çift açtın · bu tur ${game.processedMeldTilesThisTurn}/2 işleme` : 'Açılış yaptın') : 'Henüz açmadın'}</small></div><span>{game.wall.length} taş ortada</span></div>
         <div className="game101-hand">
           {human.tiles.map((tile) => (
             <button key={tile.id} className={`game101-tile ${tileColorClass(tile)} ${selectedIds.includes(tile.id) ? 'tile-picked' : ''} ${stagedIds.has(tile.id) ? 'tile-staged' : ''}`} onClick={() => toggleTile(tile)} disabled={!isHumanTurn || !game.hasDrawn || stagedIds.has(tile.id)}>

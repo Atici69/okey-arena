@@ -24,7 +24,7 @@ describe('101 bot strategy', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('does not use the real okey as a natural tile in its first strategy', () => {
+  it('does not open when a real okey alone cannot reach the opening threshold', () => {
     const hand = [
       tile('red', 10, 'r10'), tile('red', 11, 'r11'), tile('red', 12, 'r12'),
       tile('blue', 10, 'b10'), tile('blue', 11, 'b11'), tile('blue', 12, 'b12'),
@@ -33,6 +33,22 @@ describe('101 bot strategy', () => {
     ]
     const opening = findBotOpening101(hand, okey, indicator)
     expect(opening).toBeNull()
+  })
+
+
+  it('uses a real okey as a wildcard to complete a run and reach 101', () => {
+    const realOkey = tile('yellow', 13, 'real-okey')
+    const hand = [
+      tile('red', 10, 'r10'), tile('red', 12, 'r12'), realOkey,
+      tile('blue', 10, 'b10'), tile('blue', 11, 'b11'), tile('blue', 12, 'b12'),
+      tile('black', 10, 'k10'), tile('black', 11, 'k11'), tile('black', 12, 'k12'),
+      tile('yellow', 1, 'y1'), tile('yellow', 2, 'y2'), tile('yellow', 3, 'y3'),
+    ]
+    const opening = findBotOpening101(hand, okey, indicator)
+    expect(opening).not.toBeNull()
+    expect(opening!.points).toBeGreaterThanOrEqual(101)
+    expect(opening!.melds.flat().some((item) => item.id === realOkey.id)).toBe(true)
+    expect(new Set(opening!.melds.flat().map((item) => item.id)).size).toBe(opening!.melds.flat().length)
   })
 
   it('discards an isolated high tile instead of breaking a connected run', () => {

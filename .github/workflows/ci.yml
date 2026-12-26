@@ -17,6 +17,3 @@ jobs:
       - run: npm install
       - run: npm run build
       - run: npm test
-      - run: npm --prefix server install
-      - run: npm --prefix server run check
-      - run: npm --prefix server test

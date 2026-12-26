@@ -1,6 +1,6 @@
 # Okey Arena
 
-**Klasik Okey • 101 Okey • Tavla • Online Sosyal Oyun Platformu**
+**Klasik Okey • 101 Okey • Online Sosyal Oyun Platformu**
 
 Okey Arena; modern, şık ve gerçekçi bir oyun deneyimini web tarayıcılarında ve telefonlarda sunmayı hedefleyen, üç oyun modunu tek hesapta birleştiren sosyal masa oyunları platformudur.
 
@@ -10,7 +10,7 @@ Okey Arena; modern, şık ve gerçekçi bir oyun deneyimini web tarayıcıların
 
 ## 1. Ürün vizyonu
 
-- Tek hesapla Klasik Okey, 101 Okey ve Tavla oynayabilmek.
+- Tek hesapla Klasik Okey ve 101 Okey oynayabilmek.
 - Bilgisayara karşı çevrimdışı/tek oyunculu deneyim sunmak.
 - İnternet üzerinden gerçek oyuncularla güvenilir masalar kurmak.
 - Arkadaşlık, sohbet, lig, turnuva ve başarı sistemleriyle topluluk oluşturmak.
@@ -36,14 +36,6 @@ Okey Arena; modern, şık ve gerçekçi bir oyun deneyimini web tarayıcıların
 - Açma koşulları, elden bitme ve diğer bitiş türleri.
 - Taş sayımı, açamama/elde kalma cezaları ve sonuç hesaplama.
 - Masa başlamadan önce açıkça gösterilen kural seçenekleri.
-
-### 2.3 Tavla
-- İki oyunculu standart tavla tahtası.
-- Zar üretimi, çift zar ve geçerli hamle kontrolü.
-- Kapı oluşturma, tek pul kırma ve kırılan pulu oyuna sokma.
-- Zorunlu hamle ve iki zarın da kullanılabildiği durumların doğrulanması.
-- Toplama, mars ve katmerli mars sonuçları.
-- Katlama küpü: zar öncesi teklif, kabul/red, 2–64 değerleri ve standart sahiplik/yeniden katlama kuralı (Crawford kuralı kapsam dışı).
 
 **Kural doğruluğu:** Her oyun modu için kurallar bağımsız test senaryolarıyla doğrulanacak. Masa seçenekleri oyun başlamadan önce sabitlenecek; devam eden oyunda geriye dönük kural değişikliği yapılamayacak.
 
@@ -76,7 +68,7 @@ Sohbet ve kullanıcı etkileşimleri gizlilik, güvenlik ve topluluk kurallarıy
 
 Puan türleri birbirinden ayrılacaktır:
 - **Oyun sonucu:** İlgili oyunun kendi kurallarına göre hesaplanır.
-- **Dereceli lig puanı:** Klasik Okey, 101 Okey ve Tavla için ayrı tutulur.
+- **Dereceli lig puanı:** Klasik Okey ve 101 Okey için ayrı tutulur.
 - **XP / profil seviyesi:** Platform genelindeki ilerlemeyi gösterir; doğrudan oyun sonucunun yerine geçmez.
 - **Görev ve başarılar:** Günlük/haftalık görevler ve kazanılabilir rozetler.
 
@@ -237,24 +229,6 @@ Sonraki aşama:
 - [x] Çift açan oyuncunun bir turda serilere en fazla iki taş işleyebilmesi
 - [ ] Gerçek okeyin çiftte kullanımı, özel bitiş türleri ve tam oyun sonu varyant testleri
 
-### Aşama 4 — Tavla
-- [x] 24 noktalı tahta, 15'er pul, bar ve toplanan pul durum modeli
-- [x] Zar üretimi, çift zar ve zar başına geçerli hamle üretimi (ilk sürüm)
-- [x] Tek pul kırma ve kırık pulun bara alınması
-- [x] Kırık pulun yeniden giriş hamleleri
-- [x] Temel pul toplama ve aşırı zar kontrolü
-- [x] İki zarın birlikte kullanılma zorunluluğu, en uzun hamle dizisi ve yüksek zar kuralı (ilk sürüm)
-- [x] Yerel iki oyunculu etkileşimli Tavla masası (ilk demo)
-- [x] Tek oyun, mars ve katmerli mars puan hesaplama
-- [x] Katlama küpü: zar öncesi teklif, kabul/red, 2–64 değerleri ve kabul edene sahiplik devri (Crawford kuralı kapsam dışı)
-- [x] Kolay/orta/zor seviyeli yerel bilgisayar rakibi ve yasal hamle dizisi seçimi
-- [x] Bilgisayara karşı / iki oyunculu maç seçimi ve bot stratejisi testleri
-- [x] Yerel maç puanı, 5 puanlık maç hedefi ve sonraki oyunda ilk oyuncu değişimi
-- [x] İlk çevrimiçi Tavla masa ekranı: oda oluşturma, 8 karakterli kodla katılma, bağlantı göstergesi ve kod paylaşımı
-- [x] Çevrimiçi zar/hamle/katlama olaylarının sunucuda doğrulanması ve masaya yayınlanması
-- [x] Koltuk anahtarıyla yeniden bağlanma ve anahtarın başarılı geri alma işleminde yenilenmesi
-- [x] Çevrimiçi maç puanı ve sonraki oyunun başlangıcının sunucu tarafından yönetilmesi
-
 ### Aşama 5 — Hesap ve sosyal altyapı
 - [ ] Kayıt, giriş ve misafir deneyimi
 - [ ] Profil ve avatar
@@ -262,14 +236,11 @@ Sonraki aşama:
 - [ ] Sohbet, sessize alma ve şikâyet
 
 ### Aşama 6 — Çevrimiçi çok oyunculu
-- [x] Tavla için oda/masa oluşturma ve davet koduyla katılma (ilk prototip; otomatik eşleşme yok)
-- [x] Tavla için gerçek zamanlı iki istemcili oyun oturumu (Socket.IO)
-- [x] Tavla hamle, zar ve katlama işlemlerinin sunucu tarafında doğrulanması
-- [x] Tavla koltuk anahtarıyla yeniden bağlanma ve süre aşımı yönetimi (ilk sürüm)
-- [ ] PostgreSQL üzerinde kalıcı oda, maç ve sonuç kaydı
-- [ ] Hesap kimliği, yetkilendirme ve arkadaş davetiyle özel masa
-- [ ] Klasik Okey ve 101 Okey için çok oyunculu sunucu oyun motorları
-- [ ] Otomatik/rastgele oyuncu eşleştirme
+- [ ] Oda/masa oluşturma ve eşleşme
+- [ ] Gerçek zamanlı oyun oturumları
+- [ ] Sunucu taraflı hamle doğrulama
+- [ ] Yeniden bağlanma ve süre yönetimi
+- [ ] Oyun geçmişi ve sonuçların güvenli kaydı
 
 ### Aşama 7 — Puan ve topluluk
 - [ ] XP ve profil seviyesi
@@ -317,10 +288,20 @@ Sonraki aşama:
 
 ## Şu anki durum
 
-**Yerel oyun prototipleri ve ilk çevrimiçi Tavla prototipi.** Klasik Okey için 106 taşlık takım, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. 101 Okey için yerel masa ekranı eklendi: taş çekme/atma, per hazırlama, 101 açma, çift açma ve açılmış perlere taş işleme destekleniyor. 101 oyun motoru ve botlarında joker/çift açma gibi önemli kurallar için otomatik testler bulunuyor; tam el akışı ve tüm kural varyantları henüz tamamlanmadı. Tavla için 24 noktalı tahta, zar/çift zar, hamle doğrulama, kırma, bar girişi, toplama, zorunlu hamle dizileri, mars puanlaması ve katlama küpü geliştirildi. Yerel iki oyunculu ve bilgisayara karşı modlar çalışıyor. Ayrıca Tavla için ilk Socket.IO çevrimiçi prototipi eklendi: iki ayrı istemci oda koduyla aynı masaya katılabiliyor; zar, hamle, katlama ve maç puanı sunucu tarafından yönetiliyor; kopan oyuncu koltuk anahtarıyla geri bağlanabiliyor. Sunucu odaları şu an bellekte tutuyor; PostgreSQL kalıcılığı, hesap/kimlik doğrulama, otomatik eşleşme, sohbet ve üretim dağıtımı henüz yok. Klasik Okey ve 101 Okey çevrimiçi sunucu akışları da henüz geliştirilmedi. Bu nedenle proje henüz üretim yayınına hazır değildir.
+**Çalışan yerel prototip aşaması.** Klasik Okey için taş seti, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. 101 Okey için yerel masa ekranı var: taş çekme/atma, per hazırlama, 101 açma, çift açma ve açılmış perlere taş işleme destekleniyor. Üç bot doğal per kombinasyonlarıyla 101 açılışı arıyor, açılmışsa kendi perlerine uygun taş işlemeyi deniyor ve yüksek ceza puanlı taşı atıyor. Bu ilk strateji jokerleri açılışta esnek kullanmayı henüz kapsamıyor; tam el sonu puanlaması ve kural varyantları da tamamlanmadı. Bu sürüm henüz çevrimiçi çok oyunculu değildir; puanlama, gelişmiş bot seviyeleri ve tam oyun akışı geliştirme aşamasındadır.
 
-**Son doğrulama:** GitHub Actions CI; web derlemesi, Vitest oyun testleri, sunucu TypeScript kontrolü ve Socket.IO protokol entegrasyon testlerini çalıştırır. Çevrimiçi istemci ve maç akışı değişiklikleri için CI sonucu ayrıca takip edilir. Üretim sunucusu adresi, sayfa yüklenmeden önce `window.OKEY_ARENA_GAME_SERVER` değişkeniyle yapılandırılmalıdır; geliştirme varsayılanı `http://localhost:3001` adresidir.
+Tavla bu depoda değildir; ayrı `tavla` deposunda ve `ultraentegre.site` adresinde yayındadır.
 
-**Sıradaki teknik görevler:** Tavla çevrimiçi prototipini uçtan uca iki cihazda doğrulamak; kalıcı oda/veri deposu, kimlik doğrulama ve güvenli üretim dağıtımını eklemek. Ardından aynı sunucu mimarisini Klasik Okey ve 101 Okey'e genişletmek.
+**Son doğrulama:** GitHub Actions üzerinde TypeScript derlemesi ve Vitest otomatik testleri çalıştırılmaktadır. Her yeni değişiklik, başarılı CI sonucu görülmeden tamamlandı sayılmaz.
+
+**Sıradaki teknik görevler:** Klasik Okey bot seviyeleri ve 101 Okey'in joker/özel bitiş varyantlarını tamamlamak; çevrimiçi masa ve hesapları eklemek.
+
+## Yayınlama (Cloudflare)
+Bu depo `okey.ultraentegre.site` adresine bağlıdır. GitHub'daki `main` dalına giden push, Cloudflare Workers Builds ile otomatik yayınlanır.
+- Build komutu: `npm run build`
+- Deploy komutu: `npx wrangler deploy`
+- Worker adı: `okey-arena-site`; site `dist/` klasöründen statik olarak sunulur.
+- Cloudflare'de Git projesi oluştururken proje adını `okey-arena-site` yapın (Worker adıyla aynı olsun).
+- Elle yayın: `npx wrangler deploy`
 
 **Gelir modeli kararı:** Web ve mobil reklam gelirleri ürün kapsamına eklendi. Reklamlar aktif oyun sırasında gösterilmeyecek; ödüllü reklamlar isteğe bağlı ve yalnızca sanal ödüller için kullanılacaktır.

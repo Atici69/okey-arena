@@ -19,6 +19,6 @@ npm run preview
 ## Mevcut kapsam
 
 - Responsive keşfet/lobi ekranı.
-- Klasik Okey, 101 Okey ve Tavla oyun kartları.
+- Klasik Okey ve 101 Okey oyun kartları ve yerel masa ekranları.
 - Menü ve arayüz etkileşimleri için başlangıç durum yönetimi.
 - Gerçek zamanlı oyun, hesap, sohbet, puan ve turnuva servisleri henüz bağlanmadı. Arayüzdeki ilgili alanlar geliştirme aşamasındadır.

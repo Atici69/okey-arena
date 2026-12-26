@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import OkeyTable from './games/okey/OkeyTable'
-import BackgammonTable from './games/tavla/BackgammonTable'
 import Okey101Table from './games/101/Okey101Table'
 import {
   ArrowRight, Bell, ChevronDown, CircleHelp, Crown, Gamepad2, Gem,
@@ -8,12 +7,11 @@ import {
   Sparkles, Star, Trophy, Users, X
 } from 'lucide-react'
 
-type GameKey = 'okey' | '101' | 'tavla'
+type GameKey = 'okey' | '101'
 
 const games: { key: GameKey; name: string; subtitle: string; tag: string; icon: string }[] = [
   { key: 'okey', name: 'Klasik Okey', subtitle: 'Taşlarını diz, doğru anı yakala.', tag: 'En sevilen', icon: '◈' },
   { key: '101', name: '101 Okey', subtitle: 'Serilerini aç, stratejini konuştur.', tag: 'Strateji', icon: '▦' },
-  { key: 'tavla', name: 'Tavla', subtitle: 'Zarların sesini duy, rakibini geç.', tag: 'Klasik', icon: '⚄' },
 ]
 
 const sampleTiles = [
@@ -26,7 +24,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const [showTable, setShowTable] = useState(false)
-  const [showPreview, setShowPreview] = useState<Exclude<GameKey, 'okey'> | null>(null)
+  const [showPreview, setShowPreview] = useState<'101' | null>(null)
 
   const chooseGame = (key: GameKey) => {
     setActiveGame(key)
@@ -86,14 +84,14 @@ function App() {
           </div>
         </header>
 
-        {showTable ? <OkeyTable onExit={() => setShowTable(false)} /> : showPreview === '101' ? <Okey101Table onExit={() => setShowPreview(null)} /> : showPreview === 'tavla' ? <BackgammonTable onExit={() => setShowPreview(null)} /> : showPreview ? <GamePreview game={showPreview} onExit={() => setShowPreview(null)} /> : <div className="content">
+        {showTable ? <OkeyTable onExit={() => setShowTable(false)} /> : showPreview ? <Okey101Table onExit={() => setShowPreview(null)} /> : <div className="content">
           <section className="welcome-row">
             <div><div className="eyebrow"><Sparkles size={14} /> ARENAYA HOŞ GELDİN</div><h1>Oyunun keyfi, <em>burada.</em></h1><p>Favori oyununu seç, masanı bul ve eğlenceye katıl.</p></div>
             <div className="welcome-actions"><div className="online-pill"><span /> Canlı oyuncu verisi bekleniyor</div><button className="primary-button" onClick={() => setNotice('Hızlı eşleşme altyapısı hazırlanıyor.')} >Hemen oyna <ArrowRight size={17} /></button></div>
           </section>
 
           <section className="hero-panel">
-            <div className="hero-copy"><div className="hero-kicker"><span /> OKEY ARENA DENEYİMİ</div><h2>Her el yeni bir<br /><em>heyecan.</em></h2><p>Arkadaşlarınla buluş, yeni rakiplerle tanış. Okey, 101 ve tavla keyfi tek arenada.</p><button className="hero-button" onClick={() => document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' })}>Oyunları keşfet <ArrowRight size={16} /></button><div className="hero-stats"><div><strong>3</strong><span>Oyun modu</span></div><i /><div><strong>7/24</strong><span>Oyun keyfi</span></div><i /><div><strong>∞</strong><span>Eğlence</span></div></div></div>
+            <div className="hero-copy"><div className="hero-kicker"><span /> OKEY ARENA DENEYİMİ</div><h2>Her el yeni bir<br /><em>heyecan.</em></h2><p>Arkadaşlarınla buluş, yeni rakiplerle tanış. Okey ve 101 keyfi tek arenada.</p><button className="hero-button" onClick={() => document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' })}>Oyunları keşfet <ArrowRight size={16} /></button><div className="hero-stats"><div><strong>2</strong><span>Oyun modu</span></div><i /><div><strong>7/24</strong><span>Oyun keyfi</span></div><i /><div><strong>∞</strong><span>Eğlence</span></div></div></div>
             <div className="table-art" aria-label="Okey taşları illüstrasyonu"><div className="table-glow" /><div className="table-ring ring-one" /><div className="table-ring ring-two" /><div className="tile-rack"><div className="rack-label">ŞANSLI ELİNİ BUL</div><div className="tiles">{sampleTiles.map(([number, color], index) => <div className={`tile tile-${color}`} key={index}><b>{number}</b><small>●</small></div>)}</div><div className="rack-shadow" /></div><div className="floating-chip chip-top"><Star size={13} fill="currentColor" /> Şans senden yana</div><div className="floating-chip chip-bottom"><Gem size={14} /> Arena ruhu</div></div>
             <div className="hero-orb orb-one" /><div className="hero-orb orb-two" />
           </section>
@@ -104,7 +102,7 @@ function App() {
               {games.map((game, index) => <button key={game.key} className={`game-card game-${game.key} ${activeGame === game.key ? 'game-active' : ''}`} onClick={() => chooseGame(game.key)}>
                 <div className="game-card-top"><span className="game-symbol">{game.icon}</span><span className="game-tag">{game.tag}</span></div>
                 <div className="game-card-content"><h3>{game.name}</h3><p>{game.subtitle}</p><div className="game-card-foot"><span><i />Çevrimiçi eşleşme yakında</span><span className="round-arrow"><ArrowRight size={17} /></span></div></div>
-                {index === 0 && <div className="mini-tile mini-one">7</div>}{index === 1 && <div className="mini-tile mini-two">10</div>}{index === 2 && <div className="dice-art">⚄</div>}
+                {index === 0 && <div className="mini-tile mini-one">7</div>}{index === 1 && <div className="mini-tile mini-two">10</div>}
               </button>)}
             </div>
           </section>
@@ -121,20 +119,5 @@ function App() {
   )
 }
 
-
-function GamePreview({ game, onExit }: { game: Exclude<GameKey, 'okey'>; onExit: () => void }) {
-  const is101 = game === '101'
-  return <div className="content game-preview">
-    <button className="text-button" onClick={onExit}><ArrowRight size={15} style={{ transform: 'rotate(180deg)' }} /> Oyunlara dön</button>
-    <section className="welcome-row"><div><div className="eyebrow">OKEY ARENA · OYUN MODU</div><h1>{is101 ? '101 Okey' : 'Tavla'}</h1><p>{is101 ? 'Serilerini aç, taşlarını işle ve 101 puanlık stratejini kur.' : 'Zarını at, pullarını doğru taşı ve rakibinden önce topla.'}</p></div><span className="game-tag">GELİŞTİRİLİYOR</span></section>
-    <section className={`hero-panel preview-board ${is101 ? 'preview-101' : 'preview-tavla'}`}>
-      {is101 ? <div className="preview-racks"><div className="preview-rack"><b>PER AÇMA</b><div className="preview-tiles"><i>3</i><i>4</i><i>5</i></div></div><div className="preview-rack"><b>AYNI SAYI</b><div className="preview-tiles"><i>8</i><i>8</i><i>8</i></div></div><div className="preview-rack"><b>İŞLEME</b><div className="preview-tiles"><i>10</i><i>11</i><i>12</i></div></div></div>
-      : <div className="backgammon-board"><div className="board-half">{Array.from({length:12},(_,i)=><i key={i} className={i%2?'point-light':'point-dark'} />)}</div><div className="board-bar"/><div className="board-half board-bottom">{Array.from({length:12},(_,i)=><i key={i} className={i%2?'point-dark':'point-light'} />)}</div><div className="checkers checker-a">15</div><div className="checkers checker-b">15</div></div>}
-      <div className="preview-board-caption">{is101 ? '101 OKEY MASA TASARIMI' : 'TAVLA MASA TASARIMI'} · ÖN İZLEME</div>
-    </section>
-    <section className="lower-grid"><div className="feature-panel"><div className="feature-icon"><Gamepad2 size={20}/></div><div><span className="eyebrow">OYUN KURALLARI</span><h3>{is101 ? '101 Okey nasıl oynanır?' : 'Tavla nasıl oynanır?'}</h3><p>{is101 ? 'Oyuncular taşlarını perler hâlinde açar. İlk açılış için toplam en az 101 puan gerekir. Sonrasında masadaki perlere taş işlenebilir; elini bitiren oyuncu eli kazanır.' : 'İki oyuncu 15’er pul ile oynar. Zarların gösterdiği sayılara göre pullar ilerletilir, tüm pullar kendi toplama alanına getirildiğinde toplama başlar. Pullarını ilk toplayan oyuncu kazanır.'}</p></div></div><div className="rank-panel"><div className="rank-head"><div><span className="eyebrow">GELİŞTİRME PLANI</span><h3>Sonraki adımlar</h3></div><Sparkles size={21}/></div><div className="rank-empty"><strong>{is101 ? '101 oyun masası' : 'Tavla oyun masası'}</strong><p>{is101 ? 'Dağıtım, açılış ve ilk işleme kuralları hazır. Tam el akışı, puanlama ve bot stratejisi sırada.' : 'Yerel masa, zarlar, geçerli hamleler, kırık pul ve toplama kuralları geliştiriliyor.'}</p></div></div></section>
-    <p className="table-note"><CircleHelp size={14}/> Bu ekran tasarım ve kural ön izlemesidir; henüz oynanabilir oyun motoru değildir.</p>
-  </div>
-}
 
 export default App

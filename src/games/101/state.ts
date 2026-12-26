@@ -1,4 +1,4 @@
-import { canOpen101, canOpenDouble101, evaluateMeld101, handPenalty101 } from './engine'
+import { canOpen101, canOpenDouble101, evaluateMeld101, findPairs101, handPenalty101 } from './engine'
 import { createRound, shuffleTiles } from '../okey/engine'
 import { findBotOpening101 } from './bot'
 import type { Tile } from '../okey/types'
@@ -31,6 +31,7 @@ export interface GameState101 {
   winnerId: string | null
   roundResult: RoundResult101 | null
   discardDrawnTileId: string | null
+  processedMeldTilesThisTurn: number
 }
 
 function copyState(state: GameState101): GameState101 {
@@ -104,6 +105,7 @@ export function createGameState101(
     winnerId: null,
     roundResult: null,
     discardDrawnTileId: null,
+    processedMeldTilesThisTurn: 0,
   }
 }
 
@@ -119,6 +121,7 @@ export function draw101FromWall(state: GameState101, playerId: string): GameStat
   const next = copyState(state)
   next.players[next.currentPlayerIndex].tiles.push(next.wall.shift()!)
   next.discardDrawnTileId = null
+  next.processedMeldTilesThisTurn = 0
   next.hasDrawn = true
   return next
 }
@@ -133,14 +136,8 @@ export function canUseDiscard101(state: GameState101, playerId: string, discarde
   }
   const opening = findBotOpening101([...player.tiles, discarded], state.okey, state.indicator, 101, discarded.id)
   if (opening) return true
-  const counts = new Map<string, Tile[]>()
-  for (const tile of [...player.tiles, discarded]) {
-    const face = tile.isFakeJoker ? state.okey : tile
-    const key = `${face.color}:${face.number}`
-    counts.set(key, [...(counts.get(key) ?? []), tile])
-  }
-  const pairs = [...counts.values()].filter((pair) => pair.length >= 2)
-  return pairs.length >= 5 && pairs.some((pair) => pair.some((tile) => tile.id === discarded.id))
+  const pairs = findPairs101([...player.tiles, discarded], state.okey, discarded.id)
+  return Boolean(pairs && pairs.length >= 5)
 }
 
 export function draw101FromDiscard(state: GameState101, playerId: string): GameState101 {
@@ -152,6 +149,7 @@ export function draw101FromDiscard(state: GameState101, playerId: string): GameS
   const next = copyState(state)
   next.players[next.currentPlayerIndex].tiles.push(next.discard.pop()!)
   next.discardDrawnTileId = discarded.id
+  next.processedMeldTilesThisTurn = 0
   next.hasDrawn = true
   return next
 }
@@ -218,6 +216,7 @@ export function lay101OnMeld(
   if (!state.hasDrawn) throw new Error('Taş işlemek için önce bu tur taş çekilmelidir.')
   const player = state.players[state.currentPlayerIndex]
   if (!player.opened) throw new Error('Masaya taş işlemek için önce açılış yapmalısınız.')
+  if (player.tablePairs.length > 0 && state.processedMeldTilesThisTurn >= 2) throw new Error('Çift açan oyuncu bir turda en fazla iki taş işleyebilir.')
   const tile = player.tiles.find((candidate) => candidate.id === tileId)
   if (!tile) throw new Error('İşlenecek taş oyuncunun elinde bulunamadı.')
   const target = state.players.find((candidate) => candidate.playerId === targetPlayerId)
@@ -232,6 +231,7 @@ export function lay101OnMeld(
   nextPlayer.tiles = nextPlayer.tiles.filter((candidate) => candidate.id !== tileId)
   const nextTarget = next.players.find((candidate) => candidate.playerId === targetPlayerId)!
   nextTarget.tableMelds[meldIndex] = [...nextTarget.tableMelds[meldIndex], tile]
+  next.processedMeldTilesThisTurn += 1
   return next
 }
 
@@ -264,5 +264,6 @@ export function discard101FromHand(
   }
   next.currentPlayerIndex = (next.currentPlayerIndex + 1) % next.playerIds.length
   next.hasDrawn = false
+  next.processedMeldTilesThisTurn = 0
   return next
 }

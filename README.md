@@ -231,7 +231,7 @@ Sonraki aşama:
 - [x] Kırık pulun yeniden giriş hamleleri
 - [x] Temel pul toplama ve aşırı zar kontrolü
 - [x] İki zarın birlikte kullanılma zorunluluğu, en uzun hamle dizisi ve yüksek zar kuralı (ilk sürüm)
-- [ ] Mars/katmerli mars hesaplama
+- [x] Tek oyun, mars ve katmerli mars puan hesaplama
 - [ ] İsteğe bağlı katlama küpü
 - [ ] Yapay zekâ ve test senaryoları
 
@@ -294,10 +294,10 @@ Sonraki aşama:
 
 ## Şu anki durum
 
-**Çalışan yerel prototip aşaması.** Klasik Okey için taş seti, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. 101 Okey için ilk bağımsız kural modülü eklendi: per/grup doğrulama, jokerli per değerlendirme, 101 puanla açma, beş çiftle açma ve elde kalan taşların temel ceza hesabı otomatik testlerle kapsanıyor. Tavla için de 24 noktalı tahta, başlangıç pulları, zar/çift zar, zar başına hamle doğrulama, kırma, bar girişi ve temel toplama kurallarını içeren ilk motor eklendi; iki zarın birlikte kullanımı, en uzun hamle dizisi ve yüksek zar zorunluluğu da ilk sürümde doğrulanıyor; mars puanlaması henüz eklenmedi. Dört kişilik yerel demo masası botları otomatik oynatır; hem insan hem bot için kazanan tespiti ve oyun bitiş kilidi vardır. Bot, elinde bitirebileceği 14 taş varsa kazandıran taşı öncelikli atar. Bu sürüm henüz çevrimiçi çok oyunculu değildir; puanlama, gelişmiş bot seviyeleri ve tam oyun akışı geliştirme aşamasındadır.
+**Çalışan yerel prototip aşaması.** Klasik Okey için taş seti, gösterge/okey, dağıtım, sıra yönetimi, bitiş kontrolü ve üç temel bilgisayar rakibi geliştirildi. 101 Okey için ilk bağımsız kural modülü eklendi: per/grup doğrulama, jokerli per değerlendirme, 101 puanla açma, beş çiftle açma ve elde kalan taşların temel ceza hesabı otomatik testlerle kapsanıyor. Tavla için de 24 noktalı tahta, başlangıç pulları, zar/çift zar, zar başına hamle doğrulama, kırma, bar girişi ve temel toplama kurallarını içeren ilk motor eklendi; iki zarın birlikte kullanımı, en uzun hamle dizisi ve yüksek zar zorunluluğu da ilk sürümde doğrulanıyor; tek oyun, mars ve katmerli mars puanlaması da eklendi; katlama küpü henüz eklenmedi. Dört kişilik yerel demo masası botları otomatik oynatır; hem insan hem bot için kazanan tespiti ve oyun bitiş kilidi vardır. Bot, elinde bitirebileceği 14 taş varsa kazandıran taşı öncelikli atar. Bu sürüm henüz çevrimiçi çok oyunculu değildir; puanlama, gelişmiş bot seviyeleri ve tam oyun akışı geliştirme aşamasındadır.
 
 **Son doğrulama:** GitHub Actions üzerinde TypeScript derlemesi ve Vitest otomatik testleri çalıştırılmaktadır. Her yeni değişiklik, başarılı CI sonucu görülmeden tamamlandı sayılmaz.
 
-**Sıradaki teknik görevler:** 101 Okey'de taş dağıtımı, işleme, sıra ve el bitişini tamamlayıp oynanabilir yerel masaya bağlamak; Tavla'da iki zarın kullanım zorunluluğu, tüm tur hamle dizileri ve mars puanlamasını tamamlamak. Klasik Okey'de sonuç/puanlama ve bot seviyeleri de tamamlanacak.
+**Sıradaki teknik görevler:** 101 Okey'de taş dağıtımı, işleme, sıra ve el bitişini tamamlayıp oynanabilir yerel masaya bağlamak; Tavla'da kural motorunu arayüzle birleştirmek, görsel tahta etkileşimlerini ve oyun sonu ekranını tamamlamak. Klasik Okey'de sonuç/puanlama ve bot seviyeleri de tamamlanacak.
 
 **Gelir modeli kararı:** Web ve mobil reklam gelirleri ürün kapsamına eklendi. Reklamlar aktif oyun sırasında gösterilmeyecek; ödüllü reklamlar isteğe bağlı ve yalnızca sanal ödüller için kullanılacaktır.

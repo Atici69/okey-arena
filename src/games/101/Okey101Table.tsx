@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Tile } from '../okey/types'
 import { chooseBotDiscard101, findBotOpening101 } from './bot'
+import type { BotDifficulty101 } from './bot'
 import {
   canOpen101,
   evaluateMeld101,
@@ -45,6 +46,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [stagedMelds, setStagedMelds] = useState<Tile[][]>([])
   const [message, setMessage] = useState('İlk oyuncu sensin. 22 taşın var; ilk hamlende taş çekmeden taş at.')
+  const [botDifficulty, setBotDifficulty] = useState<BotDifficulty101>('medium')
   const current = game.players[game.currentPlayerIndex]
   const human = game.players.find((player) => player.playerId === HUMAN)!
   const selectedTiles = useMemo(
@@ -99,7 +101,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
           }
         }
 
-        const discard = chooseBotDiscard101(bot.tiles, next.indicator, next.okey)
+        const discard = chooseBotDiscard101(bot.tiles, next.indicator, next.okey, botDifficulty)
         if (!discard) {
           setMessage('Bilgisayar oyuncusu atacak taş bulamadı.')
           return
@@ -112,7 +114,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
       }
     }, 550)
     return () => window.clearTimeout(timer)
-  }, [game, current.playerId])
+  }, [botDifficulty, game, current.playerId])
 
   const drawWall = () => {
     try {
@@ -223,7 +225,7 @@ export default function Okey101Table({ onExit }: { onExit: () => void }) {
 
   return (
     <div className="content game-game101-table">
-      <div className="table-toolbar"><button className="text-button" onClick={onExit}>← Oyunlara dön</button><span>101 OKEY · YEREL DEMO</span><button className="text-button" onClick={restart}>Yeni el</button></div>
+      <div className="table-toolbar"><button className="text-button" onClick={onExit}>← Oyunlara dön</button><span>101 OKEY · BİLGİSAYARA KARŞI</span><label className="okey-difficulty-control">BOT SEVİYESİ <select value={botDifficulty} onChange={(event) => setBotDifficulty(event.target.value as BotDifficulty101)}><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select></label><button className="text-button" onClick={restart}>Yeni el</button></div>
       <div className="welcome-row"><div><div className="eyebrow">OKEY ARENA · 101 OKEY</div><h1>101 Okey masası</h1><p>Üç bilgisayar rakibine karşı yerel deneme eli.</p></div><div className="game-tag">4 OYUNCU</div></div>
       <section className="game101-status-panel">
         <div className="game101-status-main"><strong>{game.finished ? 'EL TAMAMLANDI' : isHumanTurn ? 'SENİN SIRAN' : 'RAKİP OYNUYOR'}</strong><span>{message}</span></div>

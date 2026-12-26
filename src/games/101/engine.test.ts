@@ -81,6 +81,24 @@ describe('101 Okey kural motoru', () => {
     expect(canOpenDouble101(pairs)).toBe(false)
   })
 
+  it('sahte okeyi temsil ettiği okey taşıyla geçerli çift sayar', () => {
+    const fake: Tile = { id: 'fake-pair', color: 'yellow', number: 0, isFakeJoker: true }
+    const representedOkey = tile('red', 6, 'represented-okey')
+    expect(isPair101([fake, representedOkey], okey)).toBe(true)
+    expect(canOpenDouble101([
+      [fake, representedOkey],
+      [tile('blue', 1, 'p2a'), tile('blue', 1, 'p2b')],
+      [tile('black', 2, 'p3a'), tile('black', 2, 'p3b')],
+      [tile('yellow', 3, 'p4a'), tile('yellow', 3, 'p4b')],
+      [tile('red', 4, 'p5a'), tile('red', 4, 'p5b')],
+    ], 5, okey)).toBe(true)
+  })
+
+  it('sahte okeyin farklı bir yüzle çift olmasını reddeder', () => {
+    const fake: Tile = { id: 'fake-wrong-pair', color: 'yellow', number: 0, isFakeJoker: true }
+    expect(isPair101([fake, tile('blue', 6, 'not-the-okey-face')], okey)).toBe(false)
+  })
+
   it('sahte okeyi okey taşının yüzüyle cezaya ekler', () => {
     const fake: Tile = { id: 'fake', color: 'yellow', number: 0, isFakeJoker: true }
     expect(handPenalty101([fake, tile('blue', 7)], okey)).toBe(13)

@@ -45,7 +45,13 @@ function findFivePairs(tiles: Tile[], requiredTileId: string): Tile[][] | null {
   }
   const pairs = [...groups.values()]
     .filter((group) => group.length >= 2)
-    .map((group) => {\n      const requiredIndex = group.findIndex((tile) => tile.id === requiredTileId)\n      if (requiredIndex < 0) return group.slice(0, 2)\n      const required = group[requiredIndex]\n      const partner = group.find((tile) => tile.id !== requiredTileId)\n      return partner ? [required, partner] : []\n    })
+    .map((group) => {
+      const requiredIndex = group.findIndex((tile) => tile.id === requiredTileId)
+      if (requiredIndex < 0) return group.slice(0, 2)
+      const required = group[requiredIndex]
+      const partner = group.find((tile) => tile.id !== requiredTileId)
+      return partner ? [required, partner] : []
+    })
   if (pairs.length < 5) return null
   const requiredPair = pairs.findIndex((pair) => pair.some((tile) => tile.id === requiredTileId))
   if (requiredPair < 0) return null

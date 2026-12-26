@@ -8,6 +8,7 @@ export interface OkeyGameState {
   currentPlayerIndex: number
   hasDrawn: boolean
   finished: boolean
+  winnerId: string | null
 }
 
 function copyState(state: OkeyGameState): OkeyGameState {
@@ -44,6 +45,7 @@ export function createGameState(
     // İlk oyuncu 15 taşla başlar ve ilk hamlesinde taş çekmeden taş atar.
     hasDrawn: true,
     finished: false,
+    winnerId: null,
   }
 }
 
@@ -75,6 +77,7 @@ export function discardFromHand(
   state: OkeyGameState,
   playerId: string,
   tileId: string,
+  winning = false,
 ): OkeyGameState {
   if (state.finished) throw new Error('Oyun sona erdi.')
   if (state.playerIds[state.currentPlayerIndex] !== playerId) throw new Error('Sıra bu oyuncuda değil.')
@@ -85,6 +88,8 @@ export function discardFromHand(
   if (tileIndex < 0) throw new Error('Atılacak taş oyuncunun elinde bulunamadı.')
   const [discarded] = hand.tiles.splice(tileIndex, 1)
   next.discard.push(discarded)
+  next.finished = winning
+  next.winnerId = winning ? playerId : null
   next.currentPlayerIndex = (next.currentPlayerIndex + 1) % next.playerIds.length
   next.hasDrawn = false
   return next

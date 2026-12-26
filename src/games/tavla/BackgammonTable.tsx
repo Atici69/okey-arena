@@ -37,6 +37,11 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
   const socketRef = useRef<Socket | null>(null)
   const seatTokenRef = useRef<string | null>(null)
   const roomIdRef = useRef('')
+  const seatSessionKey = 'okey-arena:tavla-seat'
+  const saveSeatSession = (savedRoomId: string, savedToken: string) => {
+    try { sessionStorage.setItem(seatSessionKey, JSON.stringify({ roomId: savedRoomId, seatToken: savedToken })) } catch { /* Session storage may be unavailable in private browsing. */ }
+  }
+  const clearSeatSession = () => { try { sessionStorage.removeItem(seatSessionKey) } catch { /* Ignore unavailable session storage. */ } }
 
   const getOnlineSocket = () => {
     if (socketRef.current) return socketRef.current
@@ -48,6 +53,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
         socket.emit('room:reconnect', { roomId: roomIdRef.current, seatToken: seatTokenRef.current }, (response: any) => {
           if (!response?.ok) { setConnectionStatus('Yeniden bağlanılamadı'); setMessage(response?.error || 'Masa bağlantısı geri alınamadı.'); return }
           seatTokenRef.current = response.seatToken
+          saveSeatSession(roomIdRef.current, response.seatToken)
           setState(response.state)
           if (response.matchScore) setMatchScore(response.matchScore)
           if (response.matchWinner !== undefined) setMatchWinner(response.matchWinner)
@@ -69,6 +75,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
       setConnectionStatus('Masa kapandı')
       setMessage(payload?.reason || 'Masa kapatıldı.')
       seatTokenRef.current = null
+      clearSeatSession()
       roomIdRef.current = ''
       setRoomId('')
       setSeat(null)
@@ -93,6 +100,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
         if (!response?.ok) { setMessage(response?.error || 'Masa oluşturulamadı.'); return }
         seatTokenRef.current = response.seatToken
         roomIdRef.current = response.roomId
+        saveSeatSession(response.roomId, response.seatToken)
         setRoomId(response.roomId)
         setSeat(response.player)
         setState(response.state)
@@ -130,6 +138,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
     socketRef.current?.disconnect()
     socketRef.current = null
     seatTokenRef.current = null
+    clearSeatSession()
     roomIdRef.current = ''
     setRoomId('')
     setSeat(null)
@@ -151,7 +160,23 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
     })
   }
 
-  useEffect(() => () => { socketRef.current?.disconnect() }, [])
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(seatSessionKey)
+      if (raw) {
+        const saved = JSON.parse(raw) as { roomId?: unknown; seatToken?: unknown }
+        if (typeof saved.roomId === 'string' && /^[A-F0-9]{8}$/.test(saved.roomId) && typeof saved.seatToken === 'string' && saved.seatToken.length > 0) {
+          roomIdRef.current = saved.roomId
+          seatTokenRef.current = saved.seatToken
+          setRoomId(saved.roomId)
+          setOnlineMode(true)
+          setConnectionStatus('Masa geri yükleniyor…')
+          getOnlineSocket().connect()
+        }
+      }
+    } catch { clearSeatSession() }
+    return () => { socketRef.current?.disconnect() }
+  }, [])
   const legalMoves = useMemo(() => getLegalNextMoves(state), [state])
   const current = state.currentPlayer
   const movesFromSelected = legalMoves.filter((move) => move.from === selected)

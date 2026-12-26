@@ -7,15 +7,6 @@ import type { Tile } from './types'
 
 const tile = (color: Tile['color'], number: number, id = `${color}-${number}`): Tile => ({
   id, color, number, isFakeJoker: false,
-  it('yedi çiftte gerçek okeyi eşleşmemiş doğal taşın çifti olarak kullanır', () => {
-    const naturalPairs = Array.from({ length: 6 }, (_, index) => [
-      tile((['red', 'blue', 'black', 'yellow'][index % 4]) as Tile['color'], index + 1, `seven-pair-${index}-a`),
-      tile((['red', 'blue', 'black', 'yellow'][index % 4]) as Tile['color'], index + 1, `seven-pair-${index}-b`),
-    ]).flat()
-    const unmatched = tile('black', 13, 'unmatched-for-okey')
-    const realOkey = tile('red', 6, 'real-okey-for-seven-pairs')
-    expect(canFinishHand([...naturalPairs, unmatched, realOkey], okey, indicator)).toBe(true)
-  })
 })
 
 describe('Klasik Okey temel motoru', () => {
@@ -132,4 +123,15 @@ describe('Klasik Okey bitiş kontrolü', () => {
   it('13-1-2 serisini reddeder', () => {
     expect(isSameColorRun([tile('red', 13), tile('red', 1), tile('red', 2)])).toBe(false)
   })
+
+  it('yedi çiftte gerçek okeyi eşleşmemiş doğal taşın çifti olarak kullanır', () => {
+    const naturalPairs = Array.from({ length: 6 }, (_, index) => [
+      tile((['red', 'blue', 'black', 'yellow'][index % 4]) as Tile['color'], index + 1, `seven-pair-${index}-a`),
+      tile((['red', 'blue', 'black', 'yellow'][index % 4]) as Tile['color'], index + 1, `seven-pair-${index}-b`),
+    ]).flat()
+    const unmatched = tile('black', 13, 'unmatched-for-okey')
+    const realOkey = tile('red', 6, 'real-okey-for-seven-pairs')
+    expect(canFinishHand([...naturalPairs, unmatched, realOkey], okey, indicator)).toBe(true)
+  })
+
 })

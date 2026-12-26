@@ -8,7 +8,7 @@ npm install
 npm run dev
 ```
 
-Varsayılan adres `http://localhost:3001`. İstemci origin değerini `CLIENT_ORIGIN` ile virgülle ayrılmış liste olarak ayarlayın.
+Varsayılan adres `http://localhost:3001`. İstemci origin değerini `CLIENT_ORIGIN` ile virgülle ayrılmış liste olarak ayarlayın. `GET /health` dağıtım sağlık kontrolü için servis durumunu ve etkin oda sayısını döndürür.
 
 ## Olaylar
 - `room:create` → oda kodu, beyaz koltuk ve yeniden bağlanma anahtarı.

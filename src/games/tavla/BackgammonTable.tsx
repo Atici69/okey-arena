@@ -132,6 +132,7 @@ export default function BackgammonTable({ onExit }: { onExit: () => void }) {
         saveSeatSession(response.roomId, response.seatToken)
         setRoomId(response.roomId)
         setSeat(response.player)
+        if (response.players) setRoomPlayers(response.players)
         setState(response.state)
         if (response.matchScore) setMatchScore(response.matchScore)
         if (response.matchWinner !== undefined) setMatchWinner(response.matchWinner)

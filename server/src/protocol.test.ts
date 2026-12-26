@@ -100,10 +100,17 @@ test('iki farklı istemci aynı Tavla masasına katılır ve sunucu sırasını 
   assert.equal(wrongTurn.ok, false)
   assert.equal(wrongTurn.error, 'Sıra sizde değil.')
 
+  const guestUpdate = new Promise<Record<string, any>>((resolve) => guest.once('room:state', resolve))
   const roll = await emitAck<Record<string, any>>(host, 'game:roll')
   assert.equal(roll.ok, true)
   assert.ok(Array.isArray(roll.state.dice))
   assert.ok(roll.state.dice.length === 2 || roll.state.dice.length === 4)
+  const synchronized = await guestUpdate
+  assert.deepEqual(synchronized.state.dice, roll.state.dice)
+
+  const prematureNext = await emitAck<Record<string, any>>(host, 'game:next')
+  assert.equal(prematureNext.ok, false)
+  assert.equal(prematureNext.error, 'Önce mevcut oyunun bitmesi gerekir.')
 })
 
 test('yeniden bağlanma koltuk anahtarını döndürür ve eski anahtar tekrar kullanılamaz', async () => {

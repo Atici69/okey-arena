@@ -111,6 +111,10 @@ export function open101Melds(
   const available = new Map(player.tiles.map((tile) => [tile.id, tile]))
   const flattened = melds.flat()
   if (flattened.some((tile) => !available.has(tile.id))) throw new Error('Açılacak taşlar oyuncunun elinde bulunmalıdır.')
+  if (new Set(flattened.map((tile) => tile.id)).size !== flattened.length) {
+    throw new Error('Aynı taş birden fazla per içinde kullanılamaz.')
+  }
+  if (flattened.length >= player.tiles.length) throw new Error('Açılıştan sonra atmak için elinde en az bir taş kalmalıdır.')
   if (!canOpen101(melds, state.okey, state.indicator)) throw new Error('Perlerin toplamı 101 puana ulaşmıyor veya geçersiz per var.')
 
   const next = copyState(state)
@@ -134,6 +138,7 @@ export function open101Double(
   const available = new Map(player.tiles.map((tile) => [tile.id, tile]))
   const flattened = pairs.flat()
   if (flattened.some((tile) => !available.has(tile.id))) throw new Error('Açılacak çiftler oyuncunun elinde bulunmalıdır.')
+  if (flattened.length >= player.tiles.length) throw new Error('Çift açılışından sonra atmak için elinde en az bir taş kalmalıdır.')
   if (!canOpenDouble101(pairs)) throw new Error('Çift açılışı için en az beş geçerli çift gerekir.')
 
   const next = copyState(state)

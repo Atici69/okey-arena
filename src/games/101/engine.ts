@@ -190,6 +190,9 @@ export function canOpenDouble101(pairs: Tile[][], minimumPairs = 5, okey?: Tile)
 }
 
 export function tilePenalty101(tile: Tile, okey: Tile): number {
+  // A real okey left in hand carries the special 101-point penalty.
+  // A fake joker is not wild: it keeps the printed face of the current okey.
+  if (isRealOkey(tile, okey)) return 101
   return naturalTile(tile, okey).number
 }
 

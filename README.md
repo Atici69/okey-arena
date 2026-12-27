@@ -310,3 +310,8 @@ Bu projenin Cloudflare yayın hedefi `okey.ultraentegre.site` adresidir. `wrangl
 Cloudflare Dashboard'da Workers & Pages → `okey-arena-site` → Settings → Builds bölümünde GitHub deposu `Atici69/okey-arena` ve üretim dalı `main` bağlandıktan sonra her push otomatik yayın tetikler; build komutu `npm run build`, deploy komutu `npx wrangler deploy` olmalı. Bu Git bağlantısı ve build ayarları Cloudflare hesabında tutulur; `wrangler.jsonc` içinde görünmez. `wrangler.jsonc` ise Worker adı, statik dosyalar ve özel alan adı ayarlarının kaynağıdır. Worker adı dosyadaki `okey-arena-site` ile aynı olmalı ve alan adı Cloudflare hesabında yönetilen etkin bir zone altında bulunmalıdır. Elle yayın için önce `npx wrangler login`, ardından `npx wrangler deploy` çalıştırılır.
 
 **Gelir modeli kararı:** Web ve mobil reklam gelirleri ürün kapsamına eklendi. Reklamlar aktif oyun sırasında gösterilmeyecek; ödüllü reklamlar isteğe bağlı ve yalnızca sanal ödüller için kullanılacaktır.
+
+## Online masa (yeni)
+- `server/index.ts`: `Table` (masa + sohbet) ve `Profiles` (sanal çip) Durable Object'leri. Yayın: `npm run build && npx wrangler deploy`.
+- Davet linki: `/?oyun=okey|101&masa=KOD`. Boş koltuklarda bot oynar.
+- Yerel deneme: `npm run build && npx wrangler dev`.

@@ -186,6 +186,14 @@ export function canFinishHand(tiles: Tile[], okey: Tile, indicator: Tile): boole
   const remainingOkeys = realOkeyCount - unmatchedNaturalCount
   if (remainingOkeys >= 0 && remainingOkeys % 2 === 0 &&
     naturalPairCount + unmatchedNaturalCount + remainingOkeys / 2 === 7) return true
+  // Hızlı eleme: hiçbir taşla bağlanamayan bir taş ancak iki gerçek okeyle per olabilir.
+  const faces = tiles.filter((tile) => !isOkeyTile(tile, okey)).map((tile) => (tile.isFakeJoker ? okey : tile))
+  const isolated = faces.filter((a, i) => !faces.some((b, j) => i !== j && (
+    a.color === b.color
+      ? a.number !== b.number && (Math.abs(a.number - b.number) <= 1 + realOkeyCount || (a.number === 1 && b.number >= 12) || (b.number === 1 && a.number >= 12))
+      : a.number === b.number
+  ))).length
+  if (isolated * 2 > realOkeyCount) return false
   const meldMasks: number[] = []
   const limit = 1 << tiles.length
 

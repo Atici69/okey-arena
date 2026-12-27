@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import OkeyTable from './games/okey/OkeyTable'
-import Okey101Table from './games/101/Okey101Table'
+import Table from './table/Table'
+import Lobby from './table/Lobby'
+import type { Online } from './table/useTable'
 import {
   ArrowRight, Bell, ChevronDown, CircleHelp, Crown, Gamepad2, Gem,
   Gift, History, Home, Menu, MessageCircle, Search, ShieldCheck,
@@ -23,19 +24,25 @@ function App() {
   const [activeNav, setActiveNav] = useState('Keşfet')
   const [menuOpen, setMenuOpen] = useState(false)
   const [notice, setNotice] = useState('')
-  const [showTable, setShowTable] = useState(false)
-  const [showPreview, setShowPreview] = useState<'101' | null>(null)
+  const invite = () => {
+    const query = new URLSearchParams(location.search)
+    const code = query.get('masa') ?? ''
+    const kind: GameKey = query.get('oyun') === '101' ? '101' : 'okey'
+    return /^[A-Z0-9]{6}$/.test(code) ? { kind, online: { code, stake: 100 } as Online | null } : null
+  }
+  const [table, setTable] = useState(invite)
+  const [lobby, setLobby] = useState<GameKey | null>(null)
 
   const chooseGame = (key: GameKey) => {
     setActiveGame(key)
-    if (key === 'okey') {
-      setShowTable(true)
-      setNotice('Klasik Okey deneme masası açıldı.')
-    } else {
-      setShowPreview(key)
-      setNotice(`${games.find((game) => game.key === key)?.name} oyun sayfası açıldı.`)
-    }
+    setLobby(key)
   }
+  const exitTable = () => {
+    history.replaceState(null, '', location.pathname)
+    setTable(null)
+  }
+
+  if (table) return <Table kind={table.kind} online={table.online} onExit={exitTable} />
 
   return (
     <div className="app-shell">
@@ -84,10 +91,10 @@ function App() {
           </div>
         </header>
 
-        {showTable ? <OkeyTable onExit={() => setShowTable(false)} /> : showPreview ? <Okey101Table onExit={() => setShowPreview(null)} /> : <div className="content">
+        <div className="content">
           <section className="welcome-row">
             <div><div className="eyebrow"><Sparkles size={14} /> ARENAYA HOŞ GELDİN</div><h1>Oyunun keyfi, <em>burada.</em></h1><p>Favori oyununu seç, masanı bul ve eğlenceye katıl.</p></div>
-            <div className="welcome-actions"><div className="online-pill"><span /> Canlı oyuncu verisi bekleniyor</div><button className="primary-button" onClick={() => setNotice('Hızlı eşleşme altyapısı hazırlanıyor.')} >Hemen oyna <ArrowRight size={17} /></button></div>
+            <div className="welcome-actions"><div className="online-pill"><span /> Canlı oyuncu verisi bekleniyor</div><button className="primary-button" onClick={() => chooseGame(activeGame)}>Hemen oyna <ArrowRight size={17} /></button></div>
           </section>
 
           <section className="hero-panel">
@@ -101,7 +108,7 @@ function App() {
             <div className="game-grid">
               {games.map((game, index) => <button key={game.key} className={`game-card game-${game.key} ${activeGame === game.key ? 'game-active' : ''}`} onClick={() => chooseGame(game.key)}>
                 <div className="game-card-top"><span className="game-symbol">{game.icon}</span><span className="game-tag">{game.tag}</span></div>
-                <div className="game-card-content"><h3>{game.name}</h3><p>{game.subtitle}</p><div className="game-card-foot"><span><i />Çevrimiçi eşleşme yakında</span><span className="round-arrow"><ArrowRight size={17} /></span></div></div>
+                <div className="game-card-content"><h3>{game.name}</h3><p>{game.subtitle}</p><div className="game-card-foot"><span><i />Online masa · Bota karşı</span><span className="round-arrow"><ArrowRight size={17} /></span></div></div>
                 {index === 0 && <div className="mini-tile mini-one">7</div>}{index === 1 && <div className="mini-tile mini-two">10</div>}
               </button>)}
             </div>
@@ -112,8 +119,9 @@ function App() {
             <div className="rank-panel"><div className="rank-head"><div><span className="eyebrow">REKABETİN ADRESİ</span><h3>Arena sıralaması</h3></div><Trophy size={21} /></div><div className="rank-empty"><div className="rank-cup"><Trophy size={22} /></div><strong>Zirve seni bekliyor</strong><p>Oyunlara katıl, puanlarını topla ve liderlik tablosunda yerini al.</p></div></div>
           </section>
           <footer><span>© 2026 Okey Arena</span><span>Adil oyun · Saygı · Eğlence</span><button onClick={() => setNotice('Gizlilik ve kullanım koşulları hazırlanıyor.')}>Gizlilik ve koşullar</button></footer>
-        </div>}
+        </div>
       </main>
+      {lobby && <Lobby kind={lobby} onClose={() => setLobby(null)} onPlay={(online) => { if (online) history.replaceState(null, '', `?oyun=${lobby}&masa=${online.code}`); setTable({ kind: lobby, online }); setLobby(null) }} />}
       {notice && <div className="toast" role="status">{notice}<button aria-label="Bildirimi kapat" onClick={() => setNotice('')}><X size={15} /></button></div>}
     </div>
   )

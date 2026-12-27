@@ -231,9 +231,9 @@ describe('101 Okey masa akışı', () => {
       tile('red', 11, 'table-11'),
       tile('red', 12, 'table-12'),
     ]]
-    state.players[0].tiles = [tile('red', 13, 'hand-13')]
+    state.players[0].tiles = [tile('red', 13, 'hand-13'), tile('blue', 2, 'hand-2')]
     const next = lay101OnMeld(state, 'a', 'hand-13', 'a', 0)
-    expect(next.players[0].tiles).toHaveLength(0)
+    expect(next.players[0].tiles).toHaveLength(1)
     expect(next.players[0].tableMelds[0]).toHaveLength(4)
     expect(state.players[0].tableMelds[0]).toHaveLength(3)
   })

@@ -1,8 +1,9 @@
 import type { PlayerHand, Tile } from './types'
 
 export interface OkeyRoundResult {
-  winnerId: string
-  finishType: 'normal' | 'okey'
+  /** null: ortadaki taşlar bitti, el berabere. */
+  winnerId: string | null
+  finishType: 'normal' | 'okey' | 'draw'
   /** Default local scoring: 2 penalty points, doubled to 4 for an okey finish. */
   penalties: Record<string, number>
 }
@@ -121,6 +122,11 @@ export function discardFromHand(
     next.finished = true
     next.winnerId = playerId
     next.result = calculateOkeyRoundResult(next.playerIds, playerId, discarded, okey)
+    return next
+  }
+  if (next.wall.length === 0) {
+    next.finished = true
+    next.result = { winnerId: null, finishType: 'draw', penalties: Object.fromEntries(next.playerIds.map((id) => [id, 0])) }
     return next
   }
   next.currentPlayerIndex = (next.currentPlayerIndex + 1) % next.playerIds.length

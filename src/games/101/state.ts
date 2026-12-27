@@ -12,8 +12,8 @@ export interface Player101 {
 }
 
 export interface RoundResult101 {
-  winnerId: string
-  reason: 'finish'
+  winnerId: string | null
+  reason: 'finish' | 'wall'
   /** Penalty points for this hand; lower is better. */
   scores: Record<string, number>
 }
@@ -57,7 +57,7 @@ function copyState(state: GameState101): GameState101 {
  */
 export function calculateRound101Scores(
   players: Player101[],
-  winnerId: string,
+  winnerId: string | null,
   okey: Tile,
 ): Record<string, number> {
   return Object.fromEntries(players.map((player) => [
@@ -217,6 +217,7 @@ export function lay101OnMeld(
   const player = state.players[state.currentPlayerIndex]
   if (!player.opened) throw new Error('Masaya taş işlemek için önce açılış yapmalısınız.')
   if (player.tablePairs.length > 0 && state.processedMeldTilesThisTurn >= 2) throw new Error('Çift açan oyuncu bir turda en fazla iki taş işleyebilir.')
+  if (player.tiles.length <= 1) throw new Error('Son taşını işleyemezsin, atarak bitirmelisin.')
   const tile = player.tiles.find((candidate) => candidate.id === tileId)
   if (!tile) throw new Error('İşlenecek taş oyuncunun elinde bulunamadı.')
   const target = state.players.find((candidate) => candidate.playerId === targetPlayerId)
@@ -262,8 +263,26 @@ export function discard101FromHand(
     }
     return next
   }
+  if (next.wall.length === 0) {
+    next.finished = true
+    next.roundResult = { winnerId: null, reason: 'wall', scores: calculateRound101Scores(next.players, null, next.okey) }
+    return next
+  }
   next.currentPlayerIndex = (next.currentPlayerIndex + 1) % next.playerIds.length
   next.hasDrawn = false
   next.processedMeldTilesThisTurn = 0
+  return next
+}
+
+/** Yerden alınan ve henüz kullanılmayan taşı geri bırakır. */
+export function return101Discard(state: GameState101, playerId: string): GameState101 {
+  assertCurrentTurn(state, playerId)
+  const next = copyState(state)
+  const player = next.players[next.currentPlayerIndex]
+  const index = player.tiles.findIndex((tile) => tile.id === state.discardDrawnTileId)
+  if (index < 0) throw new Error('Geri bırakılacak taş yok.')
+  next.discard.push(...player.tiles.splice(index, 1))
+  next.discardDrawnTileId = null
+  next.hasDrawn = false
   return next
 }
